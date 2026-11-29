@@ -22,6 +22,12 @@ main{max-width:760px;margin:0 auto;padding:12px 16px 40px}
 .hidden{display:none!important}
 select,textarea{width:100%;font-size:1rem;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
 textarea{font-family:inherit;margin:6px 0 14px}
+.plan h3{margin:0 0 4px;font-size:1.08rem}.plan .pm{color:var(--muted);font-size:.85rem;margin:2px 0}
+.plan .pbar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:3px 0 6px}.plan .pbar i{display:block;height:100%;background:var(--accent)}
+.plan .steps{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.plan .steps button{flex:1 1 30%;padding:9px 4px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:.92rem}
+.plan .steps button.on{outline:2px solid var(--accent);font-weight:700}.plan .steps button.ok{background:#e7f7ec;border-color:#5cb87a;color:#1d6b38}
+.plan .go{width:100%;padding:12px;border-radius:12px;border:0;background:var(--accent);color:var(--accent-ink);font-size:1rem;font-weight:700;margin-top:4px}
+.plan details{margin-top:8px;font-size:.85rem;color:var(--muted)}.plan details li{margin:2px 0}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:12px}
 .meta span{display:flex;gap:12px;flex-wrap:wrap}.meta{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:.9rem;gap:8px;flex-wrap:wrap}
 .toggle{display:flex;align-items:center;gap:6px}
@@ -156,6 +162,7 @@ label{font-weight:600}
   </section>
 
   <section id="tab-word">
+    <div id="planCard" class="card plan"></div>
     <div class="cefr" id="cefrBar" aria-label="依難度選擇"></div>
     <div id="lvlChips" class="lvlchips"></div><select id="lvlSel" class="hidden" aria-hidden="true"></select>
     <div class="sels" style="margin-top:10px"><select id="packSel" aria-label="分包"></select></div>
@@ -390,7 +397,7 @@ let sets=BANK.slice(),cur=0,sIdx=0,wIdx=0,wStat={};
 const STOP=new Set("this that with have they there what your from were will very like over then them when some about into just also than been".split(" "));
 function extractWords(sents){const seen=new Set(),out=[];sents.join(" ").split(/\s+/).forEach(w=>{const c=w.replace(/[^A-Za-z']/g,"");const k=c.toLowerCase();if(c.length>=4&&!STOP.has(k)&&!seen.has(k)){seen.add(k);out.push(c);}});return out;}
 const curSet=()=>sets[cur];
-const curWords=()=>{if(wSrc.k==="L"&&WB[wSrc.i])return WB[wSrc.i].words.slice(wSrc.p*PACK,(wSrc.p+1)*PACK);
+const curWords=()=>{if(wSrc.k==="T")return planList();if(wSrc.k==="L"&&WB[wSrc.i])return WB[wSrc.i].words.slice(wSrc.p*PACK,(wSrc.p+1)*PACK);
   const s=sets[wSrc.i]||sets[0];return s.words&&s.words.length?s.words:extractWords(s.sentences||[]);};
 
 /* URL 參數：?t=標題&s=句子1|句子2&w=單字1|單字2 （方便從其他練習頁連過來） */
@@ -409,7 +416,7 @@ const WB=Array.isArray(window.WORDBANK)?window.WORDBANK:[];
 const PACK=20;
 let wSrc={k:"S",i:0,p:0};
 function packCount(){return wSrc.k==="L"?Math.ceil(WB[wSrc.i].words.length/PACK):1;}
-const wKey=()=>wSrc.k+wSrc.i+"_"+wSrc.p;
+const wKey=()=>wSrc.k==="T"?"T"+planToday():wSrc.k+wSrc.i+"_"+wSrc.p;
 const CEFRS=["全部","Pre-A1","A1","A2","B1","B2","C1"];
 let cefrF="全部";try{cefrF=localStorage.getItem("ha_cefr")||"全部";}catch(e){}
 if(!CEFRS.includes(cefrF))cefrF="全部";
@@ -442,7 +449,7 @@ function fillPack(){
   for(let p=0;p<packCount();p++){const a=W[p*PACK],b=W[Math.min(W.length,(p+1)*PACK)-1];const s=progGet(WB[wSrc.i].id,p);o+=`<option value="${p}">第 ${p+1} 包｜${esc(a)} – ${esc(b)}${s?"　"+"⭐".repeat(s):""}</option>`;}
   ps.innerHTML=o;ps.value=wSrc.p;$("lvlNote").textContent=WB[wSrc.i].note||"";
 }
-function setW(k,i,p){wSrc={k,i:+i,p:+p||0};wIdx=0;$("lvlSel").value=k+i;
+function setW(k,i,p){if(wSrc.k==="T")planExitUI();wSrc={k,i:+i,p:+p||0};wIdx=0;$("lvlSel").value=k+i;
   document.querySelectorAll("#lvlChips button[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===k+i));fillPack();renderWord();
   try{localStorage.setItem("ha_wsrc",JSON.stringify({k,id:k==="L"?WB[+i].id:null,i:+i,p:+p||0}));}catch(e){}}
 $("lvlSel").onchange=e=>{const v=e.target.value;setW(v[0],v.slice(1),0);};
@@ -525,7 +532,7 @@ const optCache={},spellCache={};
 const CHOICE=new Set(["e2c","lis","c2p","spell"]);
 const isCh=m=>CHOICE.has(m||wMode);
 const MODE_NAME={say:"跟讀發音",e2c:"英翻中",c2e:"中翻英",lis:"聽音選字",c2p:"中翻英（點選）",spell:"拼字方塊"};
-function enPool(){if(wSrc.k==="L"&&WB[wSrc.i])return WB[wSrc.i].words;return curWords();}
+function enPool(){if(wSrc.k==="T"&&planLvl())return planLvl().words;if(wSrc.k==="L"&&WB[wSrc.i])return WB[wSrc.i].words;return curWords();}
 function lev(a,b){const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>[i]);for(let j=1;j<=n;j++)d[0][j]=j;
   for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n];}
 function enDistractors(w,k){
@@ -538,8 +545,8 @@ function enDistractors(w,k){
   while(picks.length<k&&rest.length)picks.push(rest.shift());
   return picks;}
 let lastAuto="";
-function curZh(){if(wSrc.k==="L"&&WB[wSrc.i]&&WB[wSrc.i].zh)return WB[wSrc.i].zh.slice(wSrc.p*PACK,(wSrc.p+1)*PACK);return curWords().map(()=>"");}
-function zhPool(){if(wSrc.k==="L"&&WB[wSrc.i]&&WB[wSrc.i].zh)return WB[wSrc.i].zh;return curZh();}
+function curZh(){if(wSrc.k==="T")return planList().map(planZh);if(wSrc.k==="L"&&WB[wSrc.i]&&WB[wSrc.i].zh)return WB[wSrc.i].zh.slice(wSrc.p*PACK,(wSrc.p+1)*PACK);return curWords().map(()=>"");}
+function zhPool(){if(wSrc.k==="T"&&planLvl())return planLvl().zh;if(wSrc.k==="L"&&WB[wSrc.i]&&WB[wSrc.i].zh)return WB[wSrc.i].zh;return curZh();}
 const noLatin=z=>z.replace(/（[^）]*[A-Za-z][^）]*）/g,"").replace(/\([^)]*[A-Za-z][^)]*\)/g,"").replace(/\s{2,}/g," ").trim();
 const shortZh=z=>{if(!z)return "";const seg=z.split("；")[0].replace(/^[a-z./]+\s+/,"");return noLatin(seg.split("、").slice(0,2).join("、"));};
 const mKey=()=>wKey()+"|"+wMode;
@@ -551,7 +558,7 @@ async function recordAndListen(maxMs,onInterim,useRec){
   return {r,url};
 }
 function setMode(m){wMode=m;try{localStorage.setItem("ha_wmode",m);}catch(e){}
-  document.querySelectorAll("#modeBar button").forEach(b=>b.classList.toggle("on",b.dataset.mode===m));if(activeRec)activeRec.stop();renderWord();}
+  document.querySelectorAll("#modeBar button").forEach(b=>b.classList.toggle("on",b.dataset.mode===m));if(activeRec)activeRec.stop();renderWord();if(typeof renderPlan==="function")renderPlan();}
 $("modeBar").onclick=e=>{const b=e.target.closest("button");if(b)setMode(b.dataset.mode);};
 $("wShowZh").onchange=()=>renderWord();
 function tally(st){const v=Object.values(st).filter(r=>isCh()?r.first!=null:r.tries.length);if(!v.length)return "";
@@ -564,7 +571,7 @@ function renderWord(ev){
   document.querySelectorAll("#modeBar button").forEach(b=>b.classList.toggle("on",b.dataset.mode===wMode));
   if(!W.length){$("wPos").textContent="這組沒有單字";$("wText").textContent="";$("wList").innerHTML="";$("wOpts").innerHTML="";return;}
   if(wIdx>=W.length)wIdx=0;const w=W[wIdx],z=Z[wIdx]||"";const rec=st[w];
-  $("wPos").textContent=(wSrc.k==="L"?`第 ${wSrc.p+1}/${packCount()} 包・`:"")+`第 ${wIdx+1} / ${W.length} 個`;
+  $("wPos").textContent=(wSrc.k==="T"?"📅 今日任務・":wSrc.k==="L"?`第 ${wSrc.p+1}/${packCount()} 包・`:"")+`第 ${wIdx+1} / ${W.length} 個`;
   const answered=rec&&rec.pick!=null;
   $("wText").textContent=c2e?(noLatin(z)||"（這個字暫無中文，請念："+w+"）"):c2p||spl?(noLatin(z)||"（這個字暫無中文）"):lis?(answered?w:"🎧 聽一聽，選出聽到的字"):w;
   $("wText").classList.toggle("zhq",c2e||c2p||spl||(lis&&!answered));
@@ -634,7 +641,7 @@ function spellTap(e){const b=e.target.closest("button");if(!b)return;
   const got=S.typed.map(t=>S.tiles[t].c).join(""),spelled=got===letters.join(""),ok=spelled&&!S.hinted;
   const rec=st[w]||(st[w]={best:0,tries:[]});const firstTime=rec.first==null;if(firstTime)rec.first=ok?100:0;
   rec.pick=spelled?w.toLowerCase():got;rec.tries.push(ok?100:0);rec.best=Math.max(rec.best,ok?100:0);
-  renderWord();say(w);if(firstTime){award(ok);packCheck();}
+  renderWord();say(w);if(firstTime){award(ok);planRec(w,ok);packCheck();}
   if(spelled&&$("wAuto").checked){const idx=wIdx,at=k;setTimeout(()=>{if(idx===wIdx&&at===mKey())wStep(1);},1500);}
   else if(!spelled){setTimeout(()=>{if(st[w]&&st[w].pick!==w.toLowerCase()){delete st[w].pick;S.typed.forEach(t=>S.tiles[t].used=false);S.typed=[];renderWord();$("wStatus").textContent="再拼一次看看（第一次的成績已經記下）";}},2200);}
 }
@@ -642,7 +649,7 @@ $("wOpts").onclick=e=>{if(wMode==="spell"){spellTap(e);return;}const b=e.target.
   const W=curWords(),Z=curZh(),w=W[wIdx],z=Z[wIdx]||"",k=mKey();const st=wStat[k]||(wStat[k]={});
   const o=optCache[k+"#"+w][+b.dataset.o];const right=rightOf(w,z);const ok=o===right;
   const rec=st[w]||(st[w]={best:0,tries:[]});const firstTime=rec.first==null;if(firstTime)rec.first=ok?100:0;rec.pick=o;rec.tries.push(ok?100:0);rec.best=Math.max(rec.best,ok?100:0);
-  renderWord();say(w);if(firstTime){award(ok);packCheck();}
+  renderWord();say(w);if(firstTime){award(ok);planRec(w,ok);packCheck();}
   if(ok&&$("wAuto").checked){const idx=wIdx,at=k;setTimeout(()=>{if(idx===wIdx&&at===mKey())wStep(1);},1500);}
   else if(!ok){setTimeout(()=>{if(st[w]&&st[w].pick===o&&o!==right){delete st[w].pick;renderWord();$("wStatus").textContent="再選一次看看";}},1800);}
 };
@@ -724,6 +731,7 @@ function packCheck(){
   const W=curWords(),k=mKey(),st=wStat[k]||{};if(!W.length||packDone[k])return;
   const e2c=isCh();const done=W.every(w=>st[w]&&(e2c?st[w].first!=null:st[w].tries.length));if(!done)return;
   packDone[k]=1;
+  if(wSrc.k==="T"){planStepDone(W,st);return;}
   const good=W.filter(w=>e2c?st[w].first===100:st[w].best>=90).length;const pct=Math.round(good/W.length*100);const s=starsOf(pct);
   if(wSrc.k==="L")progSet(WB[wSrc.i].id+"|"+wMode,wSrc.p,s),progSet(WB[wSrc.i].id,wSrc.p,s);
   fillPack();roundEnd(pct,W.length);if(s>=2)confetti(24);
@@ -744,8 +752,8 @@ function showCard(title,html,btns){
 let G=null;
 function gWords(){ // current pack words with zh
   const W=curWords(),Z=curZh();return W.map((w,i)=>({w,z:shortZh(Z[i])})).filter(x=>x.z);}
-function levelPool(){if(wSrc.k==="L"){const L=WB[wSrc.i];return L.words.map((w,i)=>({w,z:shortZh(L.zh[i])}));}return gWords();}
-function srcName(){return wSrc.k==="L"?`${WB[wSrc.i].route}｜${WB[wSrc.i].name} 第 ${wSrc.p+1} 包`:(sets[wSrc.i]||{}).title||"";}
+function levelPool(){if(wSrc.k==="T")return gWords();if(wSrc.k==="L"){const L=WB[wSrc.i];return L.words.map((w,i)=>({w,z:shortZh(L.zh[i])}));}return gWords();}
+function srcName(){return wSrc.k==="T"?"📅 今日任務（"+planToday()+"）":wSrc.k==="L"?`${WB[wSrc.i].route}｜${WB[wSrc.i].name} 第 ${wSrc.p+1} 包`:(sets[wSrc.i]||{}).title||"";}
 function gMenu(){G&&G.stop&&G.stop();G=null;$("gPlay").classList.add("hidden");$("gMenu").classList.remove("hidden");
   $("gSrc").innerHTML=`題目來源：<b>${esc(srcName())}</b>（到「單字練習」可以換程度和包）`;}
 document.querySelector("#gMenu .games").onclick=e=>{const b=e.target.closest("button[data-g]");if(!b)return;
@@ -834,7 +842,97 @@ if(!SR)showSupport();
   if(s&&s.k==="L"&&s.id){const i=WB.findIndex(L=>L.id===s.id);if(i>=0)s.i=i;else s=null;}
   if(s&&((s.k==="L"&&WB[s.i]&&s.p<Math.ceil(WB[s.i].words.length/PACK))||(s.k==="S"&&sets[s.i])))wSrc={k:s.k,i:s.i,p:s.p};
   else if(WB.length)wSrc={k:"L",i:0,p:0};})();
-fillCefr();fillSelects();renderSentence();renderWord();
+
+/* ===== 📅 檢定計畫：今日任務＋間隔複習（萊特納盒）＋錯字本 ===== */
+const PLAN={lvl:"flyers",name:"A2 Flyers 檢定",exam:"2027-01-16",start:"2026-11-30",
+  ph:[{k:"new",end:"2026-12-27",t:"學新字＋複習",steps:["lis","e2c","spell"]},
+      {k:"r1",end:"2027-01-02",t:"第 1 輪總複習",steps:["lis","spell"]},
+      {k:"r2",end:"2027-01-08",t:"第 2 輪總複習",steps:["lis","spell"]},
+      {k:"fin",end:"2027-01-15",t:"錯字＋弱字＋第 3 輪",steps:["lis","e2c","spell"]}]};
+const P_INT=[0,1,3,7,14,30],P_CAP=34;
+const pYmd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const pAdd=(t,n)=>{const d=new Date(t+"T12:00:00");d.setDate(d.getDate()+n);return pYmd(d);};
+const pDiff=(a,b)=>Math.round((new Date(b+"T12:00:00")-new Date(a+"T12:00:00"))/864e5);
+const pMD=t=>+t.slice(5,7)+"/"+ +t.slice(8);
+function planToday(){try{const q=new URLSearchParams(location.search).get("today");if(q)return q;}catch(e){}return pYmd(new Date());}
+function planLvl(){return WB.find(L=>L.id===PLAN.lvl);}
+function planZh(w){const L=planLvl();const i=L?L.words.indexOf(w):-1;return i>=0?L.zh[i]:"";}
+function planKey(){return "kp-plan-"+(KID||"guest")+"-"+PLAN.lvl;}
+function planLoad(){let S=null;try{S=JSON.parse(localStorage.getItem(planKey())||"null");}catch(e){}
+  return S||{intro:{},box:{},wrong:{},rounds:{},day:null};}
+function planSave(S){try{localStorage.setItem(planKey(),JSON.stringify(S));}catch(e){}}
+function planOrder(){const L=planLvl();if(!L)return [];let x=20261130;const r=()=>(x=(x*1103515245+12345)%2147483648)/2147483648;
+  const a=L.words.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function planPhase(t){if(t>=PLAN.exam)return null;let st=PLAN.start;for(const p of PLAN.ph){if(t<=p.end)return Object.assign({from:st},p);st=pAdd(p.end,1);}return null;}
+function planGen(S,t){
+  const L=planLvl(),N=L.words.length,ph=planPhase(t);if(!ph)return null;
+  const order=planOrder(),intro=S.intro;const nIntro=()=>Object.keys(intro).length;
+  let fresh=[];
+  const takeNew=q=>{for(const w of order){if(fresh.length>=q)break;if(!intro[w]){fresh.push(w);}}};
+  if(ph.k==="new"){const days=pDiff(PLAN.start,ph.end)+1,di=Math.max(0,pDiff(PLAN.start,t));
+    const target=Math.min(N,Math.round(N*(di+1)/days));takeNew(Math.min(P_CAP,Math.max(0,target-nIntro())));}
+  else if(nIntro()<N)takeNew(P_CAP);
+  fresh.forEach(w=>{intro[w]=t;if(!S.box[w])S.box[w]={b:0,due:t};});
+  const wrong=Object.keys(S.wrong).filter(w=>intro[w]&&!fresh.includes(w));
+  let rest=[];
+  if(ph.k==="new"){rest=Object.keys(S.box).filter(w=>S.box[w].due<=t&&!fresh.includes(w));}
+  else{const rk=ph.k==="fin"?"r3":ph.k;const R=S.rounds[rk]||(S.rounds[rk]={});
+    const left=order.filter(w=>intro[w]&&!R[w]&&!fresh.includes(w));const dl=pDiff(t,ph.end)+1;
+    rest=left.slice(0,Math.ceil(left.length/dl));
+    if(ph.k==="fin")rest=Object.keys(S.box).filter(w=>(S.box[w].b||0)<=2&&!fresh.includes(w)).concat(rest);}
+  const list=[...new Set([...fresh,...wrong,...rest])];
+  const core=[...new Set([...fresh,...wrong])];
+  return {date:t,ph:ph.k,list,core,nNew:fresh.length,nWrong:wrong.length,nRev:list.length-fresh.length-wrong.length,steps:ph.steps,done:{},fail:{}};}
+function planDay(){const t=planToday();const S=planLoad();if(!planLvl())return null;
+  if(!S.day||S.day.date!==t){S.day=planGen(S,t);planSave(S);}return S.day;}
+function planStepList(d,m){if(!d)return [];const lite=(m==="e2c"||(m==="lis"&&d.ph==="new"))&&d.core&&d.core.length;return lite?d.core:d.list;}
+function planList(){return planStepList(planDay(),wMode);}
+function planRec(w,ok){if(wSrc.k!=="T")return;const S=planLoad(),d=S.day,t=planToday();if(!d||d.date!==t)return;
+  const B=S.box[w]||{b:0,due:t};
+  if(!ok){d.fail[w]=1;S.box[w]={b:1,due:pAdd(t,1)};S.wrong[w]=2;}
+  else if(wMode==="spell"&&!d.fail[w]){const b=Math.min(5,(B.b||0)+1);S.box[w]={b,due:pAdd(t,P_INT[b])};
+    if(S.wrong[w]!=null){S.wrong[w]--;if(S.wrong[w]<=0)delete S.wrong[w];}}
+  if(wMode==="spell"){const ph=planPhase(t);if(ph&&ph.k!=="new"){const rk=ph.k==="fin"?"r3":ph.k;(S.rounds[rk]=S.rounds[rk]||{})[w]=1;}}
+  planSave(S);}
+function planStepDone(W,st){const S=planLoad(),d=S.day;if(!d)return;d.done[wMode]=1;planSave(S);renderPlan();
+  const good=W.filter(w=>st[w].first===100).length,pct=Math.round(good/W.length*100);roundEnd(pct,W.length);if(pct>=70)confetti(24);
+  const nx=d.steps.find(m=>!d.done[m]);
+  setTimeout(()=>showCard(nx?"✅ 這一步完成了！":"🎉 今天的任務全部完成！",
+    `<p>${MODE_NAME[wMode]}：${W.length} 個字，一次答對 <b>${good}</b> 個（${pct}%）</p>`+
+    `<p style="color:var(--muted);font-size:.9rem">${nx?"接著做下一步："+MODE_NAME[nx]:"答錯的字已經收進錯字本，明天會再出現。"}</p>`,
+    [nx?["下一步 ▶",()=>planGo(nx)]:null,["關閉",null]].filter(Boolean)),900);}
+let planPrev=null;
+function planGo(m){const d=planDay();if(!d||!d.list.length)return;
+  if(wSrc.k!=="T")planPrev=Object.assign({},wSrc);wSrc={k:"T",i:0,p:0};wIdx=0;
+  document.querySelectorAll("#lvlChips button[data-v]").forEach(b=>b.classList.remove("on"));fillPack();
+  setMode(m||d.steps.find(x=>!d.done[x])||d.steps[0]);renderPlan();$("wText").scrollIntoView({behavior:"smooth",block:"center"});}
+function planExitUI(){setTimeout(renderPlan,0);}
+function planExit(){const p=planPrev||{k:"L",i:Math.max(0,WB.findIndex(L=>L.id===PLAN.lvl)),p:0};wSrc={k:"T",i:0,p:0};setW(p.k,p.i,p.p);fillLvl();renderPlan();}
+function renderPlan(){const c=$("planCard");if(!c)return;const L=planLvl();if(!L){c.classList.add("hidden");return;}
+  const t=planToday(),left=pDiff(t,PLAN.exam);
+  if(left<0){c.classList.add("hidden");return;}c.classList.remove("hidden");
+  if(!KID){c.innerHTML=`<h3>📅 ${PLAN.name}（${pMD(PLAN.exam)}）</h3><p class="pm">先按右上角「👤 誰在練習？」選人，才能記住每天的進度和錯字。</p>`;return;}
+  const S=planLoad(),N=L.words.length,d=planDay(),S2=planLoad();
+  const nI=Object.keys(S2.intro).length,nW=Object.keys(S2.wrong).length,r=k=>Object.keys(S2.rounds[k]||{}).length;
+  const bar=(n,lab)=>`<div class="pm">${lab}：${n} / ${N}</div><div class="pbar"><i style="width:${Math.round(n/N*100)}%"></i></div>`;
+  const ph=planPhase(t);const inT=wSrc.k==="T";
+  let today;
+  if(left===0)today=`<p><b>🍀 今天考試，加油！</b> 不用再練新東西，出門前聽一聽錯字本就好。</p>`;
+  else if(!d||!d.list.length)today=`<p class="pm">今天沒有排到的字，可以自由練習或玩遊戲。</p>`;
+  else{const allDone=d.steps.every(m=>d.done[m]);
+    today=`<p style="margin:6px 0 0"><b>今天（${pMD(t)}・${ph.t}）：</b>共 ${d.list.length} 個字　${d.nNew?`新字 ${d.nNew}・`:""}${d.nWrong?`錯字 ${d.nWrong}・`:""}複習 ${d.nRev}</p>
+    <div class="steps">${d.steps.map((m,i)=>`<button data-pm="${m}" class="${d.done[m]?"ok":""} ${inT&&wMode===m?"on":""}">${d.done[m]?"✓ ":(i+1)+". "}${MODE_NAME[m]}<small style="display:block;opacity:.7">${planStepList(d,m).length} 字</small></button>`).join("")}</div>
+    ${allDone?`<p><b>🎉 今天的任務完成了！</b></p>`:""}
+    <button class="go" data-pgo="1">${inT?"繼續今日任務":allDone?"再練一次今天的字":"▶ 開始今日任務"}</button>
+    ${inT?`<button class="go" data-pexit="1" style="background:var(--card);color:var(--ink);border:1px solid var(--line)">離開今日任務，回到分包練習</button>`:""}`;}
+  c.innerHTML=`<h3>📅 ${PLAN.name}・倒數 ${left} 天（${pMD(PLAN.exam)}）</h3>`+bar(nI,"已學新字")+bar(r("r1"),"第 1 輪總複習")+bar(r("r2"),"第 2 輪總複習")+
+    `<div class="pm">📕 錯字本：${nW} 個（要再連續拼對 2 次才會移出）</div>`+today+
+    `<details><summary>整體排程</summary><ul>${PLAN.ph.map((p,i)=>{const f=i?pAdd(PLAN.ph[i-1].end,1):PLAN.start;return `<li>${pMD(f)}–${pMD(p.end)}　${p.t}</li>`;}).join("")}<li>${pMD(PLAN.exam)}　考試（不排任務）</li></ul>
+    <p>學過的字會在第 1、3、7、14 天再出現；答錯就回到隔天重考。每天的字一旦排好就不會變，漏掉的新字隔天會補上（每天最多 ${P_CAP} 個）。</p></details>`;}
+$("planCard").onclick=e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.pm)planGo(b.dataset.pm);else if(b.dataset.pgo){const d=planDay();planGo(d.steps.every(m=>d.done[m])?d.steps[0]:null);}
+  else if(b.dataset.pexit)planExit();};
+fillCefr();fillSelects();renderSentence();renderWord();renderPlan();
 </script>
 <script>
 /* =====================================================================
