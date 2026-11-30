@@ -1,0 +1,2285 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Audrey · A2 Flyers Practice</title><style>
+:root{--navy:#0f2747;--sky:#38bdf8}
+body{margin:0;background:#eef6fc;font-family:-apple-system,"Segoe UI",Roboto,"Noto Sans TC",sans-serif;font-size:1.08rem;color:#10233f}
+#app{max-width:880px;margin:0 auto;padding:12px 12px 90px}
+.fl-head{background:linear-gradient(135deg,var(--navy),#1d4f8a);color:#fff;border-radius:18px;padding:16px 18px;margin-bottom:12px}
+.fl-head h1{margin:0 0 6px;font-size:1.45rem}.fl-head p{margin:0;opacity:.95;line-height:1.5}
+.fl-zone{background:#fff;border-radius:16px;padding:12px 14px;margin:12px 0;box-shadow:0 1px 4px rgba(15,39,71,.08)}
+.fl-zone h2{font-size:1rem;letter-spacing:.04em;color:var(--navy);margin:4px 0 8px;border-bottom:2px solid #dbeafe;padding-bottom:6px}
+.fl-zone h3{font-size:.95rem;margin:10px 0 6px;color:#1d4f8a}
+.fl-chips{display:flex;flex-wrap:wrap;gap:8px}
+.fl-chip{min-height:50px;font-size:1rem;flex:1 1 230px;text-align:left}
+.fl-wide{flex-basis:100%}
+.fl-pos{margin:8px 2px;color:#475569;font-size:.92rem}
+.fl-audio{background:#0f2747;color:#fff;border-radius:14px;padding:10px 12px;margin:8px 0;position:sticky;top:62px;z-index:5}
+.fl-audio audio{width:100%;margin:6px 0}.fl-audiohead{font-weight:700}
+.fl-audio .ac-btn{min-height:44px}.fl-audio .fl-small{color:#cbe4f7}
+.fl-ctx{margin:8px 0}
+.fl-img{display:block;width:100%;max-width:820px;height:auto;border-radius:10px;margin:8px auto;border:1px solid #cbd5e1;background:#fff}
+.fl-tip{background:#e0f2fe;border-radius:10px;padding:8px 10px;margin:6px 0}
+.fl-note{background:#fff;border:1px dashed #94a3b8;border-radius:10px;padding:8px 10px}
+.fl-small{font-size:.9rem;color:#475569}
+.fl-passage{background:#fff;border-radius:12px;padding:12px;line-height:1.75;max-height:46vh;overflow:auto;border:1px solid #dbeafe}
+.fl-passage mark.fl-cur{background:#fde68a;font-weight:700;padding:0 3px;border-radius:4px}
+.fl-gap{color:#64748b}
+.fl-story{background:#fff;border-radius:12px;padding:10px 12px;border:1px solid #dbeafe;line-height:1.7}
+.fl-story summary{font-weight:700;cursor:pointer;min-height:40px}
+.fl-story div{max-height:42vh;overflow:auto}
+.fl-qa{background:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 1px 4px rgba(15,39,71,.08)}
+.fl-q{font-size:1.15rem;margin:4px 0 10px;line-height:1.5}
+.fl-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fl-opts.fl-long{grid-template-columns:1fr}
+.fl-opts.fl-big{grid-template-columns:repeat(auto-fit,minmax(70px,1fr))}
+.fl-opt{min-height:54px;font-size:1.1rem}
+.fl-big .fl-opt{font-size:1.5rem;font-weight:700}
+.fl-good{background:#16a34a!important;color:#fff!important;border-color:#16a34a!important}
+.fl-bad{background:#dc2626!important;color:#fff!important;border-color:#dc2626!important}
+.fl-ok{color:#15803d;font-weight:700;margin:10px 0}
+.fl-no{background:#fef9c3;border-radius:10px;padding:10px;margin:10px 0;font-size:1.1rem}
+@media (max-width:480px){.fl-opts{grid-template-columns:1fr}.fl-audio{top:56px}}
+</style></head>
+<body><div id="app"></div>
+<script>
+/* =====================================================================
+   app-core.js — shared core for the kids' exam-practice apps
+   Canonical copy: github.com/iam5980/kids-practice/template/app-core.js
+   Version: 2026-11-08 (play layer: boss battle, word flip, sort game,
+            evidence hunt, sentence race; reports to SitePoints)
+
+   HOW TO USE (for the Reading / Science / Grammar skills)
+   - Paste this whole file INSIDE the app's single <script> block, before
+     the app's own code. Do NOT link it with <script src>. Each app stays
+     one self-contained HTML file (offline, Artifact preview, no shared
+     breakage).
+   - Call AppCore.injectCSS() once at start-up.
+   - Use these helpers instead of writing your own versions.
+   - Wire buttons with addEventListener or AppCore.btn(). Do NOT build
+     inline onclick="..." strings with escaped double quotes (iPad Safari
+     fails to parse them).
+
+   WHAT IS IN HERE (each part was fixed after a real bug on iPad)
+     shuffle(arr)              Fisher-Yates, returns a NEW array
+     speak(text, opts)         best English voice, rate .88, onDone callback
+     stopSpeech()              cancel TTS
+     dealer()                  MC answer positions evenly spread A/B/C/D,
+                               never 3 in a row
+     stars(pct) / result(log)  scoring + 1-5 stars
+     drillBar(opts)            sticky bar: Back + Finish & Score
+     resultView(log, opts)     score screen, wrong answers first, Try Again
+     recorder(opts)            iOS-safe recording + playback
+     oralCard(el, q, opts)     record-first, reveal-later oral flow
+     WEBVIEW_NOTICE            "open in Safari/Chrome" notice HTML
+
+   TAP-TO-ANSWER (iPad/phone friendly — avoid the keyboard)
+     wordBank(el, spec, o)     tap a word-bank chip → it fills the blank
+     tiles(el, spec, o)        tap word / letter / step tiles to build the
+                               answer (unscramble, spelling, ordering)
+     openAnswer(el, spec, o)   🎤 speak (speech → text) or type → scored
+                               automatically on key points (short answers)
+     Each draws its own ✔ Check button and calls o.onResult(ok, given).
+
+   GAME LAYER  (each answer and finished round is also reported to the
+               site-wide 集點卡 through SitePoints from site-home.js)
+     game(key)                 points, 🔥 streaks, cheers, confetti,
+                               best score per drill on this device
+     drillBar({game}) shows the HUD; resultView(log, {game, onRetryWrong})
+     shows points, best streak, new-best badge and "Practise my mistakes".
+   ===================================================================== */
+var AppCore = (function () {
+  "use strict";
+
+  /* ---------- small DOM helpers ---------- */
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function el(tag, cls, html) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (html != null) e.innerHTML = html;
+    return e;
+  }
+  function btn(label, cls, onClick) {
+    var b = el("button", "ac-btn " + (cls || ""), label);
+    b.type = "button";
+    if (onClick) b.addEventListener("click", onClick);
+    return b;
+  }
+
+  /* ---------- shuffle: always returns a new array ---------- */
+  function shuffle(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  /* ---------- TTS ----------
+     speak(text)                         default rate 0.88
+     speak(text, {rate: 0.7})
+     speak(text, {onDone: function(){}}) onDone fires on end OR error
+     The 2nd argument is ALWAYS an options object (a past bug passed a
+     callback where a number was expected and the button got stuck). */
+  var _voices = [];
+  function loadVoices() {
+    if (window.speechSynthesis) _voices = window.speechSynthesis.getVoices() || [];
+  }
+  if (window.speechSynthesis) {
+    loadVoices();
+    if (window.speechSynthesis.addEventListener) {
+      window.speechSynthesis.addEventListener("voiceschanged", loadVoices);
+    } else {
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+  }
+  function getBestVoice() {
+    var v = _voices.length ? _voices : (window.speechSynthesis ? window.speechSynthesis.getVoices() : []);
+    var tests = [
+      function (x) { return x.name === "Samantha"; },
+      function (x) { return x.name === "Karen"; },
+      function (x) { return x.name === "Daniel"; },
+      function (x) { return x.name.indexOf("Google US English") >= 0; },
+      function (x) { return x.name.indexOf("Google UK English") >= 0; },
+      function (x) { return x.name.indexOf("Microsoft Aria") >= 0; },
+      function (x) { return x.lang === "en-US" && x.localService; },
+      function (x) { return x.lang === "en-GB" && x.localService; },
+      function (x) { return x.lang.indexOf("en") === 0; }
+    ];
+    for (var t = 0; t < tests.length; t++) {
+      for (var i = 0; i < v.length; i++) if (tests[t](v[i])) return v[i];
+    }
+    return null;
+  }
+  function speak(text, opts) {
+    opts = (opts && typeof opts === "object") ? opts : {};
+    var done = typeof opts.onDone === "function" ? opts.onDone : null;
+    if (!window.speechSynthesis) { if (done) done(); return; }
+    window.speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(String(text));
+    u.lang = "en-US";
+    u.rate = typeof opts.rate === "number" ? opts.rate : 0.88;
+    u.pitch = 1.0;
+    var voice = getBestVoice();
+    if (voice) u.voice = voice;
+    var fired = false;
+    function fin() { if (fired) return; fired = true; if (done) done(); }
+    u.onend = fin; u.onerror = fin;
+    speak._last = u; // keep a reference so Safari does not drop it mid-sentence
+    window.speechSynthesis.speak(u);
+  }
+  function stopSpeech() {
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
+  }
+
+  /* ---------- MC answer positions ----------
+     var D = AppCore.dealer();          // one per drill / mock exam
+     var r = D.place(correctText, [wrong1, wrong2]);
+     r.choices -> array to show as A, B, C ...   r.answer -> correct index
+     var m = D.placeMulti([c1, c2], [w1]);   // "choose two"
+     m.answers -> sorted indexes
+     Positions are dealt from a balanced deck, so A/B/C come up equally
+     often and the same letter never appears 3 times in a row.
+     Store choices in the bank as TEXT, never as a fixed letter. */
+  function dealer() {
+    var decks = {}, last = [], pairs = [];
+    function runOK(deck, prev) {
+      var s = prev.concat(deck);
+      for (var i = 2; i < s.length; i++) if (s[i] === s[i - 1] && s[i] === s[i - 2]) return false;
+      return true;
+    }
+    function build(n) {
+      var base = [], d, k = 0;
+      for (var r = 0; r < 3; r++) for (var i = 0; i < n; i++) base.push(i);
+      do { d = shuffle(base); k++; } while (!runOK(d, last.slice(-2)) && k < 300);
+      return d;
+    }
+    function nextPos(n) {
+      if (!decks[n] || !decks[n].length) decks[n] = build(n);
+      var p = decks[n].shift();
+      if (last.length >= 2 && last[last.length - 1] === p && last[last.length - 2] === p) {
+        // deck boundary produced a triple: swap with the next different one
+        for (var i = 0; i < decks[n].length; i++) if (decks[n][i] !== p) {
+          var q = decks[n][i]; decks[n][i] = p; p = q; break;
+        }
+        if (last[last.length - 1] === p && last[last.length - 2] === p) {
+          // deck was empty: use another position and put p back for later
+          var alt = (p + 1 + Math.floor(Math.random() * (n - 1))) % n;
+          decks[n].push(p); p = alt;
+        }
+      }
+      last.push(p); if (last.length > 4) last.shift();
+      return p;
+    }
+    function fill(out, wrong) {
+      var w = shuffle(wrong);
+      for (var i = 0; i < out.length; i++) if (out[i] === undefined) out[i] = w.shift();
+      return out;
+    }
+    return {
+      place: function (correct, wrong) {
+        var n = wrong.length + 1, pos = nextPos(n), out = new Array(n);
+        out[pos] = correct;
+        return { choices: fill(out, wrong), answer: pos };
+      },
+      placeMulti: function (correct, wrong) {
+        var n = correct.length + wrong.length, out = new Array(n), slots;
+        if (correct.length === 2 && n === 3) {
+          if (!pairs.length) pairs = shuffle([[0, 1], [0, 2], [1, 2], [0, 1], [0, 2], [1, 2]]);
+          slots = pairs.shift();
+        } else {
+          slots = shuffle(Array.apply(null, { length: n }).map(function (_, i) { return i; }))
+            .slice(0, correct.length);
+        }
+        var c = shuffle(correct);
+        slots.forEach(function (s, k) { out[s] = c[k]; });
+        return { choices: fill(out, wrong), answers: slots.slice().sort() };
+      }
+    };
+  }
+
+  /* ---------- scoring ----------
+     log = [{q:"question text", given:"student answer", correct:"answer", ok:true}] */
+  function stars(pct) {
+    return pct >= 90 ? 5 : pct >= 75 ? 4 : pct >= 55 ? 3 : pct >= 40 ? 2 : 1;
+  }
+  function result(log) {
+    var n = log.length, c = 0;
+    for (var i = 0; i < n; i++) if (log[i].ok) c++;
+    var pct = n ? Math.round(100 * c / n) : 0;
+    return { answered: n, correct: c, pct: pct, stars: n ? stars(pct) : 0,
+             wrong: log.filter(function (x) { return !x.ok; }) };
+  }
+
+  /* ---------- sticky Back + Finish & Score bar ----------
+     Put it at the top of EVERY drill (topic, story, mock exam, oral).
+     drillBar({title:"Vocab · 3 / 20", onBack: goHome, onFinish: showResult}) */
+  function drillBar(o) {
+    var bar = el("div", "ac-bar");
+    if (o.onBack) bar.appendChild(btn("⬅ Back", "ac-ghost", o.onBack));
+    bar.appendChild(el("span", "ac-bar-title", esc(o.title || "")));
+    if (o.game) bar.appendChild(o.game.hud());
+    bar.appendChild(btn("🏁 Finish &amp; Score", "ac-finish", function () {
+      stopSpeech(); if (o.onFinish) o.onFinish();
+    }));
+    return bar;
+  }
+
+  /* ---------- result screen ----------
+     resultView(log, {onAgain: restartSameDrill, onHome: goHome}) -> element */
+  var CHEERS = {5: "Perfect! You are a star! 🌟", 4: "Great work — almost perfect! 🎉", 3: "Good job! Keep practising 👍",
+                2: "Nice try! Practise your mistakes and try again 💪", 1: "Every try makes you stronger. Let's practise again! 🌱"};
+  function resultView(log, o) {
+    o = o || {};
+    var r = result(log), box = el("div", "ac-result");
+    if (!r.answered) {
+      box.appendChild(el("h2", null, "You have not answered any questions yet."));
+    } else {
+      box.appendChild(el("div", "ac-stars", new Array(r.stars + 1).join("⭐")));
+      box.appendChild(el("h2", null, "Answered " + r.answered + " question" + (r.answered > 1 ? "s" : "") +
+        " — " + r.correct + " correct (" + r.pct + "%)"));
+      box.appendChild(el("p", "ac-cheerline", CHEERS[r.stars]));
+      if (o.game) {
+        var g = o.game.summary();
+        box.appendChild(el("div", "ac-gamebox",
+          "<span>⭐ <b>" + g.points + "</b> points</span><span>🔥 Best streak <b>" + g.bestStreak + "</b></span>" +
+          "<span>" + (g.newBest ? "🏆 <b>New best score!</b>" : "🏅 Best <b>" + g.best + "</b>") + "</span>"));
+        if (o.game.boss) box.appendChild(el("p", "ac-cheerline", o.game.boss.defeated() ? "👾 Boss defeated! 🏆" : "👾 The boss escaped this time — try again to beat it!"));
+      }
+      if (r.pct === 100 && r.answered >= 3) setTimeout(function () { confetti(80); }, 200);
+      try { if (window.SitePoints && o.game) window.SitePoints.roundEnd(r.pct); } catch (e) {}
+      if (r.wrong.length) {
+        var ul = el("div", "ac-review");
+        ul.appendChild(el("h3", null, "Review these"));
+        r.wrong.forEach(function (w) {
+          ul.appendChild(el("div", "ac-review-item",
+            "<div>" + esc(w.q) + "</div>" +
+            (w.given != null && w.given !== "" ? "<div class='ac-given'>Your answer: " + esc(w.given) + "</div>" : "") +
+            "<div class='ac-correct'>Answer: " + esc(w.correct) + "</div>" +
+            (w.appeal ? "<div><span class='ac-flag'>🙋 Ask a parent to check</span></div>" : "")));
+        });
+        box.appendChild(ul);
+      } else {
+        box.appendChild(el("p", null, "Perfect — no mistakes! 🎉"));
+      }
+    }
+    var row = el("div", "ac-row ac-center");
+    if (o.onRetryWrong && r.wrong.length) row.appendChild(btn("🎯 Practise my " + r.wrong.length + " mistake" + (r.wrong.length > 1 ? "s" : ""), "ac-finish", o.onRetryWrong));
+    if (o.onAgain) row.appendChild(btn("🔄 Try Again", "ac-primary", o.onAgain));
+    if (o.onHome) row.appendChild(btn("🏠 Home", "ac-ghost", o.onHome));
+    box.appendChild(row);
+    return box;
+  }
+
+  /* ---------- recording (iOS Safari safe) ----------
+     var R = AppCore.recorder({maxSecs: 60, onTick, onState, onError});
+     recordBtn.addEventListener("click", function(){ R.toggle(); });  // direct
+     playBtn.addEventListener("click",   function(){ R.play();   });  // direct
+     Rules baked in:
+       - getUserMedia is called synchronously inside start() — so start()
+         / toggle() must be called DIRECTLY from a click handler
+       - MIME type is chosen after permission is granted
+       - play() calls audio.play() synchronously — call it from a click
+       - nothing plays from onstop
+     States: "idle" | "asking" | "recording" | "ready"  */
+  var WEBVIEW_NOTICE =
+    '<div class="ac-notice"><strong>🎙 Recording needs Safari or Chrome</strong><br>' +
+    'Open this page in Safari (iPad/iPhone) or Chrome — not inside another app.<br>' +
+    'iPad: tap ••• or the share button → <b>Open in Safari</b></div>';
+
+  function pickMime() {
+    if (!window.MediaRecorder || !MediaRecorder.isTypeSupported) return "";
+    var t = ["audio/mp4", "audio/aac", "audio/webm;codecs=opus", "audio/webm", "audio/ogg"];
+    for (var i = 0; i < t.length; i++) { try { if (MediaRecorder.isTypeSupported(t[i])) return t[i]; } catch (e) {} }
+    return "";
+  }
+  function recorder(o) {
+    o = o || {};
+    var max = o.maxSecs || 60, rec = null, stream = null, chunks = [], url = null,
+        timer = null, secs = 0, audio = null, state = "idle";
+    function set(s) { state = s; if (o.onState) o.onState(s); }
+    function fail(msg) {
+      cleanup(); set(url ? "ready" : "idle");
+      if (o.onError) o.onError(msg);
+    }
+    function cleanup() {
+      clearInterval(timer); timer = null;
+      if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; }
+    }
+    function supported() {
+      return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+    }
+    function start() {
+      if (state === "recording" || state === "asking") return;
+      if (!supported()) { fail("This browser cannot record here. Open the page in Safari or Chrome."); return; }
+      if (audio) { audio.pause(); audio = null; }
+      stopSpeech();
+      var gum = navigator.mediaDevices.getUserMedia({ audio: true, video: false }); // inside the tap
+      set("asking");
+      var to = setTimeout(function () { if (state === "asking") fail("No microphone permission. Open the page in Safari or Chrome and allow the microphone."); }, 8000);
+      gum.then(function (s) {
+        clearTimeout(to);
+        if (state !== "asking") { s.getTracks().forEach(function (t) { t.stop(); }); return; }
+        stream = s; chunks = [];
+        var mime = pickMime();
+        try { rec = mime ? new MediaRecorder(s, { mimeType: mime }) : new MediaRecorder(s); }
+        catch (e) { rec = new MediaRecorder(s); }
+        rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+        rec.onstop = function () {
+          var b = new Blob(chunks, { type: (rec && rec.mimeType) || mime || "audio/webm" });
+          if (url) URL.revokeObjectURL(url);
+          url = URL.createObjectURL(b);
+          cleanup(); set("ready");           // only store the clip — never auto-play
+        };
+        rec.start(200);
+        secs = 0; set("recording"); if (o.onTick) o.onTick(0, max);
+        timer = setInterval(function () {
+          secs++; if (o.onTick) o.onTick(secs, max);
+          if (secs >= max) stop();
+        }, 1000);
+      }).catch(function (err) {
+        clearTimeout(to);
+        var n = err && err.name;
+        fail(n === "NotAllowedError" ? "Microphone blocked. Allow the microphone in Safari settings, or open the page in Safari/Chrome."
+           : n === "NotFoundError" ? "No microphone found on this device."
+           : "Could not start recording. Open the page in Safari or Chrome.");
+      });
+    }
+    function stop() {
+      clearInterval(timer); timer = null;
+      if (rec && rec.state !== "inactive") { try { rec.stop(); } catch (e) { cleanup(); set(url ? "ready" : "idle"); } }
+    }
+    function play() {                       // call DIRECTLY from the Play button's click
+      if (!url) return;
+      if (audio) audio.pause();
+      audio = new Audio();
+      audio.src = url;
+      var p = audio.play();
+      if (p && p.catch) p.catch(function (e) { if (o.onError) o.onError("Playback failed: " + e.message); });
+    }
+    function reset() {
+      stop(); cleanup();
+      if (audio) { audio.pause(); audio = null; }
+      if (url) { URL.revokeObjectURL(url); url = null; }
+      set("idle");
+    }
+    return {
+      start: start, stop: stop, play: play, reset: reset, supported: supported,
+      toggle: function () { if (state === "recording") stop(); else start(); },
+      hasClip: function () { return !!url; },
+      state: function () { return state; }
+    };
+  }
+
+  /* ---------- oral question card: record first, reveal later ----------
+     AppCore.oralCard(container, {
+        q: "What is a fossil?", a: "A fossil is ...",
+        keywords: ["remains", "rock"],   // shown ONLY after Reveal
+        mustKnow: true                   // red "Exam Must-Know" badge
+     }, {onSelfScore: function(ok){ ... }, maxSecs: 60});
+     Flow: 🔊 Hear Q → 🎙 Record → ⏹ Stop → ▶ My Voice → 👁 Reveal Answer
+           → model answer + 🔊 Hear Model → ✓ Got it / ✗ Still learning.
+     The model answer and keywords are never in the page before Reveal.
+     If recording is impossible, the student taps "I said my answer" to
+     unlock Reveal, so practice can continue. Returns {destroy()}. */
+  function oralCard(container, q, o) {
+    o = o || {};
+    container.innerHTML = "";
+    var card = el("div", "ac-oral");
+    if (q.mustKnow) card.appendChild(el("span", "ac-badge", "⭐ Exam Must-Know"));
+    card.appendChild(el("div", "ac-oral-q", esc(q.q)));
+    var row = el("div", "ac-row"), status = el("div", "ac-status"), out = el("div", "ac-oral-out");
+
+    var hearQ = btn("🔊 Hear Question", "ac-ghost", function () { speak(q.q); });
+    var recB = btn("🎙 Record", "ac-rec");
+    var playB = btn("▶ My Voice", "ac-ghost"); playB.hidden = true;
+    var saidB = btn("I said my answer", "ac-ghost"); saidB.hidden = true;
+    var revealB = btn("👁 Reveal Answer", "ac-primary"); revealB.hidden = true;
+    var revealed = false;
+
+    var R = recorder({
+      maxSecs: o.maxSecs || 60,
+      onTick: function (s, m) { status.textContent = "● Recording " + s + "s / " + m + "s"; },
+      onState: function (s) {
+        card.classList.toggle("ac-recording", s === "recording");
+        if (s === "asking") { status.textContent = "⏳ Asking for the microphone…"; recB.disabled = true; }
+        if (s === "recording") { recB.disabled = false; recB.innerHTML = "⏹ Stop"; }
+        if (s === "ready") {
+          recB.disabled = false; recB.innerHTML = "🎙 Record Again";
+          status.textContent = "✓ Recorded. Listen to yourself, then reveal the answer.";
+          playB.hidden = false; revealB.hidden = revealed;
+        }
+        if (s === "idle") { recB.disabled = false; recB.innerHTML = "🎙 Record"; }
+      },
+      onError: function (msg) {
+        status.textContent = msg;
+        if (!R.hasClip()) saidB.hidden = revealed;
+      }
+    });
+    recB.addEventListener("click", function () { R.toggle(); });     // direct tap → getUserMedia
+    playB.addEventListener("click", function () { R.play(); });      // direct tap → audio.play()
+    saidB.addEventListener("click", function () { saidB.hidden = true; revealB.hidden = false; });
+    revealB.addEventListener("click", function () {
+      revealed = true; revealB.hidden = true; saidB.hidden = true;
+      var m = el("div", "ac-model", "<b>📖 Model Answer</b><div>" + esc(q.a) + "</div>" +
+        (q.keywords && q.keywords.length ? "<div class='ac-kw'>Key words: " + q.keywords.map(esc).join(" · ") + "</div>" : ""));
+      m.appendChild(btn("🔊 Hear Model Answer", "ac-ghost", function () { speak(q.a); }));
+      out.appendChild(m);
+      var self = el("div", "ac-row");
+      function pick(ok) {
+        self.innerHTML = "<div class='ac-fb " + (ok ? "ok" : "bad") + "'>" +
+          (ok ? "Great job! ✓" : "Keep practising — try it again later.") + "</div>";
+        if (o.onSelfScore) o.onSelfScore(ok);
+      }
+      self.appendChild(btn("✓ Got it", "ac-ok", function () { pick(true); }));
+      self.appendChild(btn("✗ Still learning", "ac-ghost", function () { pick(false); }));
+      out.appendChild(self);
+    });
+
+    [hearQ, recB, playB, saidB, revealB].forEach(function (b) { row.appendChild(b); });
+    card.appendChild(row); card.appendChild(status); card.appendChild(out);
+    container.appendChild(card);
+    return { destroy: function () { R.reset(); stopSpeech(); } };
+  }
+
+  /* ---------- answer normalising (for Check) ---------- */
+  function norm(s) {
+    return String(s == null ? "" : s).toLowerCase()
+      .replace(/[’‘`]/g, "'").replace(/[“”]/g, '"')
+      .replace(/[.,!?;:"]/g, " ").replace(/\s+/g, " ").trim();
+  }
+  function matches(given, answers) {
+    var list = Array.isArray(answers) ? answers : [answers];
+    for (var i = 0; i < list.length; i++) if (norm(given) === norm(list[i])) return true;
+    return false;
+  }
+
+  /* ---------- TAP-TO-ANSWER widgets (no keyboard needed on iPad/phone) ----
+     All three share the same contract:
+       AppCore.xxx(container, spec, {onResult: function(ok, given){...}})
+     They draw their own ✔ Check button (Enter also checks when typing),
+     lock after checking, and show green ✓ or the yellow correct-answer box.
+     Every widget has a small "⌨ Type instead" link for older kids.        */
+
+  function checkRow(onCheck) {
+    var row = el("div", "ac-row");
+    var b = btn("✔ Check", "ac-primary ac-check", onCheck);
+    b.disabled = true;
+    row.appendChild(b);
+    return { row: row, btn: b };
+  }
+  function feedback(box, ok, correctText, exp) {
+    var f = el("div", "ac-fb " + (ok ? "ok" : "bad"),
+      ok ? "✓ " + praise() :
+      "✗ Not quite. The answer is:<div class='ac-ans'>" + esc(correctText) + "</div>" +
+      (exp ? "<div class='ac-exp'>" + esc(exp) + "</div>" : ""));
+    box.appendChild(f);
+    return f;
+  }
+  function typeToggle(box, onType) {
+    var t = el("button", "ac-link", "⌨ Type instead");
+    t.type = "button";
+    t.addEventListener("click", function () { t.remove(); onType(); });
+    box.appendChild(t);
+  }
+  function typedInput(box, answers, done, exp, shown) {
+    var inp = el("input", "ac-input"); inp.setAttribute("autocapitalize", "off");
+    inp.setAttribute("autocomplete", "off"); inp.setAttribute("spellcheck", "false");
+    box.appendChild(inp);
+    var c = checkRow(function () { go(); });
+    box.appendChild(c.row);
+    inp.addEventListener("input", function () { c.btn.disabled = !inp.value.trim(); });
+    inp.addEventListener("keydown", function (e) { if (e.key === "Enter" && inp.value.trim()) go(); });
+    var used = false;
+    function go() {
+      if (used) return; used = true; inp.disabled = true; c.row.remove();
+      var ok = matches(inp.value, answers);
+      feedback(box, ok, shown, exp);
+      done(ok, inp.value);
+    }
+    inp.focus();
+  }
+
+  /* 1) Word bank → tap a word to fill the blank(s)
+     AppCore.wordBank(el, {
+        text: "The cat is ___ the box.",      // "___" marks each blank
+        bank: ["in", "on", "under"],          // chips shown under the sentence
+        answers: ["under"],                   // one per blank (string or array of accepted)
+        exp: "optional explanation"
+     }, {onResult})
+     Tap a chip → it goes into the first empty blank. Tap a filled blank → it
+     goes back. Words can be re-used if the bank has duplicates.            */
+  function wordBank(container, spec, o) {
+    o = o || {};
+    container.innerHTML = "";
+    var box = el("div", "ac-q"), parts = String(spec.text).split("___");
+    var n = parts.length - 1, filled = [], used = false;
+    for (var z = 0; z < n; z++) filled.push(null);
+    var line = el("div", "ac-sentence"), chips = el("div", "ac-chips");
+    var pool = spec.bank.map(function (w, i) { return { w: w, id: i, out: false }; });
+    var c = checkRow(check);
+    function render() {
+      line.innerHTML = "";
+      parts.forEach(function (p, i) {
+        line.appendChild(document.createTextNode(p));
+        if (i < n) {
+          var slot = el("button", "ac-slot" + (filled[i] ? " ac-filled" : ""), filled[i] ? esc(filled[i].w) : "&nbsp;");
+          slot.type = "button";
+          slot.addEventListener("click", function () {
+            if (used || !filled[i]) return;
+            filled[i].out = false; filled[i] = null; render();
+          });
+          line.appendChild(slot);
+        }
+      });
+      chips.innerHTML = "";
+      pool.forEach(function (it) {
+        var ch = el("button", "ac-chip" + (it.out ? " ac-used" : ""), esc(it.w));
+        ch.type = "button"; ch.disabled = used || it.out;
+        ch.addEventListener("click", function () {
+          var k = filled.indexOf(null);
+          if (k < 0) return;
+          filled[k] = it; it.out = true; render();
+        });
+        chips.appendChild(ch);
+      });
+      c.btn.disabled = used || filled.filter(Boolean).length < n;
+    }
+    function check() {
+      if (used) return; used = true; c.row.remove(); render();
+      var given = filled.map(function (f) { return f ? f.w : ""; });
+      var ok = given.every(function (g, i) { return matches(g, spec.answers[i]); });
+      var full = parts.map(function (p, i) {
+        var a = spec.answers[i]; return p + (i < n ? (Array.isArray(a) ? a[0] : a) : "");
+      }).join("");
+      feedback(box, ok, full, spec.exp);
+      if (o.onResult) o.onResult(ok, given.join(" / "));
+    }
+    box.appendChild(line); box.appendChild(chips); box.appendChild(c.row);
+    container.appendChild(box);
+    render();
+  }
+
+  /* 2) Build from tiles → unscramble a sentence, spell a word, order steps
+     AppCore.tiles(el, {
+        answer: "She always eats breakfast at seven.",   // or ["acceptable", ...]
+        unit: "word" | "letter" | "item",   // word: split on spaces, letter: per letter
+        items: [...],        // only for unit "item": the pieces in the CORRECT order
+        extra: ["never"],    // optional distractor tiles
+        hint: "optional instruction shown above",
+        exp: "optional explanation"
+     }, {onResult})
+     Tap a tile → it moves to the answer line; tap it there → it moves back.
+     Spelling (unit "letter") also offers "⌨ Type instead".                  */
+  function tiles(container, spec, o) {
+    o = o || {};
+    container.innerHTML = "";
+    var box = el("div", "ac-q"), unit = spec.unit || "word";
+    var first = Array.isArray(spec.answer) ? spec.answer[0] : spec.answer;
+    var pieces = unit === "item" ? spec.items.slice()
+      : unit === "letter" ? String(first).replace(/\s+/g, "").split("")
+      : String(first).replace(/[.!?]$/, "").split(/\s+/);
+    var tail = unit === "word" ? (String(first).match(/[.!?]$/) || [""])[0] : "";
+    var all = pieces.concat(spec.extra || []).map(function (t, i) { return { t: t, id: i }; });
+    var src;
+    do { src = shuffle(all); } while (all.length > 1 && src.map(function (x) { return x.t; }).join("|") === pieces.join("|"));
+    var ans = [], used = false;
+    if (spec.hint) box.appendChild(el("div", "ac-hint", esc(spec.hint)));
+    var line = el("div", "ac-tiles ac-answer-line"), pool = el("div", "ac-tiles");
+    var c = checkRow(check);
+    function joinUp(arr) {
+      var s = arr.map(function (x) { return x.t; });
+      return unit === "letter" ? s.join("") : unit === "item" ? s.join(" → ") : s.join(" ") + tail;
+    }
+    function render() {
+      line.innerHTML = ""; pool.innerHTML = "";
+      if (!ans.length) line.appendChild(el("span", "ac-placeholder", "Tap the tiles below in order"));
+      ans.forEach(function (x, i) {
+        var b = btn(esc(x.t), "ac-tile ac-in", function () { if (used) return; src.push(ans.splice(i, 1)[0]); render(); });
+        line.appendChild(b);
+      });
+      src.forEach(function (x, i) {
+        var b = btn(esc(x.t), "ac-tile", function () { if (used) return; ans.push(src.splice(i, 1)[0]); render(); });
+        pool.appendChild(b);
+      });
+      c.btn.disabled = used || !ans.length;
+    }
+    function check() {
+      if (used) return; used = true; c.row.remove(); render();
+      var given = joinUp(ans);
+      var target = unit === "item" ? [pieces.join(" → ")] : (Array.isArray(spec.answer) ? spec.answer : [spec.answer]);
+      var ok = unit === "letter" ? matches(given, target.map(function (a) { return String(a).replace(/\s+/g, ""); }))
+                                 : matches(given, target);
+      feedback(box, ok, unit === "item" ? pieces.join(" → ") : first, spec.exp);
+      if (o.onResult) o.onResult(ok, given);
+    }
+    box.appendChild(line); box.appendChild(pool); box.appendChild(c.row);
+    if (unit === "letter") typeToggle(box, function () {
+      line.remove(); pool.remove(); c.row.remove();
+      typedInput(box, spec.answer, function (ok, g) { used = true; if (o.onResult) o.onResult(ok, g); }, spec.exp, first);
+    });
+    container.appendChild(box);
+    render();
+  }
+
+  /* 3) Open answer (short answer, "write a sentence", "name 3 things")
+     Speak (🎤 → text) or type, then the answer is scored AUTOMATICALLY on
+     key points, the way a teacher marks a short answer.
+     AppCore.openAnswer(el, {
+        a: "Plants need water, sunlight and air.",          // model answer
+        points: [["water"], ["sunlight", "sun", "sunshine"], ["air"]],
+                     // each key point = accepted words/phrases (first = label)
+                     // or {label: "sunlight", any: ["sun", "sunshine"]}
+        need: 2,     // points needed to count as correct (default: all if
+                     // 1–2 points, otherwise ~70% rounded up)
+        exp: "optional explanation"
+     }, {onResult: function(ok, given, info){}})
+     info = {hits, total, appeal}. Matching ignores case, punctuation,
+     plurals (-s/-es/-ies), -ed/-ing and number words (three = 3).
+     "🙋 I think I'm right" marks the answer for a parent to check
+     (info.appeal = true); it does NOT change the score.               */
+  var NUMS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+              "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"];
+  function stem(w) {
+    var n = NUMS.indexOf(w); if (n >= 0) return String(n);
+    w = w.replace(/'s$/, "");
+    if (w.length > 4 && /ies$/.test(w)) return w.slice(0, -3) + "y";
+    if (w.length > 4 && /(ches|shes|sses|xes)$/.test(w)) return w.slice(0, -2);
+    if (w.length > 5 && /ing$/.test(w)) return w.slice(0, -3);
+    if (w.length > 4 && /ied$/.test(w)) return w.slice(0, -3) + "y";
+    if (w.length > 4 && /ed$/.test(w)) return w.slice(0, -2);
+    if (w.length > 3 && /s$/.test(w) && !/ss$/.test(w)) return w.slice(0, -1);
+    return w;
+  }
+  function stems(s) { return norm(s).split(" ").filter(Boolean).map(stem); }
+  function hasPhrase(words, phrase) {
+    var p = stems(phrase); if (!p.length) return false;
+    for (var i = 0; i + p.length <= words.length; i++) {
+      var ok = true;
+      for (var k = 0; k < p.length; k++) if (words[i + k] !== p[k]) { ok = false; break; }
+      if (ok) return true;
+    }
+    return false;
+  }
+  function keyPoints(spec) {
+    var src = spec.points && spec.points.length ? spec.points : (spec.keywords || []).map(function (k) { return [k]; });
+    return src.map(function (p) {
+      if (Array.isArray(p)) return { label: p[0], any: p };
+      return { label: p.label, any: [p.label].concat(p.any || []) };
+    });
+  }
+  function scorePoints(text, pts) {
+    var w = stems(text);
+    return pts.map(function (p) {
+      for (var i = 0; i < p.any.length; i++) if (hasPhrase(w, p.any[i])) return true;
+      return false;
+    });
+  }
+  function speechSupported() { return !!(window.SpeechRecognition || window.webkitSpeechRecognition); }
+
+  function openAnswer(container, spec, o) {
+    o = o || {};
+    container.innerHTML = "";
+    var pts = keyPoints(spec), total = pts.length;
+    var need = spec.need || (total <= 2 ? total : Math.ceil(total * 0.7));
+    var box = el("div", "ac-q"), done = false, rec = null, listening = false;
+    box.appendChild(el("div", "ac-hint", speechSupported()
+      ? "🎤 Tap the mic and say your answer, or type it. Then tap ✔ Check."
+      : "⌨ Type your answer (tip: the 🎤 key on the iPad keyboard lets you speak it). Then tap ✔ Check."));
+    var inp = el("textarea", "ac-input");
+    inp.setAttribute("autocapitalize", "sentences"); inp.setAttribute("spellcheck", "false");
+    inp.placeholder = "Your answer…";
+    var row = el("div", "ac-row"), status = el("div", "ac-status");
+    var mic = btn("🎤 Speak", "ac-rec");
+    var c = checkRow(check);
+    row.appendChild(mic); row.appendChild(c.btn);
+    if (!speechSupported()) mic.hidden = true;
+    inp.addEventListener("input", function () { c.btn.disabled = done || !inp.value.trim(); });
+    inp.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey && inp.value.trim()) { e.preventDefault(); check(); } });
+
+    mic.addEventListener("click", function () {          // start inside the tap (iOS)
+      if (done) return;
+      if (listening && rec) { rec.stop(); return; }
+      var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      stopSpeech();
+      rec = new SR(); rec.lang = "en-US"; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
+      var base = inp.value.trim() ? inp.value.trim() + " " : "";
+      rec.onresult = function (e) {
+        var t = "";
+        for (var i = 0; i < e.results.length; i++) t += e.results[i][0].transcript;
+        inp.value = base + t; c.btn.disabled = !inp.value.trim();
+      };
+      rec.onerror = function (e) {
+        status.textContent = e.error === "not-allowed" || e.error === "service-not-allowed"
+          ? "Microphone or speech not allowed. Open in Safari/Chrome, allow the mic — or type your answer."
+          : e.error === "no-speech" ? "I didn't hear anything. Tap 🎤 and try again." : "Speech didn't work — please type your answer.";
+      };
+      rec.onend = function () { listening = false; mic.innerHTML = "🎤 Speak"; card(false); if (inp.value.trim()) status.textContent = "✓ Check the words, fix any mistakes, then tap ✔ Check."; };
+      try { rec.start(); listening = true; mic.innerHTML = "⏹ Stop"; card(true); status.textContent = "● Listening…"; }
+      catch (err) { status.textContent = "Speech didn't start — please type your answer."; }
+    });
+    function card(on) { box.classList.toggle("ac-recording", on); }
+
+    function check() {
+      if (done || !inp.value.trim()) return;
+      if (listening && rec) { try { rec.stop(); } catch (e) {} }
+      done = true; inp.disabled = true; row.remove();
+      var hits = scorePoints(inp.value, pts), n = hits.filter(Boolean).length, ok = n >= need;
+      var list = pts.map(function (p, i) {
+        return "<span class='ac-kp " + (hits[i] ? "hit" : "miss") + "'>" + (hits[i] ? "✓ " : "✗ ") + esc(p.label) + "</span>";
+      }).join(" ");
+      var f = el("div", "ac-fb " + (ok ? "ok" : "bad"),
+        (ok ? "✓ " + praise() : "Not quite — keep going! 💪") +
+        "<div class='ac-kps'>" + list + "</div><div class='ac-exp'>Key points: " + n + " / " + total +
+        (ok ? "" : " (need " + need + ")") + "</div>");
+      box.appendChild(f);
+      var m = el("div", "ac-model", "<b>Model answer</b><div>" + esc(spec.a) + "</div>" +
+        (spec.exp ? "<div class='ac-kw'>" + esc(spec.exp) + "</div>" : ""));
+      m.appendChild(btn("🔊 Hear it", "ac-ghost", function () { speak(spec.a); }));
+      box.appendChild(m);
+      var info = { hits: n, total: total, appeal: false };
+      if (!ok) {
+        var ap = btn("🙋 I think I'm right", "ac-ghost", function () {
+          info.appeal = true; ap.remove();
+          box.appendChild(el("div", "ac-exp", "Marked for a parent to check. 👍"));
+          if (o.onAppeal) o.onAppeal(inp.value, info);
+        });
+        box.appendChild(ap);
+      }
+      if (o.onResult) o.onResult(ok, inp.value, info);
+    }
+    box.appendChild(inp); box.appendChild(row); box.appendChild(status);
+    container.appendChild(box);
+  }
+
+  /* ---------- GAME LAYER: points, streaks, praise, confetti, best score ----
+     var G = AppCore.game("audrey-reading-1151-vocab");   // one per drill, key = unique
+     G.hud()                -> element: ⭐ points · 🔥 streak  (put it in the drill bar area)
+     G.record(ok)           -> call after EVERY judged answer (any mode)
+     G.summary()            -> {points, bestStreak, best, newBest}
+     resultView(log, {game: G, onRetryWrong: fn, ...}) shows it all.
+     Scoring: correct +10, streak bonus +2 per answer in a row (max +10).
+     Streak milestones (3, 5, 10, …) pop a cheer; 5+ and 100% fire confetti.
+     The best score per drill is kept on this device (localStorage, safe).  */
+  var PRAISE = ["Great job!", "Awesome!", "You got it!", "Super!", "Well done!", "Nice work!", "Brilliant!", "Fantastic!", "Way to go!", "Excellent!"];
+  function praise() { return PRAISE[Math.floor(Math.random() * PRAISE.length)]; }
+  function cheer(text) {
+    var t = el("div", "ac-cheer", esc(text));
+    document.body.appendChild(t);
+    setTimeout(function () { t.classList.add("ac-out"); }, 1100);
+    setTimeout(function () { t.remove(); }, 1600);
+  }
+  function confetti(n) {
+    var colors = ["#f59e0b", "#0284c7", "#16a34a", "#dc2626", "#a855f7", "#ec4899"];
+    var layer = el("div", "ac-confetti");
+    for (var i = 0; i < (n || 60); i++) {
+      var p = el("i");
+      p.style.left = Math.random() * 100 + "vw";
+      p.style.background = colors[i % colors.length];
+      p.style.animationDelay = (Math.random() * 0.4) + "s";
+      p.style.animationDuration = (1.2 + Math.random() * 1.2) + "s";
+      p.style.transform = "rotate(" + Math.floor(Math.random() * 360) + "deg)";
+      layer.appendChild(p);
+    }
+    document.body.appendChild(layer);
+    setTimeout(function () { layer.remove(); }, 3000);
+  }
+  function game(key, gopt) {
+    gopt = gopt || {};
+    var boss = gopt.boss ? bossWidget(gopt.boss) : null;
+    var pts = 0, streak = 0, bestStreak = 0, hudEl = null, best = 0, newBest = false;
+    try { best = parseInt(localStorage.getItem("ac-best-" + key) || "0", 10) || 0; } catch (e) { best = 0; }
+    function draw() {
+      if (hudEl) hudEl.innerHTML = "⭐ " + pts + (streak >= 2 ? " &nbsp; 🔥 " + streak + " in a row" : "");
+    }
+    return {
+      hud: function () { hudEl = el("span", "ac-hud"); draw(); if (!boss) return hudEl; var w = el("span", "ac-hudwrap"); w.appendChild(hudEl); w.appendChild(boss.el); return w; },
+      boss: boss,
+      record: function (ok) {
+        try { if (window.SitePoints) window.SitePoints.answer(!!ok); } catch (e) {}
+        if (ok) {
+          streak++; bestStreak = Math.max(bestStreak, streak);
+          pts += 10 + Math.min(10, (streak - 1) * 2);
+          if (streak === 3) cheer("🔥 3 in a row!");
+          else if (streak === 5) { cheer("🚀 5 in a row! Amazing!"); confetti(40); }
+          else if (streak > 5 && streak % 5 === 0) { cheer("🏆 " + streak + " in a row! Unstoppable!"); confetti(60); }
+        } else {
+          if (streak >= 3) cheer("Good try! Start a new streak 💪");
+          streak = 0;
+        }
+        if (boss) boss.hit(!!ok, streak);
+        draw();
+      },
+      summary: function () {
+        if (pts > best) {
+          newBest = best > 0 || pts > 0; best = pts;
+          try { localStorage.setItem("ac-best-" + key, String(pts)); } catch (e) {}
+        }
+        return { points: pts, bestStreak: bestStreak, best: best, newBest: newBest };
+      }
+    };
+  }
+
+  /* =================================================================
+     PLAY LAYER (2026-11-08) — more game-like practice for English apps
+     ----------------------------------------------------------------
+     1) Boss battle      game(key, {boss: {name, hp}})  — every correct
+                          answer hits the boss (streak = bigger hits);
+                          HP bar in the drill bar; defeat → confetti.
+                          bossFor(n, name) gives a fair HP for n questions.
+     2) Word flip        memory(container, {key, pairs:[[word, meaning]],
+                          size: 6|8, speak: true, onDone(pct)})
+     3) Sort game        sortGame(container, {key, bins:["Solid","Liquid"],
+                          items:[{t:"ice", bin:0, exp:"…"}], onDone(log)})
+                          tap an item card, then tap its bin (no dragging)
+     4) Evidence hunt    evidence(container, {passage:["sentence 1", …],
+                          q:"Why did …?", correct:[2], exp:"…", onResult(ok)})
+                          tap the sentence(s) that PROVE the answer
+     5) Sentence race    sentenceRace(container, {key, seconds: 90,
+                          items:[{answer:"She has eaten.", extra:["eat"], hint:"…"}],
+                          onDone(log)}) — build as many sentences as you can
+     All report to SitePoints (points, quests, 🎒 creatures) automatically.
+     ================================================================= */
+  var BOSS_C = ["#7c3aed", "#0891b2", "#be123c", "#15803d", "#c2410c", "#4338ca"];
+  function bossSvg(seed, hurt) {
+    var c = BOSS_C[seed % BOSS_C.length], k = "#111827";
+    return '<svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true">' +
+      '<path d="M22 34 L14 10 L34 26Z M78 34 L86 10 L66 26Z" fill="' + c + '"/>' +
+      '<path d="M16 60 Q16 22 50 22 Q84 22 84 60 Q84 92 50 92 Q16 92 16 60Z" fill="' + c + '"/>' +
+      '<path d="M16 66 Q6 58 8 72 M84 66 Q94 58 92 72" stroke="' + c + '" stroke-width="7" stroke-linecap="round" fill="none"/>' +
+      (hurt ? '<path d="M32 48 L42 56 M42 48 L32 56 M58 48 L68 56 M68 48 L58 56" stroke="#fff" stroke-width="4" stroke-linecap="round"/>'
+            : '<circle cx="37" cy="52" r="8" fill="#fff"/><circle cx="63" cy="52" r="8" fill="#fff"/><circle cx="38" cy="53" r="4" fill="' + k + '"/><circle cx="62" cy="53" r="4" fill="' + k + '"/>' +
+              '<path d="M28 40 L44 46 M72 40 L56 46" stroke="' + k + '" stroke-width="3.5" stroke-linecap="round"/>') +
+      '<path d="M36 72 Q50 ' + (hurt ? "64" : "80") + ' 64 72" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+      '<path d="M40 72 L43 77 L46 73 M54 73 L57 77 L60 72" fill="#fff"/></svg>';
+  }
+  function bossFor(n, name) { return { name: name || "Quiz Monster", hp: Math.max(30, Math.round(n * 10 * 0.75)) }; }
+  function bossWidget(b) {
+    var hp = b.hp, max = b.hp, seed = 0, done = false, w = el("span", "ac-boss");
+    for (var i = 0; i < (b.name || "").length; i++) seed += b.name.charCodeAt(i);
+    function draw(fx) {
+      w.innerHTML = '<span class="ac-boss-pic' + (fx ? " " + fx : "") + '">' + bossSvg(seed, hp <= 0) + '</span>' +
+        '<span class="ac-boss-info"><b>' + esc(b.name) + '</b><span class="ac-hp"><i style="width:' + Math.max(0, hp / max * 100) + '%"></i></span>' +
+        '<small>' + (hp > 0 ? "HP " + hp + " / " + max : "Defeated! 🏆") + '</small></span>';
+    }
+    draw();
+    return {
+      el: w,
+      hit: function (ok, streak) {
+        if (done) return;
+        if (ok) {
+          var dmg = 10 + Math.min(10, (streak - 1) * 2);
+          hp = Math.max(0, hp - dmg); draw("ac-hit");
+          if (hp <= 0) { done = true; setTimeout(function () { cheer("🏆 You defeated " + b.name + "!"); confetti(90); }, 300); }
+        } else draw("ac-laugh");
+      },
+      defeated: function () { return done; }
+    };
+  }
+
+  /* ---------- 2) word flip memory ---------- */
+  function memory(container, o) {
+    var size = o.size || 6, key = "ac-mem-" + (o.key || "x") + "-" + size;
+    var pool = shuffle(o.pairs).slice(0, size), cards = [];
+    pool.forEach(function (p, i) { cards.push({ id: i, side: 0, t: p[0] }, { id: i, side: 1, t: p[1] }); });
+    cards = shuffle(cards);
+    var open = [], matched = 0, moves = 0, combo = 0, lock = false, t0 = 0, timer = null;
+    container.innerHTML = "";
+    var hud = el("div", "ac-mem-hud"), grid = el("div", "ac-mem" + (size > 6 ? " ac-mem16" : ""));
+    container.appendChild(hud); container.appendChild(grid);
+    function drawHud() {
+      var s = t0 ? Math.floor((Date.now() - t0) / 1000) : 0;
+      hud.innerHTML = "⏱ " + Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2) + " &nbsp; 🔄 " + moves + " &nbsp; ✅ " + matched + " / " + size;
+    }
+    function draw() {
+      grid.innerHTML = "";
+      cards.forEach(function (c, i) {
+        var b = el("button", "ac-mc" + (c.open || c.done ? " open" : "") + (c.done ? " done" : "") + (c.side ? " back" : ""),
+          c.open || c.done ? esc(c.t) : "?");
+        b.type = "button";
+        b.addEventListener("click", function () { flip(i); });
+        grid.appendChild(b);
+      });
+      drawHud();
+    }
+    function flip(i) {
+      var c = cards[i];
+      if (lock || c.open || c.done) return;
+      if (!t0) { t0 = Date.now(); timer = setInterval(drawHud, 500); }
+      c.open = true; open.push(c);
+      if (o.speak !== false && c.side === 0) speak(c.t);
+      if (open.length === 2) {
+        moves++;
+        var a = open[0], z = open[1];
+        if (a.id === z.id) {
+          a.done = z.done = true; a.open = z.open = false; open = []; matched++; combo++;
+          try { if (window.SitePoints) window.SitePoints.answer(true); } catch (e) {}
+          if (combo >= 2) cheer("🔥 " + combo + " combo!");
+          draw();
+          if (matched === size) finish();
+        } else {
+          combo = 0; lock = true; draw();
+          setTimeout(function () { a.open = z.open = false; open = []; lock = false; draw(); }, 900);
+        }
+      } else draw();
+    }
+    function finish() {
+      clearInterval(timer);
+      var secs = Math.round((Date.now() - t0) / 1000), st = moves <= size + 2 ? 3 : moves <= Math.ceil(size * 1.7) ? 2 : 1;
+      var pct = Math.round(100 * size / moves), best = null;
+      try { best = JSON.parse(localStorage.getItem(key) || "null"); } catch (e) {}
+      var rec = !best || secs < best.s; if (rec) try { localStorage.setItem(key, JSON.stringify({ s: secs, m: moves })); } catch (e) {}
+      if (st === 3) confetti(70);
+      try { if (window.SitePoints) window.SitePoints.roundEnd(Math.min(100, pct)); } catch (e) {}
+      var box = el("div", "ac-result", '<div class="ac-stars">' + new Array(st + 1).join("⭐") + '</div><h2>All pairs found in ' + secs + ' s, ' + moves + ' flips</h2>' +
+        (rec ? '<p class="ac-cheerline">🏆 New record!</p>' : best ? '<p>Best: ' + best.s + ' s</p>' : ''));
+      var row = el("div", "ac-row ac-center");
+      row.appendChild(btn("🔄 Play again", "ac-primary", function () { memory(container, o); }));
+      if (o.onHome) row.appendChild(btn("🏠 Home", "ac-ghost", o.onHome));
+      box.appendChild(row); container.appendChild(box);
+      if (o.onDone) o.onDone(pct);
+    }
+    draw();
+  }
+
+  /* ---------- 3) sort game (tap item → tap bin) ---------- */
+  function sortGame(container, o) {
+    var items = shuffle(o.items), i = 0, log = [], G = game("sort-" + (o.key || "x"));
+    container.innerHTML = "";
+    var bar = drillBar({ title: o.title || "Sort it!", onBack: o.onHome, game: G, onFinish: done });
+    var card = el("div", "ac-sort-item"), bins = el("div", "ac-bins"), fb = el("div");
+    container.appendChild(bar); container.appendChild(el("p", "ac-hint", "Tap the box where this belongs.")); container.appendChild(card); container.appendChild(bins); container.appendChild(fb);
+    o.bins.forEach(function (name, k) {
+      var b = btn(esc(name), "ac-bin", function () { choose(k, b); });
+      bins.appendChild(b);
+    });
+    function show() {
+      if (i >= items.length) return done();
+      card.innerHTML = '<span class="ac-sort-n">' + (i + 1) + " / " + items.length + '</span><b>' + esc(items[i].t) + '</b>';
+      fb.innerHTML = ""; Array.prototype.forEach.call(bins.children, function (b) { b.disabled = false; b.className = "ac-btn ac-bin"; });
+    }
+    function choose(k, b) {
+      var it = items[i], ok = k === it.bin;
+      G.record(ok); log.push({ q: it.t, given: o.bins[k], correct: o.bins[it.bin], ok: ok, item: it });
+      Array.prototype.forEach.call(bins.children, function (x, j) { x.disabled = true; if (j === it.bin) x.className += " ac-bin-ok"; else if (x === b) x.className += " ac-bin-bad"; });
+      fb.innerHTML = '<div class="ac-fb ' + (ok ? "ok" : "bad") + '">' + (ok ? praise() : "It goes in <b>" + esc(o.bins[it.bin]) + "</b>.") +
+        (it.exp ? '<div class="ac-exp">' + esc(it.exp) + '</div>' : '') + '</div>';
+      var nx = btn(i + 1 < items.length ? "Next ➡" : "See my score", "ac-primary", function () { i++; show(); });
+      fb.appendChild(nx);
+    }
+    function done() {
+      container.innerHTML = "";
+      container.appendChild(resultView(log, { game: G, onAgain: function () { sortGame(container, o); }, onHome: o.onHome,
+        onRetryWrong: function () { sortGame(container, Object.assign({}, o, { items: log.filter(function (x) { return !x.ok; }).map(function (x) { return x.item; }) })); } }));
+      if (o.onDone) o.onDone(log);
+    }
+    show();
+  }
+
+  /* ---------- 4) evidence hunt ---------- */
+  function evidence(container, o) {
+    var picked = [], need = o.correct.length, done = false;
+    container.innerHTML = "";
+    container.appendChild(el("p", "ac-q", "<b>" + esc(o.q) + "</b>"));
+    if (o.answer) container.appendChild(el("p", "ac-hint", "Answer: " + esc(o.answer)));
+    container.appendChild(el("p", "ac-hint", "🔎 Find the evidence: tap the sentence" + (need > 1 ? "s (" + need + ")" : "") + " that prove" + (need > 1 ? "" : "s") + " it."));
+    var box = el("div", "ac-passage"), fb = el("div");
+    o.passage.forEach(function (s, k) {
+      var sp = el("span", "ac-sent", esc(s) + " ");
+      sp.setAttribute("role", "button"); sp.tabIndex = 0;
+      sp.addEventListener("click", function () {
+        if (done) return;
+        var at = picked.indexOf(k);
+        if (at >= 0) { picked.splice(at, 1); sp.classList.remove("ac-picked"); }
+        else if (picked.length < need) { picked.push(k); sp.classList.add("ac-picked"); }
+        chk.disabled = picked.length !== need;
+      });
+      box.appendChild(sp);
+    });
+    container.appendChild(box);
+    var chk = btn("✔ Check", "ac-primary", function () {
+      done = true; chk.disabled = true;
+      var ok = picked.length === need && picked.every(function (k) { return o.correct.indexOf(k) >= 0; });
+      Array.prototype.forEach.call(box.children, function (sp, k) {
+        if (o.correct.indexOf(k) >= 0) sp.classList.add("ac-evid");
+        else if (picked.indexOf(k) >= 0) sp.classList.add("ac-wrongpick");
+      });
+      fb.innerHTML = '<div class="ac-fb ' + (ok ? "ok" : "bad") + '">' + (ok ? "🔎 Great detective work! " + praise() : "The highlighted sentence is the evidence.") +
+        (o.exp ? '<div class="ac-exp">' + esc(o.exp) + '</div>' : '') + '</div>';
+      if (o.onResult) o.onResult(ok, picked);
+    });
+    chk.disabled = true;
+    container.appendChild(chk); container.appendChild(fb);
+  }
+
+  /* ---------- 5) sentence race ---------- */
+  function sentenceRace(container, o) {
+    var secs = o.seconds || 90, items = shuffle(o.items), i = 0, log = [], G = game("race-" + (o.key || "x")), t0 = Date.now(), timer, over = false;
+    container.innerHTML = "";
+    var bar = drillBar({ title: "⏱ Sentence Race", onBack: function () { clearInterval(timer); if (o.onHome) o.onHome(); }, game: G, onFinish: end });
+    var clock = el("div", "ac-race-clock"), area = el("div");
+    container.appendChild(bar); container.appendChild(clock); container.appendChild(area);
+    function tick() {
+      var left = Math.max(0, secs - Math.floor((Date.now() - t0) / 1000));
+      clock.innerHTML = '<span class="ac-hp ac-time"><i style="width:' + (left / secs * 100) + '%"></i></span> ' + left + " s";
+      if (left <= 0) end();
+    }
+    timer = setInterval(tick, 250); tick();
+    function next() {
+      if (over) return;
+      if (i >= items.length) { items = items.concat(shuffle(o.items)); }
+      var it = items[i];
+      tiles(area, { answer: it.answer, extra: it.extra || [], hint: it.hint || "Build the sentence:", exp: it.exp }, {
+        onResult: function (ok, given) {
+          G.record(ok); log.push({ q: it.hint || "Build the sentence", given: given, correct: Array.isArray(it.answer) ? it.answer[0] : it.answer, ok: ok, item: it });
+          i++; setTimeout(next, ok ? 450 : 1300);
+        }
+      });
+    }
+    function end() {
+      if (over) return; over = true; clearInterval(timer);
+      container.innerHTML = "";
+      container.appendChild(el("h2", "ac-center", "⏱ Time! You built " + log.filter(function (x) { return x.ok; }).length + " correct sentences."));
+      container.appendChild(resultView(log, { game: G, onAgain: function () { sentenceRace(container, o); }, onHome: o.onHome }));
+      if (o.onDone) o.onDone(log);
+    }
+    next();
+  }
+
+  /* ---------- styles (call once) ---------- */
+  var CSS =
+    ".ac-btn{font:inherit;font-size:1.05rem;min-height:50px;padding:10px 16px;border-radius:12px;border:2px solid transparent;cursor:pointer;margin:4px 6px 4px 0;touch-action:manipulation}" +
+    ".ac-btn[disabled]{opacity:.5}" +
+    ".ac-primary{background:#0284c7;color:#fff}.ac-ok{background:#16a34a;color:#fff}" +
+    ".ac-rec{background:#dc2626;color:#fff}.ac-finish{background:#f59e0b;color:#1f2937;font-weight:700}" +
+    ".ac-ghost{background:transparent;color:inherit;border-color:currentColor}" +
+    ".ac-bar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;margin:0 -10px 12px;background:inherit;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-bottom:1px solid rgba(127,127,127,.3)}" +
+    ".ac-bar-title{flex:1;min-width:120px;opacity:.8}" +
+    ".ac-row{display:flex;flex-wrap:wrap;align-items:center}" +
+    ".ac-result{text-align:center}.ac-stars{font-size:2.2rem;margin:8px 0}" +
+    ".ac-review{text-align:left;margin:16px 0}.ac-review-item{padding:10px 12px;border-left:4px solid #dc2626;margin:8px 0;border-radius:8px;background:rgba(220,38,38,.08)}" +
+    ".ac-given{opacity:.8}.ac-correct{font-weight:700;color:#15803d}" +
+    ".ac-notice{background:#1a0a2a;border:2px solid #a855f7;color:#e9d5ff;border-radius:12px;padding:14px 16px;margin-bottom:16px;font-size:.92rem;line-height:1.7}" +
+    ".ac-notice strong{color:#c084fc}" +
+    ".ac-oral{padding:14px;border-radius:14px;border:1px solid rgba(127,127,127,.35);margin-bottom:14px}" +
+    ".ac-oral-q{font-size:1.25rem;font-weight:700;margin:8px 0 10px}" +
+    ".ac-badge{display:inline-block;background:#dc2626;color:#fff;border-radius:999px;padding:2px 10px;font-size:.85rem}" +
+    ".ac-recording{box-shadow:0 0 0 3px #dc2626}" +
+    ".ac-status{min-height:1.4em;margin:6px 0;opacity:.85}" +
+    ".ac-model{background:rgba(22,163,74,.12);border:2px solid #16a34a;border-radius:12px;padding:12px;margin:10px 0}" +
+    ".ac-kw{margin-top:6px;opacity:.85}" +
+    ".ac-fb{padding:10px 14px;border-radius:10px;font-weight:700;margin-top:8px}.ac-fb.ok{background:rgba(22,163,74,.15);color:#15803d}.ac-fb.bad{background:rgba(245,158,11,.18)}" +
+    ".ac-ans{font-size:1.25rem;margin-top:4px}.ac-exp{font-weight:400;margin-top:4px;opacity:.85}" +
+    ".ac-q{margin:6px 0}.ac-hint{opacity:.8;margin-bottom:8px}" +
+    ".ac-sentence{font-size:1.2rem;line-height:2.4;margin-bottom:10px}" +
+    ".ac-slot{font:inherit;min-width:90px;min-height:44px;margin:0 4px;padding:4px 12px;border:none;border-bottom:3px solid #0284c7;border-radius:6px;background:rgba(2,132,199,.08);color:inherit;cursor:pointer}" +
+    ".ac-slot.ac-filled{background:#0284c7;color:#fff;border-bottom-color:#075985}" +
+    ".ac-chips,.ac-tiles{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}" +
+    ".ac-chip,.ac-tile{font:inherit;font-size:1.1rem;min-height:48px;min-width:48px;padding:8px 14px;border-radius:12px;border:2px solid #0284c7;background:transparent;color:inherit;cursor:pointer;touch-action:manipulation}" +
+    ".ac-chip.ac-used{opacity:.3}.ac-tile.ac-in{background:#0284c7;color:#fff}" +
+    ".ac-answer-line{min-height:62px;padding:6px;border:2px dashed rgba(127,127,127,.5);border-radius:12px;align-items:center}" +
+    ".ac-placeholder{opacity:.55;padding:0 6px}" +
+    ".ac-input{font:inherit;font-size:1.15rem;width:100%;max-width:520px;min-height:50px;padding:8px 12px;border-radius:10px;border:2px solid rgba(127,127,127,.5);background:transparent;color:inherit;display:block;margin:8px 0}" +
+    "textarea.ac-input{min-height:90px}" +
+    ".ac-link{font:inherit;font-size:.9rem;background:none;border:none;color:#0284c7;text-decoration:underline;cursor:pointer;padding:6px 0;margin-top:4px}" +
+    ".ac-hud{font-weight:700;white-space:nowrap}" +
+    ".ac-cheer{position:fixed;left:50%;top:22%;transform:translate(-50%,0) scale(1);z-index:9999;background:#f59e0b;color:#1f2937;font-weight:800;font-size:1.4rem;padding:14px 24px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.25);animation:ac-pop .35s ease-out;transition:opacity .5s,transform .5s;pointer-events:none}" +
+    ".ac-cheer.ac-out{opacity:0;transform:translate(-50%,-30px)}" +
+    "@keyframes ac-pop{from{transform:translate(-50%,0) scale(.4)}to{transform:translate(-50%,0) scale(1)}}" +
+    ".ac-confetti{position:fixed;inset:0;pointer-events:none;z-index:9998;overflow:hidden}" +
+    ".ac-confetti i{position:absolute;top:-12px;width:10px;height:14px;border-radius:2px;animation:ac-fall linear forwards}" +
+    "@keyframes ac-fall{to{top:105vh;transform:rotate(720deg)}}" +
+    ".ac-cheerline{font-size:1.15rem;font-weight:700}" +
+    ".ac-gamebox{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;margin:10px 0;padding:10px;border-radius:12px;background:rgba(245,158,11,.14)}" +
+    ".ac-center{justify-content:center}" +
+    ".ac-kps{margin:6px 0;display:flex;flex-wrap:wrap;gap:6px}.ac-kp{padding:3px 10px;border-radius:999px;font-weight:700}" +
+    ".ac-kp.hit{background:rgba(22,163,74,.18);color:#15803d}.ac-kp.miss{background:rgba(220,38,38,.12);color:#b91c1c}" +
+    ".ac-flag{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:#fde68a;color:#78350f;font-size:.85rem}" +
+    ".ac-hudwrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px;flex-basis:100%;order:3}" +
+    ".ac-boss{display:flex;align-items:center;gap:8px;flex:1;min-width:200px}.ac-boss-pic{width:52px;height:52px;flex:none;display:inline-block}.ac-boss-info{flex:1;display:flex;flex-direction:column;font-size:.85rem}" +
+    ".ac-hp{display:block;height:10px;border-radius:99px;background:rgba(127,127,127,.25);overflow:hidden;margin:3px 0}.ac-hp i{display:block;height:100%;background:linear-gradient(90deg,#dc2626,#f59e0b);transition:width .4s}.ac-time i{background:linear-gradient(90deg,#0284c7,#22c55e)}" +
+    ".ac-hit{animation:ac-hit .35s}.ac-laugh{animation:ac-laugh .5s}@keyframes ac-hit{30%{transform:translateX(-6px) rotate(-8deg);filter:brightness(1.8)}70%{transform:translateX(6px)}}@keyframes ac-laugh{50%{transform:scale(1.15) translateY(-4px)}}" +
+    ".ac-mem-hud{font-weight:700;margin:6px 0 10px}.ac-mem{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}" +
+    ".ac-mc{font:inherit;min-height:84px;border-radius:12px;border:2px solid #0284c7;background:#0284c7;color:#fff;font-size:1.6rem;cursor:pointer;padding:6px;touch-action:manipulation;word-break:break-word}" +
+    ".ac-mc.open{background:transparent;color:inherit;font-size:1rem;line-height:1.25}.ac-mc.open.back{font-size:.85rem}.ac-mc.done{border-color:#16a34a;background:rgba(22,163,74,.15);color:inherit;font-size:.9rem}" +
+    ".ac-sort-item{font-size:1.5rem;text-align:center;padding:18px;border-radius:16px;border:2px dashed #0284c7;margin:8px 0 12px}.ac-sort-n{display:block;font-size:.8rem;opacity:.7}" +
+    ".ac-bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.ac-bin{background:rgba(2,132,199,.1);color:inherit;border-color:#0284c7;min-height:70px;font-weight:700}.ac-bin-ok{background:#16a34a!important;color:#fff!important}.ac-bin-bad{background:#dc2626!important;color:#fff!important}" +
+    ".ac-passage{line-height:2;font-size:1.1rem;margin:8px 0 12px}.ac-sent{cursor:pointer;border-radius:6px;padding:2px 0}.ac-picked{background:#fde68a;color:#1f2937}.ac-evid{background:rgba(22,163,74,.25);outline:2px solid #16a34a}.ac-wrongpick{background:rgba(220,38,38,.18);text-decoration:line-through}" +
+    ".ac-race-clock{font-weight:800;font-size:1.1rem;margin:4px 0 10px}" +
+    "@media (prefers-reduced-motion:reduce){.ac-confetti{display:none}.ac-cheer{animation:none}}";
+  function injectCSS() {
+    if (document.getElementById("ac-css")) return;
+    var s = document.createElement("style"); s.id = "ac-css"; s.textContent = CSS;
+    document.head.appendChild(s);
+  }
+
+  return {
+    VERSION: "2026-11-08",
+    esc: esc, el: el, btn: btn, shuffle: shuffle,
+    speak: speak, stopSpeech: stopSpeech, getBestVoice: getBestVoice,
+    dealer: dealer, stars: stars, result: result,
+    drillBar: drillBar, resultView: resultView,
+    recorder: recorder, oralCard: oralCard, pickMime: pickMime,
+    norm: norm, matches: matches, scorePoints: function (t, p) { return scorePoints(t, keyPoints({points: p})); },
+    wordBank: wordBank, tiles: tiles, openAnswer: openAnswer,
+    game: game, praise: praise, cheer: cheer, confetti: confetti,
+    bossFor: bossFor, memory: memory, sortGame: sortGame, evidence: evidence, sentenceRace: sentenceRace,
+    WEBVIEW_NOTICE: WEBVIEW_NOTICE, injectCSS: injectCSS
+  };
+})();
+
+/* =====================================================================
+   study-kit.js — read-aloud, level map and 素養題組 for any practice app
+   Canonical copy: github.com/iam5980/kids-practice/template/study-kit.js
+   Version: 2026-11-10 (single-choice answers spread evenly via KPDeal when present)
+
+   HOW TO USE: paste the whole file inside the page's main <script> (before
+   the app code). Works for 中文部 apps and English apps alike. Call
+   KidKit.injectCSS() once. Points/badges are reported to SitePoints
+   (from site-home.js) automatically when it is on the page.
+
+   1) READ-ALOUD
+      KidKit.say(text, {lang: "zh-TW" | "en-US", rate, math: true})
+      KidKit.sayBtn(text, label, opts)  -> HTML string for a 🔊 button
+        Clicks are handled by one delegated listener (no inline onclick).
+        math: true turns 6 1/2 → 6又2分之1, 13/2 → 2分之13, × → 乘 …
+        Put the definition's 🔊 INSIDE the element that "考自己" covers,
+        so it cannot be heard before the answer is revealed.
+
+   2) LEVEL MAP (闖關地圖) — one level per lesson/unit, 1–3 stars, never locked
+      var map = KidKit.levelMap(container, {
+          key: "au-zh-science-1151-mid",          // unique per app
+          levels: [{id: "L1", name: "第 1 課 …"}, …, {id: "LIT", name: "素養題組"}],
+          lang: "zh-TW",
+          onPlay: function (id) { … start that level … } });
+      KidKit.levelResult(key, id, pct)   -> stars earned (call when a level ends)
+      Stars: ≥90% ★★★, ≥70% ★★, ≥40% ★, else 0. Best result is kept.
+
+   3) 素養題組 (reading-heavy question sets)
+      KidKit.passageSet(container, {
+          title: "颱風來了",
+          source: "teacher" | "self",               // self → 「自編」 label
+          passage: "長文…（可含 <b>、<br>、<img>）",
+          figure: "data:image/…",                    // optional
+          lang: "zh-TW",
+          questions: [
+            {type: "mc",    q: "…", choices: ["對的", "錯1", "錯2"], exp: "…"},  // first choice = correct
+            {type: "tf",    q: "…", answer: true, exp: "…"},
+            {type: "multi", q: "…（選出兩個）", choices: [...], correct: [0, 2], exp: "…"},
+            {type: "order", q: "…", items: ["第1步", "第2步", "第3步"], exp: "…"},       // items in correct order
+            {type: "open",  q: "…", a: "參考答案", points: [["蒸發"], ["凝結", "變成水滴"]], need: 2}
+          ]}, {onDone: function (r) { … r = {correct, total, allOk} … }});
+      Passage stays one tap away (📖 看文章), can be read aloud, questions are
+      judged one by one, choices are shuffled, and the set reports to
+      SitePoints.literacy() when finished.
+   ===================================================================== */
+var KidKit = (function () {
+  "use strict";
+  function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+  function sp(name) { return window.SitePoints && window.SitePoints[name] ? window.SitePoints : null; }
+
+  /* ---------- read-aloud ---------- */
+  var voices = [];
+  function loadVoices() { try { voices = speechSynthesis.getVoices() || []; } catch (e) {} }
+  if (window.speechSynthesis) {
+    loadVoices();
+    try { speechSynthesis.addEventListener("voiceschanged", loadVoices); } catch (e) { speechSynthesis.onvoiceschanged = loadVoices; }
+  }
+  function pickVoice(lang) {
+    var v = voices.length ? voices : (window.speechSynthesis ? speechSynthesis.getVoices() : []);
+    var tests = lang.indexOf("zh") === 0
+      ? [/zh[-_]TW/i, /zh[-_](HK|Hant)/i, /^(zh|cmn)/i]
+      : [/^Samantha$/, /^Karen$/, /Google US English/, /en[-_]US/i, /^en/i];
+    for (var t = 0; t < tests.length; t++) for (var i = 0; i < v.length; i++) {
+      if (tests[t].test(lang.indexOf("zh") === 0 ? v[i].lang : (t < 3 ? v[i].name : v[i].lang))) return v[i];
+    }
+    return null;
+  }
+  function plain(html) { var d = document.createElement("div"); d.innerHTML = String(html); return (d.textContent || "").replace(/\s+/g, " ").trim(); }
+  function mathSpeech(s) {
+    return s
+      .replace(/(\d+)\s+(\d+)\s*\/\s*(\d+)/g, "$1又$3分之$2")
+      .replace(/(\d+)\s*\/\s*(\d+)/g, "$2分之$1")
+      .replace(/[×xX＊*](?=\s*\d)/g, "乘").replace(/[÷]/g, "除以")
+      .replace(/[＋+]/g, "加").replace(/(\d)\s*[－-]\s*(\d)/g, "$1減$2")
+      .replace(/[＝=]/g, "等於").replace(/[→⇒]/g, "，變成").replace(/＞|>/g, "大於").replace(/＜|</g, "小於")
+      .replace(/≒/g, "約等於").replace(/（例/g, "（例如");
+  }
+  function say(text, o) {
+    o = o || {};
+    var lang = o.lang || "zh-TW";
+    if (!window.speechSynthesis || typeof SpeechSynthesisUtterance === "undefined") { hint("這個瀏覽器不支援朗讀，請改用 Safari 或 Chrome。"); return; }
+    var t = plain(text);
+    if (o.math) t = mathSpeech(t);
+    try {
+      speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(t);
+      u.lang = lang; u.rate = o.rate || (lang.indexOf("zh") === 0 ? 0.85 : 0.88);
+      var v = pickVoice(lang); if (v) u.voice = v;
+      say._u = u;
+      speechSynthesis.speak(u);
+      if (!v && lang.indexOf("zh") === 0) hint("找不到中文語音，聲音可能不正確。可在 iPad 設定裡加裝「中文（台灣）」語音。");
+    } catch (e) { hint("朗讀失敗，請再按一次。"); }
+  }
+  function hint(msg) {
+    var t = document.getElementById("kk-hint");
+    if (!t) { t = el("div"); t.id = "kk-hint"; t.setAttribute("role", "status"); document.body.appendChild(t); }
+    t.textContent = msg; t.className = "kk-hint kk-show";
+    clearTimeout(hint._t); hint._t = setTimeout(function () { t.className = "kk-hint"; }, 3200);
+  }
+  function sayBtn(text, label, o) {
+    o = o || {};
+    return '<button type="button" class="kk-say" data-kk-say="' + esc(plain(text)) + '"' +
+      (o.lang ? ' data-kk-lang="' + esc(o.lang) + '"' : "") + (o.math ? ' data-kk-math="1"' : "") +
+      ' aria-label="' + esc((label || "朗讀") + "：" + plain(text).slice(0, 40)) + '">🔊' + (label ? " " + esc(label) : "") + "</button>";
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-kk-say]");
+    if (!b) return;
+    e.stopPropagation(); e.preventDefault();
+    say(b.getAttribute("data-kk-say"), { lang: b.getAttribute("data-kk-lang") || "zh-TW", math: b.hasAttribute("data-kk-math") });
+  }, true);
+
+  /* ---------- level map ---------- */
+  function lvLoad(key) { try { return JSON.parse(localStorage.getItem("kk-lv-" + key) || "{}"); } catch (e) { return {}; } }
+  function starsFor(pct) { return pct >= 90 ? 3 : pct >= 70 ? 2 : pct >= 40 ? 1 : 0; }
+  function levelResult(key, id, pct) {
+    var d = lvLoad(key), s = starsFor(pct);
+    if (!d[id] || s > d[id]) { d[id] = s; try { localStorage.setItem("kk-lv-" + key, JSON.stringify(d)); } catch (e) {} }
+    var p = sp("roundEnd"); if (p) p.roundEnd(pct);
+    return s;
+  }
+  function levelMap(container, o) {
+    var zh = (o.lang || "zh-TW").indexOf("zh") === 0;
+    function draw() {
+      var d = lvLoad(o.key), total = 0;
+      var h = '<div class="kk-map">';
+      o.levels.forEach(function (lv, i) {
+        var s = d[lv.id] || 0; total += s;
+        h += '<button type="button" class="kk-lv' + (s === 3 ? " kk-full" : "") + '" data-lv="' + esc(lv.id) + '">' +
+          '<span class="kk-no">' + (lv.icon || (i + 1)) + '</span><span class="kk-name">' + esc(lv.name) + "</span>" +
+          '<span class="kk-stars" aria-label="' + s + ' stars">' + "★★★".slice(0, s) + '<i>' + "☆☆☆".slice(0, 3 - s) + "</i></span></button>";
+      });
+      h += "</div>";
+      var max = o.levels.length * 3;
+      h = '<div class="kk-maphead">' + (zh ? "🗺️ 闖關地圖" : "🗺️ Level map") + ' <span>⭐ ' + total + " / " + max + "</span></div>" +
+        '<p class="kk-maptip">' + (zh ? "每一關都可以直接玩。答對 90% 以上拿 3 顆星！" : "Play any level. Get 90%+ for 3 stars!") + "</p>" + h;
+      container.innerHTML = h;
+      Array.prototype.forEach.call(container.querySelectorAll(".kk-lv"), function (b) {
+        b.addEventListener("click", function () { if (o.onPlay) o.onPlay(b.getAttribute("data-lv")); });
+      });
+    }
+    draw();
+    return { refresh: draw };
+  }
+
+  /* ---------- 素養題組 ---------- */
+  function normZh(s) { return String(s || "").toLowerCase().replace(/[\s，。、！？；：「」『』（）()．.,!?;:"'—-]/g, ""); }
+  function passageSet(container, spec, o) {
+    o = o || {};
+    var lang = spec.lang || "zh-TW", zh = lang.indexOf("zh") === 0;
+    var T = zh ? { read: "📖 看文章", hide: "收起文章", listen: "🔊 朗讀文章", check: "✔ 對答案", next: "下一題 ▶", done: "完成題組 🏁",
+                   ok: "答對了！", no: "再想想，答案是：", q: "第 {n} 題 / 共 {t} 題", self: "自編", teacher: "老師的題目",
+                   res: "題組完成：{c} / {t} 題答對", all: "全部答對！素養題達人 🧩", again: "🔄 再做一次", tip: "先讀完文章再作答，作答時可以隨時點「📖 看文章」。",
+                   order: "依照順序點選", pick2: "（可以選多個）", say: "🎤 用說的", typ: "或在這裡打字…" }
+               : { read: "📖 Read the passage", hide: "Hide passage", listen: "🔊 Read aloud", check: "✔ Check", next: "Next ▶", done: "Finish set 🏁",
+                   ok: "Correct!", no: "Not quite. The answer is:", q: "Question {n} of {t}", self: "Practice set", teacher: "Teacher's question",
+                   res: "Set finished: {c} / {t} correct", all: "All correct! 🧩", again: "🔄 Try again", tip: "Read the passage first. Tap 📖 any time to look back.",
+                   order: "Tap in order", pick2: "(choose all that apply)", say: "🎤 Speak", typ: "or type here…" };
+    var qs = spec.questions, i = 0, correct = 0;
+    container.innerHTML = "";
+    var box = el("div", "kk-set");
+    box.appendChild(el("div", "kk-sethead", '<span class="kk-tag' + (spec.source === "self" ? " kk-self" : "") + '">' +
+      (spec.source === "self" ? T.self : T.teacher) + "</span> <b>" + esc(spec.title || "") + "</b>"));
+    var pas = el("div", "kk-passage");
+    pas.innerHTML = (spec.figure ? '<img src="' + esc(spec.figure) + '" alt="">' : "") + '<div class="kk-ptext">' + spec.passage + "</div>";
+    var bar = el("div", "kk-pbar");
+    var toggle = el("button", "kk-btn kk-ghost", T.hide); toggle.type = "button";
+    var listen = el("button", "kk-btn kk-ghost", T.listen); listen.type = "button";
+    listen.addEventListener("click", function () { say(spec.passage, { lang: lang, math: !!spec.math }); });
+    toggle.addEventListener("click", function () {
+      var open = pas.classList.toggle("kk-closed") === false;
+      toggle.textContent = open ? T.hide : T.read;
+      if (open) pas.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    bar.appendChild(toggle); bar.appendChild(listen);
+    box.appendChild(el("p", "kk-maptip", T.tip));
+    box.appendChild(pas); box.appendChild(bar);
+    var qbox = el("div", "kk-qbox"); box.appendChild(qbox);
+    container.appendChild(box);
+
+    function finishQ(ok, answerHtml, exp, showAlways) {
+      if (ok) correct++;
+      var p = sp("answer"); if (p) p.answer(ok);
+      var f = el("div", "kk-fb " + (ok ? "kk-ok" : "kk-bad"),
+        ok ? "✓ " + T.ok + (showAlways ? '<div class="kk-ans">' + answerHtml + "</div>" : "") : "✗ " + T.no + '<div class="kk-ans">' + answerHtml + "</div>");
+      if (exp) f.appendChild(el("div", "kk-exp", esc(exp)));
+      qbox.appendChild(f);
+      var last = i === qs.length - 1;
+      var nb = el("button", "kk-btn kk-primary", last ? T.done : T.next); nb.type = "button";
+      nb.addEventListener("click", function () { if (last) done(); else { i++; show(); } });
+      qbox.appendChild(nb);
+    }
+    function show() {
+      var q = qs[i]; qbox.innerHTML = "";
+      qbox.appendChild(el("div", "kk-qno", T.q.replace("{n}", i + 1).replace("{t}", qs.length)));
+      qbox.appendChild(el("div", "kk-q", esc(q.q) + " " + sayBtn(q.q, "", { lang: lang, math: !!spec.math }) +
+        (q.type === "multi" ? ' <small>' + T.pick2 + "</small>" : "")));
+      var area = el("div", "kk-area"); qbox.appendChild(area);
+      if (q.type === "mc" || q.type === "tf") {
+        var opts = q.type === "tf" ? [zh ? "⭕ 對" : "TRUE", zh ? "❌ 錯" : "FALSE"] : (typeof KPDeal !== "undefined" ? KPDeal.place(q.choices, q.choices[0]) : shuffle(q.choices));
+        var right = q.type === "tf" ? (q.answer ? 0 : 1) : opts.indexOf(q.choices[0]);
+        var used = false;
+        opts.forEach(function (c, k) {
+          var b = el("button", "kk-opt", (q.type === "tf" ? "" : "ABCD"[k] + ". ") + esc(c)); b.type = "button";
+          b.addEventListener("click", function () {
+            if (used) return; used = true;
+            b.classList.add(k === right ? "kk-right" : "kk-wrong");
+            area.children[right].classList.add("kk-right");
+            finishQ(k === right, esc(opts[right]), q.exp);
+          });
+          area.appendChild(b);
+        });
+      } else if (q.type === "multi") {
+        var ord = shuffle(q.choices.map(function (c, k) { return k; })), sel = [];
+        var chk = el("button", "kk-btn kk-primary", T.check); chk.type = "button"; chk.disabled = true;
+        ord.forEach(function (orig) {
+          var b = el("button", "kk-opt", esc(q.choices[orig])); b.type = "button";
+          b.addEventListener("click", function () {
+            if (chk.hidden) return;
+            var at = sel.indexOf(orig);
+            if (at < 0) sel.push(orig); else sel.splice(at, 1);
+            b.classList.toggle("kk-sel"); chk.disabled = !sel.length;
+          });
+          area.appendChild(b);
+        });
+        chk.addEventListener("click", function () {
+          chk.hidden = true;
+          var want = q.correct.slice().sort().join(), got = sel.slice().sort().join();
+          Array.prototype.forEach.call(area.children, function (b, k) {
+            if (q.correct.indexOf(ord[k]) >= 0) b.classList.add("kk-right"); else if (sel.indexOf(ord[k]) >= 0) b.classList.add("kk-wrong");
+          });
+          finishQ(want === got, q.correct.map(function (k) { return esc(q.choices[k]); }).join("、"), q.exp);
+        });
+        qbox.appendChild(chk);
+      } else if (q.type === "order") {
+        var src = shuffle(q.items), ans = [];
+        if (src.join("|") === q.items.join("|") && q.items.length > 1) src.push(src.shift());
+        var line = el("div", "kk-tiles kk-line"), pool = el("div", "kk-tiles");
+        var c2 = el("button", "kk-btn kk-primary", T.check); c2.type = "button";
+        function draw() {
+          line.innerHTML = ans.length ? "" : '<span class="kk-ph">' + T.order + "</span>"; pool.innerHTML = "";
+          ans.forEach(function (t, k) { var b = el("button", "kk-tile kk-in", (k + 1) + ". " + esc(t)); b.type = "button";
+            b.addEventListener("click", function () { if (c2.hidden) return; src.push(ans.splice(k, 1)[0]); draw(); }); line.appendChild(b); });
+          src.forEach(function (t, k) { var b = el("button", "kk-tile", esc(t)); b.type = "button";
+            b.addEventListener("click", function () { if (c2.hidden) return; ans.push(src.splice(k, 1)[0]); draw(); }); pool.appendChild(b); });
+          c2.disabled = src.length > 0;
+        }
+        c2.addEventListener("click", function () { c2.hidden = true; finishQ(ans.join("|") === q.items.join("|"), q.items.map(esc).join(" → "), q.exp); });
+        area.appendChild(line); area.appendChild(pool); qbox.appendChild(c2); draw();
+      } else if (q.type === "open") {
+        var ta = el("textarea", "kk-input"); ta.placeholder = T.typ;
+        var row = el("div", "kk-row");
+        var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        var mic = el("button", "kk-btn kk-ghost", T.say); mic.type = "button";
+        if (!SR) mic.hidden = true;
+        mic.addEventListener("click", function () {
+          try { var r = new SR(); r.lang = lang; r.interimResults = true;
+            var base = ta.value ? ta.value + " " : "";
+            r.onresult = function (e) { var s = ""; for (var k = 0; k < e.results.length; k++) s += e.results[k][0].transcript; ta.value = base + s; c3.disabled = !ta.value.trim(); };
+            r.start(); mic.textContent = "● …"; r.onend = function () { mic.textContent = T.say; };
+          } catch (e) { mic.hidden = true; }
+        });
+        var c3 = el("button", "kk-btn kk-primary", T.check); c3.type = "button"; c3.disabled = true;
+        ta.addEventListener("input", function () { c3.disabled = !ta.value.trim(); });
+        c3.addEventListener("click", function () {
+          c3.hidden = true; mic.hidden = true; ta.disabled = true;
+          var pts = q.points || [], txt = normZh(ta.value), hits = 0, list = [];
+          pts.forEach(function (alts) {
+            var hit = alts.some(function (a) { return txt.indexOf(normZh(a)) >= 0; });
+            if (hit) hits++; list.push((hit ? "✓ " : "✗ ") + esc(alts[0]));
+          });
+          var need = q.need || (pts.length <= 2 ? pts.length : Math.ceil(pts.length * 0.7));
+          finishQ(pts.length ? hits >= need : false, (zh ? "參考答案：" : "Model answer: ") + esc(q.a) + '<div class="kk-exp">' + list.join("　") + "</div>", q.exp, true);
+        });
+        area.appendChild(ta); row.appendChild(mic); row.appendChild(c3); qbox.appendChild(row);
+      }
+      qbox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+    function done() {
+      var allOk = correct === qs.length;
+      qbox.innerHTML = '<div class="kk-result"><div class="kk-big">' + T.res.replace("{c}", correct).replace("{t}", qs.length) + "</div>" +
+        (allOk ? "<div>" + T.all + "</div>" : "") + "</div>";
+      var again = el("button", "kk-btn kk-primary", T.again); again.type = "button";
+      again.addEventListener("click", function () { passageSet(container, spec, o); });
+      qbox.appendChild(again);
+      var p = sp("literacy"); if (p) p.literacy(allOk);
+      if (o.onDone) o.onDone({ correct: correct, total: qs.length, allOk: allOk });
+    }
+    show();
+  }
+
+  /* ---------- styles ---------- */
+  function injectCSS() {
+    if (document.getElementById("kk-css")) return;
+    var s = document.createElement("style"); s.id = "kk-css";
+    s.textContent =
+      ".kk-say{font:inherit;font-size:14px;line-height:1;min-height:34px;padding:6px 10px;margin:2px 4px;border-radius:999px;border:1.5px solid currentColor;background:transparent;color:inherit;cursor:pointer;opacity:.85;vertical-align:middle;touch-action:manipulation}" +
+      ".kk-hint{position:fixed;left:50%;bottom:calc(70px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1f2937;color:#fff;padding:10px 14px;border-radius:12px;font-size:14px;z-index:9003;opacity:0;pointer-events:none;transition:opacity .3s;max-width:90vw}" +
+      ".kk-hint.kk-show{opacity:.95}" +
+      ".kk-maphead{font-size:20px;font-weight:800;display:flex;justify-content:space-between;align-items:center}.kk-maphead span{font-size:16px}" +
+      ".kk-maptip{opacity:.75;font-size:14px;margin:4px 0 10px}" +
+      ".kk-map{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}" +
+      ".kk-lv{font:inherit;display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:12px;border-radius:14px;border:2px solid rgba(127,127,127,.35);background:transparent;color:inherit;cursor:pointer;text-align:left;min-height:96px;touch-action:manipulation}" +
+      ".kk-lv.kk-full{border-color:#f59e0b;background:rgba(245,158,11,.12)}" +
+      ".kk-no{display:inline-grid;place-items:center;min-width:30px;height:30px;border-radius:50%;background:#0284c7;color:#fff;font-weight:800;padding:0 6px}" +
+      ".kk-name{font-weight:700;font-size:15px}.kk-stars{color:#f59e0b;font-size:20px;letter-spacing:2px}.kk-stars i{font-style:normal;opacity:.35}" +
+      ".kk-set{border-radius:16px}.kk-sethead{font-size:18px;margin-bottom:6px}" +
+      ".kk-tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:#16a34a;color:#fff;vertical-align:2px}.kk-tag.kk-self{background:#7c3aed}" +
+      ".kk-passage{border:2px solid rgba(127,127,127,.3);border-radius:14px;padding:14px;line-height:1.9;font-size:17px;max-height:46vh;overflow:auto;background:rgba(127,127,127,.06)}" +
+      ".kk-passage.kk-closed{display:none}.kk-passage img{max-width:100%;border-radius:8px;display:block;margin:0 auto 8px}" +
+      ".kk-pbar{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px}" +
+      ".kk-btn{font:inherit;font-size:16px;min-height:48px;padding:10px 16px;border-radius:12px;border:2px solid transparent;cursor:pointer;margin:6px 6px 0 0;touch-action:manipulation}" +
+      ".kk-btn[disabled]{opacity:.45}.kk-primary{background:#0284c7;color:#fff}.kk-ghost{background:transparent;color:inherit;border-color:currentColor}" +
+      ".kk-qno{font-size:13px;opacity:.7}.kk-q{font-size:18px;font-weight:700;margin:4px 0 10px;line-height:1.6}" +
+      ".kk-opt{font:inherit;display:block;width:100%;text-align:left;min-height:50px;padding:10px 14px;margin:6px 0;border-radius:12px;border:2px solid rgba(127,127,127,.45);background:transparent;color:inherit;cursor:pointer;touch-action:manipulation}" +
+      ".kk-opt.kk-sel{border-color:#0284c7;background:rgba(2,132,199,.12)}.kk-opt.kk-right{border-color:#16a34a;background:rgba(22,163,74,.15)}.kk-opt.kk-wrong{border-color:#dc2626;background:rgba(220,38,38,.12)}" +
+      ".kk-tiles{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.kk-line{min-height:58px;padding:6px;border:2px dashed rgba(127,127,127,.5);border-radius:12px;align-items:center}" +
+      ".kk-ph{opacity:.55;padding:0 6px}.kk-tile{font:inherit;min-height:48px;padding:8px 12px;border-radius:12px;border:2px solid #0284c7;background:transparent;color:inherit;cursor:pointer}.kk-tile.kk-in{background:#0284c7;color:#fff}" +
+      ".kk-input{font:inherit;font-size:17px;width:100%;min-height:90px;padding:10px;border-radius:12px;border:2px solid rgba(127,127,127,.5);background:transparent;color:inherit}" +
+      ".kk-row{display:flex;flex-wrap:wrap;align-items:center}" +
+      ".kk-fb{margin-top:10px;padding:10px 14px;border-radius:12px;font-weight:700}.kk-ok{background:rgba(22,163,74,.15);color:#15803d}.kk-bad{background:rgba(245,158,11,.18)}" +
+      ".kk-ans{font-size:17px;margin-top:4px}.kk-exp{font-weight:400;margin-top:6px;opacity:.9}" +
+      ".kk-result{text-align:center;padding:14px}.kk-big{font-size:22px;font-weight:800;margin-bottom:6px}";
+    document.head.appendChild(s);
+  }
+  return { say: say, sayBtn: sayBtn, mathSpeech: mathSpeech, levelMap: levelMap, levelResult: levelResult,
+           starsFor: starsFor, passageSet: passageSet, injectCSS: injectCSS, esc: esc, VERSION: "2026-10-25" };
+})();
+
+window.FLY={"rw": {"1": {"p1": {"bank": ["An actor", "A key", "Chopsticks", "A ring", "Desert", "A dinosaur", "A journalist", "A Panda", "October", "Ice", "November", "Plastic", "Gloves", "Midnight", "A photographer"], "items": [["You can eat rice with these; you cannot eat soup with them.", "Chopsticks"], ["This man or woman writes the things we read in a newspaper.", "A journalist"], ["This is the month that comes after September.", "October"], ["People wear these in the winter because their hands are cold.", "Gloves"], ["It is very hot there and there is a lot of sand. It is not the beach.", "Desert"], ["You can use this to open a door.", "A key"], ["You can put this on your finger. Father may buy Mother one as a present for her birthday.", "A ring"], ["This is an animal. You can only see it in a museum. You cannot see it at the zoo.", "A dinosaur"], ["This is a time of day. It is the same as twelve o'clock but at night.", "Midnight"], ["This person's job is to take pictures.", "A photographer"]]}, "p2": {"intro": "Betty is talking to her friend, David. What does David say?", "a": "Betty", "b": "David", "opts": {"A": "Yes, he'd like that.", "B": "There is a new shop in the square.", "C": "Yes, it is.", "D": "That is a good idea!", "E": "It is at home.", "F": "He likes films about pirates.", "G": "What do you want?", "H": "Let's ride our bikes there. Let's go now!"}, "ex": "D", "items": [["Let's buy him a new DVD.", "A"], ["What DVD should we buy for him?", "F"], ["OK. Where can we find a DVD like that?", "B"], ["Is it near the bank?", "C"], ["Okay, but it is very far from here to the square.", "H"]]}, "p3": {"box": ["years", "couldn't", "silver", "friendly", "missing", "unfriendly", "striped", "black", "costume", "sunglasses"], "text": "Michael is my brother. He is seventeen [years] old. He likes strange clothing. He likes to wear (1) ___ trousers because they have many colours. He also wears trousers with many pockets because he puts all his things in them. He loves trainers and has many pairs. He wears a different pair to school everyday! In the summer, he wears dark (2) ___, even when he is in class, his teachers do not like that very much. And in winter, he sometimes wears gloves. All the students at school love Michael because he is (3) ___.\nLast week, he was at school, he was playing basketball outside with his friends. As the boys were playing, a window opened and a teacher said, \"Boys, please come and help me!\" The boys ran to help. The teacher was worried, she said, \"I cannot find my tablet. I cannot see it anywhere. It's (4) ___! Can you look for it, please? I have to send an important email!\" The boys looked but they (5) ___ find the tablet. Michael smiled, he had an idea. He said, \"Miss Betty, perhaps the tablet is in your car. I will go and see.\" In two minutes Michael was back. \"Here it is!\" Miss Betty was very happy, she opened an app and sent the email. She said, \"Thank you all, but thank you Michael! You are clever!\"", "ans": ["striped", "sunglasses", "friendly", "missing", "couldn't"], "title": {"opts": ["Basketball at school", "Michael has a new tablet", "Michael helps a teacher"], "a": "Michael helps a teacher"}}, "p4": null, "p5": {"story": "My name is Jack. I am twelve years old and I have two brothers. One of my brothers is thirteen, his name is Bill. Bill and I go to the same school. Next year Bill will go to a different school. I have another brother, his name is Nick. Nick is older than Bill, he is twenty eight years old. Of course, Nick does not go to school, he has a job. He works at a very big newspaper, but he is not a journalist, he is a photographer. It is his job to take pictures for the newspaper.\nLast Saturday, my brothers and I went to town. We didn't walk because the weather was very bad, it was raining and it was very windy. Nick drove his car. In town we wanted to go to the cinema, there was a new film that I wanted to see. We bought tickets for the film. As I was going into the theatre, I saw a man. I knew that man, but I couldn't remember his name. I asked Nick; suddenly Nick was taking pictures of the man! \"Who is he?\" I asked again. \"He's a famous actor,\" my brother said. I was surprised. We all went in to see the film. The next day my picture was in the newspaper; I was standing outside the theatre next to the actor. Nick is a great brother!", "items": [["Nick is ___ Bill.", "older than"], ["Nick doesn't go to school, he ___.", "has a job"], ["Nick isn't a journalist, he's ___.", "a photographer"], ["The three brothers didn't walk to town because the weather was ___.", "very bad"], ["The three brothers bought ___ for the film.", "tickets"], ["The man outside the cinema was ___.", "a famous actor"], ["The next day Jack's picture was in the newspaper. Jack was standing ___, next to the actor.", "outside the theatre"]]}, "p6": {"text": "Dear Mary,\nI am at my summer house. My house is [on] an island. It is not a very big house, but I love it here. There is a garden (1) ___ front of the house, and we have (2) ___ umbrella there, with a table and chairs. I am sitting at the table to write this letter (3) ___ you.\nThe weather today is sunny and warm. We are going to the beach in (4) ___ afternoon. After the beach, my mother and I are going to make a cake. The cake is for my brother. It is (5) ___ birthday today. He will be very happy, we all bought him presents. Please write me a letter soon with your news.\nYour friend,\nEmma", "ans": ["in", "an", "to", "the", "his"]}, "p7": {"model": "A little girl is climbing a tree. She is trying to reach a flower that is at the very top of the tree, her friend is watching her and looks scared. The girl then falls to the ground and cuts her knee. Her friend is trying to make her feel better; he then gets a bandage and puts it on the girl's knee. She feels much better then.", "points": [["climb", "climbing", "tree"], ["fall", "falls", "fell", "hurt", "cut", "knee"], ["bandage", "help", "helps", "better"]]}}, "2": {"p1": {"bank": ["A pilot", "A job", "Water", "A monkey", "An astronaut", "A star", "A camel", "A clock", "A secretary", "A watch", "Gold", "A museum", "Silver", "Coffee", "A pirate"], "items": [["This person works in an office all day. She talks on the phone and writes letters.", "A secretary"], ["She flies aeroplanes and works in an airport.", "A pilot"], ["This is a clever animal that eats bananas and lives in the jungle.", "A monkey"], ["This person has a ship and treasure. His treasure is on an island.", "A pirate"], ["She works in space and she looks at the planets from there.", "An astronaut"], ["People drink this in a glass with ice when they are thirsty.", "Water"], ["You can see this in the sky at night.", "A star"], ["You can see this in the desert. You can't see it in the city or the countryside.", "A camel"], ["This is a yellow metal and it is very expensive to buy.", "Gold"], ["You go there to see things from the past. You must buy a ticket to go in.", "A museum"]]}, "p2": {"intro": "Fred's mother is talking to Fred about a film at the cinema. What does Fred say to his mother?", "a": "Mother", "b": "Fred", "opts": {"A": "I don't like films like that.", "B": "That's great! I like interesting films.", "C": "Great! We can go then, I don't have school on Saturday.", "D": "Oh, I'm sure she would love to come.", "E": "Yes, please! I'd like to do that very much.", "F": "Okay, but what time does the film start?", "G": "What is her telephone number?", "H": "I can't go, I have a history test on Friday, and I have to study."}, "ex": "E", "items": [["This film is about pirates and treasure.", "B"], ["Shall we go on Thursday afternoon?", "H"], ["Yes, you are right. Can we go on Friday?", "C"], ["Do you want to take your friend Katy with us?", "D"], ["Okay. Please call her and tell her about everything.", "F"]]}, "p3": {"box": ["wet", "interesting", "dry", "train", "dinosaurs", "foot", "elephants", "pictures", "centuries", "dictionary"], "text": "Jim decided to go to the bookshop in town. It was a cloudy day and the town was not near his home, so he went to town by [train]. He wanted to buy a(n) (1) ___ book; he liked reading books that weren't boring. He walked into the shop and saw a hundred books on the shelves. \"There are so many books! How can I choose? I want to read something about big animals that lived many (2) ___ ago, animals that we can only see in a museum. Yes, I want a book about (3) ___.\" Jim looked and looked, and finally he found the book he was looking for. It was a big book with many (4) ___ in it; he could see all the animals from the past. Jim bought the book and went outside. It was raining. \"Oh no, I forgot to bring an umbrella and I will get (5) ___. I will stay in the shop and read my book and then go home.\" Jim went into the shop and found a chair; he sat down and read his book. After an hour, the rain stopped. Jim ran to the station and took the train. He wanted to go home and finish his book.", "ans": ["interesting", "centuries", "dinosaurs", "pictures", "wet"], "title": {"opts": ["Jim likes reading good books", "A bad day in town", "Jim goes to town"], "a": "Jim goes to town"}}, "p4": {"title": "Breakfast", "text": "Breakfast is the [most] important meal of the day. You have to eat breakfast everyday before you go to school. There are many things that you can have for breakfast, but you have to (1) ___ a glass of milk. You can put some chocolate in it, it is better with chocolate. Some children do not like to eat a lot of (2) ___ for breakfast; they only eat some bread with butter. But there are some children who eat a very big breakfast. They have eggs and ham with orange (3) ___ for breakfast, and a glass of milk.\nI don't (4) ___ like breakfast. But mother says, \"Breakfast is good (5) ___ you. You have to eat breakfast everyday before you go to school and you have to eat breakfast on the (6) ___.\"\nMother likes to (7) ___ food for breakfast. She makes sausages and eggs, and she puts big glasses of milk (8) ___ the table. I can't eat any of that food. I eat a plate of fruit, usually a banana, a small mango and some strawberries. On Saturdays I don't eat fruit, I drink a glass of milk and I eat a (9) ___ of bread with butter and jam. I like coffee but mother says, \"You are very young, you can't drink coffee now!\" I want to be eighteen (10) ___ old, so I can drink coffee!", "opts": [["drinks", "eat", "drink"], ["pepper", "food", "snacks"], ["juice", "fruit", "lemonade"], ["now", "really", "do"], ["for", "at", "to"], ["holiday", "summer", "weekend"], ["cook", "finish", "mix"], ["to", "on", "in"], ["piece", "part", "cake"], ["months", "weeks", "years"]], "ans": ["drink", "food", "juice", "really", "for", "weekend", "cook", "on", "piece", "years"]}, "p5": {"title": "Mary and the Swan", "story": "Mary lives in the countryside. Her home is in a small village near a big lake, and a forest. In winter, there aren't any animals at the lake, because it is very cold and there is ice on the lake, but in spring and summer different animals come to the lake. There are ducks and birds, and there are always some swans.\nOne day Mary was riding her bike near the lake, when she heard a strange noise. She went to the lake and a swan was standing outside the lake. Mary looked at the swan and saw that its wing was broken. Mary tried to help the swan, but she couldn't. She called a doctor to come and help, but he said, \"I am not a doctor for animals, I am a doctor for people, I can't help the swan.\"\nMary was very sad; she didn't know what to do. The doctor told Mary, \"There is a special hospital for animals. We can take the swan there. We will find doctors to fix its wing, and to give it medicine.\" \"That's a great idea! Let's go!\", Mary and the doctor took the swan to the hospital and there the special doctors helped it.\nMary went to the hospital every Saturday and Sunday and visited the swan. After three weeks, the doctor there said the swan was well. It was time for it to go back to the lake. Mary was sad, because the swan was now her friend. But the doctor said, \"It likes the lake more than this hospital, it's happier at the lake. You can visit it there after school.\" \"You're right! I can see it everyday and it will be very happy at the lake,\" said Mary.", "items": [["When Mary went to the lake there was a swan standing ___ the lake.", "outside"], ["The swan had made the noise because its ___ was broken.", "wing"], ["Mary didn't know what to do so she called a ___.", "doctor"], ["The child and the man couldn't help the swan so they took it to a ___.", "special hospital for animals"], ["Mary visited the swan every ___ for three weeks.", "Saturday and Sunday"], ["The doctor told Mary that the swan was ___ at the lake.", "happier"], ["Now, Mary can visit the swan at the lake ___ after school.", "everyday"]]}, "p6": {"text": "Dear Sam,\nYesterday afternoon, I [was] watching television when I heard a loud noise outside the house. I went (1) ___ the window and looked outside. There was a boy, and he had fallen (2) ___ the ground and he was crying. I ran to the street to help him. He had broken his (3) ___, he could not walk. I shouted (4) ___ my mother, and she came out of the house. She told the boy not to move. I ran to the house and telephoned the hospital. An ambulance came and took him to hospital. The doctors there helped him. He (5) ___ fine now. Please write me a letter soon with your news.\nYour friend,\nJack", "ans": ["to", "on", "leg", "for", "is"]}, "p7": {"model": "The family looks like they are on holiday in the desert. They reached an oasis and one of the girls is pointing to an eagle in the sky, everyone looks very excited. The girl then starts taking pictures of the eagle.", "points": [["desert", "camel", "camels", "holiday"], ["eagle", "bird"], ["picture", "pictures", "photo", "photos", "camera"]]}}, "3": {"p1": {"bank": ["A mechanic", "An engineer", "A dictionary", "Autumn", "Paper", "A street", "Post office", "Spring", "A pencil", "A bridge", "A piano", "A biscuit", "Uncle", "Cousins", "Wood"], "items": [["You write on this. Books are made of it.", "Paper"], ["This person's job is to fix cars.", "A mechanic"], ["This comes from trees. It is for making fires.", "Wood"], ["This is the season when leaves fall from trees.", "Autumn"], ["People use this to make music.", "A piano"], ["You can look in this book to find a word you do not know.", "A dictionary"], ["You can send letters and buy stamps at this place.", "Post office"], ["He is married to your aunt.", "Uncle"], ["It is sweet and round and you eat it as a snack.", "A biscuit"], ["They are your uncle's kids.", "Cousins"]]}, "p2": {"intro": "Sarah's father is talking to Sarah. What does Sarah say?", "a": "Father", "b": "Sarah", "opts": {"A": "Wow! That is great! Can I buy anything I like?", "B": "Yes, and I can ride my new bicycle home from town.", "C": "Okay, is a new bicycle very expensive?", "D": "Yes, I can go then. I do not have school that day.", "E": "Yes, can I ride my new bicycle home from town?", "F": "Can I buy a new computer?", "G": "I want to drive the new car.", "H": "Blue and red, those are my favourite colours."}, "ex": "A", "items": [["Yes, but something not very expensive.", "F"], ["No, that is too expensive. Do you want something else?", "C"], ["That is okay. What colour do you want it to be?", "H"], ["Right, that's fine. Do you want to go to the shop on Saturday morning?", "D"], ["We can go to town on foot.", "B"]]}, "p3": {"box": ["outside", "inside", "whales", "taking", "holiday", "ground", "camels", "ice", "hot", "coming"], "text": "Last summer my family and I went on [holiday]; we didn't go to the beach, we went to a different place. We went to the desert! There are not many people who live in the desert because it is very (1) ___ there, the sun is always shining during the day! On the (2) ___ there is sand and there is no grass. It is difficult to find water there, so not many animals can live there.\nWe saw some (3) ___ in the desert. They are very big animals, bigger than horses. You can ride them and they can go very fast. We rode some of them to the big buildings in the desert. These buildings are huge! they are tall like skyscrapers. They are not houses, people never lived in them. We went (4) ___ one of these buildings, it was a museum. I learnt many things about the past there.\nI liked my holiday last year. This year my parents are (5) ___ me to the mountains to visit my uncle who lives near some old caves.", "ans": ["hot", "ground", "camels", "inside", "taking"], "title": {"opts": ["My holidays", "My parents and I", "The desert and the cave"], "a": "My holidays"}}, "p4": {"title": "The Black Sea", "text": "There are a [lot] of seas around the world. The sea is a very important part (1) ___ the environment. The sea is (2) ___ a large area of salt water, but people only call it a sea if there is salt water (3) ___ it. Without salt water, people call it a lake. We cannot drink the water from the sea, but we can drink the water (4) ___ a lake. People cannot live in the water, but fish (5) ___. There are many kinds of fish both in seas and lakes. People (6) ___ fishing and catch fish and eat them.\nOne strange sea is the Black sea. There is land around this sea but because there is salt in the water, people do not call (7) ___ a lake. (8) ___ name is very interesting. It is called the Black sea, but the water in it is blue. Some people (9) ___ that they call it the Black sea because the water is very dark. There (10) ___ many fish in the Black sea, but there are no whales. Whales are too big to live there.", "opts": [["off", "of", "in"], ["when", "now", "made of"], ["in", "on", "over"], ["from", "outside", "around"], ["can", "should", "could"], ["went", "go", "goes"], ["it", "him", "her"], ["Its", "His", "Her"], ["say", "says", "saying"], ["is", "are", "were"]], "ans": ["of", "made of", "in", "from", "can", "go", "it", "Its", "say", "are"]}, "p5": {"story": "My name is Helen. I am ten years old and I live with my parents and my little brother Harry. Our house is in a village in the mountains. In the winter it always snows and Harry and I go outside and play.\nLast winter our grandfather gave Harry a red sled for his birthday. Harry loved his present. He took it to the top of the hill near the house and raced it down many times. He became very tired. He said, \"Helen do you want to race the sled down the hill now?\" I took the sled up the hill and then I looked down, I was afraid. I didn't want to race the sled to the bottom of the hill. Harry laughed at me and I cried. Father came out to help me. We both went to the top of the hill and father and I raced down together. It was great. We all laughed. I learnt how to race down like my brother Harry.\nIt is winter again. Yesterday was my birthday and my parents gave me a sled. My sled is green. Now Harry and I both have sleds. After we do our homework, we go to the hill near the house and race down. When we are tired, we go home.", "items": [["Last winter grandfather gave Harry ___ for his birthday.", "a red sled"], ["Harry took the sled ___ of the hill near the house and raced it down many times.", "to the top"], ["At the top of the hill Helen was ___.", "afraid"], ["Harry laughed at Helen and she ___.", "cried"], ["Helen learnt how to ___ like her brother Harry.", "race down the hill"], ["Helen's parents gave her ___ for her birthday.", "a green sled"], ["When Helen and Harry are ___ they go home.", "tired"]]}, "p6": {"text": "Dear Jack,\nYesterday [was] Sunday, I didn't have school, and I stayed home all day. It was raining, so I couldn't play (1) ___ the garden. I called my friend Tom and he came to my house. We watched a DVD (2) ___ pirates and treasures. I liked it very much, but Tom didn't. After that we looked at photos that I took (3) ___ my camera. The photo that I liked best is (4) ___ \"Sand and the sun\", it is a picture of all my friends playing by the sea on the beach.\nAfter you read my letter can you write back to me? I have written my first name, my surname and my address (5) ___ the back of this page.\nFrom\nDaisy", "ans": ["in", "about", "with", "called", "on"]}, "p7": {"model": "The teacher has a box with material, and she is talking to the children, she is inviting the children to draw. The children are all doing arts and crafts.", "points": [["teacher"], ["box", "pencils", "crayons", "paint", "material"], ["draw", "drawing", "paint", "painting", "art", "crafts"]]}}, "4": {"p1": {"bank": ["Butter", "A stamp", "A painter", "A doctor", "Midday", "An envelope", "A torch", "Wool", "Flour", "Spring", "Autumn", "Midnight", "Lunch", "A factory", "Jam"], "items": [["You put letters in this and you can write on it and send it to your friends.", "An envelope"], ["This is another way you can say twelve o'clock during the day.", "Midday"], ["You put this on your bread, it is made of fruit.", "Jam"], ["This person changes the colours of a house. He uses a brush.", "A painter"], ["This person helps people who are ill.", "A doctor"], ["This is the season of the year when the leaves fall from the trees and there is a lot of rain.", "Autumn"], ["You can see in the forest at night if you have this with you.", "A torch"], ["In winter you can wear a sweater made of this and you will be very warm.", "Wool"], ["This is a place where men and women work and make things. It is noisy there.", "A factory"], ["You eat this meal in the middle of the day.", "Lunch"]]}, "p2": {"intro": "Emma is talking to her friend, Harry, about a film. What does Harry say?", "a": "Emma", "b": "Harry", "opts": {"A": "That was strange too.", "B": "If you like, we can watch it at my house. I have the video.", "C": "Yes, I watched the film about space.", "D": "Okay, do you want some tea?", "E": "Yes, it was. It was very noisy too.", "F": "Yes, they were strange. They were wearing gold shoes and silver hats.", "G": "You are right, it was not a very quiet animal.", "H": "No, I wasn't, they were friendly monsters."}, "ex": "C", "items": [["I watched that film too! It was great! Did you see the part with the monsters?", "F"], ["Did you see their rocket? It was spotted at the top and striped at the bottom.", "A"], ["Were you afraid when the monsters came out of the rocket?", "H"], ["I liked their dog best. It was naughty.", "G"], ["It was a great film; I want to see it again.", "B"]]}, "p3": {"box": ["breakfast", "games", "unhappy", "pictures", "read", "lunch", "wrote", "temperature", "home", "tablet"], "text": "Last week, I didn't go to school, I was ill; I had a [temperature] and a stomachache. My mother didn't go to work, she stayed (1) ___ with me. I liked the things we did. In the morning we had (2) ___ in my bedroom. After breakfast my mother read me a story. I like all the stories she reads to me. After we (3) ___ the story, I slept for two hours.\nIn the afternoon I watched television and read comics. I also played with my tablet and sent my friend an email. It was a lot of fun to stay home with my mother, but after the third day, I wanted to go back to school. There was a new club for students to play (4) ___ and watch videos. On Wednesday I asked mother, \"Can I go to school tomorrow?\" Mother said no, I was (5) ___.\nToday is Monday, I went to school today. I played with my friends, and saw my teacher. I am in the new club, and I do many things with my friends after school! I love my mother and I like my house, but I like going to school everyday.", "ans": ["home", "breakfast", "read", "games", "unhappy"], "title": {"opts": ["I like staying home", "Mother", "I like school"], "a": "I like school"}}, "p4": {"title": "Computers", "text": "Thirty years [ago], very few people had computers. You had to go to a library to learn new things and you had to read many books. The first computer (1) ___ made by a man called Babbage. His computer looked like a big heavy box. When he was looking (2) ___ something on his computer you (3) ___ hear a very loud noise. The computer was not very fast, it was very slow. There were no pictures on Mr. Babbage's computer and there were no colours (4) ___. Children could not play games on it and they could not (5) ___ DVD's. Mr. Babbage's computer was for people who studied science.\nToday things (6) ___ different. Computers today are (7) ___ small, they are so small that you can hold one in your hand. On today's computers you can see pictures and colours. You can (8) ___ many things with a computer, you can listen to music and you can watch films. You can see your friends and talk to them. Computers are wonderful and now many children (9) ___ one at home. In a few years everyone (10) ___ have a computer and they will do all their work on it.", "opts": [["was", "is", "are"], ["with", "for", "at"], ["had", "must", "could"], ["either", "any", "or"], ["watches", "watch", "watching"], ["be", "is", "are"], ["too", "so", "very"], ["do", "does", "doing"], ["have", "has", "having"], ["will", "was", "do"]], "ans": ["was", "for", "could", "either", "watch", "are", "very", "do", "have", "will"]}, "p5": {"story": "Paul's sister, Emily, is a doctor, but she doesn't work in a hospital, she works in the desert. She is twenty-nine years old and she lives in a tent with other nurses and doctors. They all help children who are ill. Emily went to help the children in the desert when she finished university. She loves her job, and the children are all happy when she gives them medicine, and when she puts bandages on their arms and legs because they are hurt.\nThis weekend Emily sent Paul a postcard from the desert, it had some pretty pictures on it. Emily wrote on the postcard, \"I saw all these places, they are great.\" Paul was very happy, he went to his father and said, \"I will become a doctor like Emily. I will go live in the desert and I will help children too.\" Paul's father smiled and said, \"That is a good idea, but why do you want to work in the desert, you can help children here!\"\nPaul answered, \"I want to see the pretty places in the desert, like Emily does.\" His father was not smiling then. He told Paul, \"Emily's job is very difficult. She is hot during the day and tired, and she is sad because children in the desert do not have toys or nice houses. She works in the desert to help children; she doesn't work there to see pretty places\". Paul understood. He said, \"You are right father. I will work with Emily to help the children, not to see the pretty places.\"", "items": [["Emily sent Paul a postcard with a picture of pretty places in ___.", "the desert"], ["The children are happy because Emily gives them ___ and puts bandages on their arms and legs.", "medicine"], ["Paul wants to be a doctor and live in ___.", "the desert"], ["His father thinks it is ___ to help the children.", "a good idea"], ["Paul's father told Paul that Emily's job is ___.", "very difficult"], ["Emily works in the desert to help children, not to see ___.", "pretty places"], ["After Paul finishes university, he ___ Emily to help children in the desert.", "will work with"]]}, "p6": {"text": "Dear Harry,\nHow are you? I [am] well. I am very happy because I have started a new class. It (1) ___ an art class and I go there every Tuesday after school. It is a great class and there are many children (2) ___ it. We do many great things every time I go.\nYesterday I drew a picture (3) ___ my favourite city; London. My teacher Mr. Brown, said: \"This is a beautiful picture. Please write your name (4) ___ the back.\" Mr. Brown put my picture on the wall, now all the students in the class can look (5) ___ it. I love my art class. Write me a letter and tell me how you are.\nFrom\nMichael", "ans": ["is", "in", "of", "on", "at"]}, "p7": {"model": "A family is eating outside at a table in a restaurant, they are in the city centre. There is a boy riding a bike, the boy is waving to the family and he almost gets hit by a motorcycle. A policeman stops the boy, before he gets hit. Everyone is happy in the end.", "points": [["family", "restaurant", "eating"], ["bike", "bicycle", "motorcycle"], ["policeman", "police", "stops"]]}}, "5": {"p1": {"bank": ["Sugar", "Geography", "Salt", "Dinosaurs", "A rainbow", "Clouds", "A football", "Spoons", "Medicine", "A camel", "Clowns", "A volleyball", "History", "Doctors", "Artists"], "items": [["This is white and you put it in drinks to make it sweet.", "Sugar"], ["Boys like this game. They kick the ball with their feet.", "A football"], ["This animal lives in the desert. It walks for many days without food or water.", "A camel"], ["In this subject, you use maps and you learn about important cities, rivers and lakes.", "Geography"], ["In this subject, you read about what people did many years ago.", "History"], ["You can see these animals in a museum. They lived many years ago and they are now extinct.", "Dinosaurs"], ["After it rains you can see this in the sky. It has seven colours.", "A rainbow"], ["You can see these people at the circus. They usually have big red noses and wear strange clothes.", "Clowns"], ["You take this when you are ill. It makes you feel better but sometimes it tastes bad.", "Medicine"], ["These people work in hospitals, they wear uniforms and help people who are ill.", "Doctors"]]}, "p2": {"intro": "Harry is asking his father about his job. What does Harry's father say to Harry?", "a": "Harry", "b": "Father", "opts": {"A": "No, I speak on the telephone and to other people in the office. Engineers are very busy.", "B": "I start work at nine o'clock every morning.", "C": "Because it is great.", "D": "I leave at seven thirty in the morning.", "E": "No, I stop work and go to the café at the corner.", "F": "That is not all that I do at the office.", "G": "I begin at nine o'clock and finish at five, so 8 hours!", "H": "It is nice. I enjoy going to the office everyday."}, "ex": "B", "items": [["What time do you leave the house?", "D"], ["Do you work on your computer everyday?", "A"], ["How many hours are you at the office?", "G"], ["Do you have lunch at your desk?", "E"], ["I think I like your job.", "H"]]}, "p3": {"box": ["club", "time", "fun", "naughty", "chocolate", "homework", "bored", "friendly", "was", "presents"], "text": "Last Friday [was] Sarah's birthday. She got lots of (1) ___ from her friends and family. Her friends from school gave her a new comic, her parents gave her a new computer, and her brother gave her a new doll. Sarah liked all her presents, but her favourite present was the comic.\nThe comic was about a (2) ___ for girls. The girls were all very (3) ___. They did things that were bad. All the girls in the club were horrible students. One day the girls' teacher went to the club and talked to the girls. She was kind, and she explained that children should be nice and they should do their (4) ___ after school. She told the girls that good students learn many interesting things about the world and have (5) ___ at school. The girls thought that it was a good idea. They became good students and they closed the club. At the end of the story, all the girls were very happy.\nSarah liked the comic because it was an excellent story, and she learnt that she could be a good student and have fun at school.", "ans": ["presents", "club", "naughty", "homework", "fun"], "title": {"opts": ["Sarah's birthday", "Sarah's favourite present", "The club"], "a": "Sarah's favourite present"}}, "p4": null, "p5": {"story": "Emma's family all help the people in the city. They all do dangerous jobs. Emma's mother is a policewoman, her name is Katy. She works at a police station and she catches people who are bad. Sometimes she helps people who are old and have no family, and sometimes she helps children who are lost. Because Emma's mom does her job well, children can play in the park and they are not afraid.\nEmma's father is a fireman, his name is Michael. His job is very dangerous too. He has to stop fires that put people in danger. Emma's dad helps the environment because he watches the forests around the city. Because Emma's dad does his job well, children can visit the parks and forests near the city centre.\nEmma has an older brother; he is twenty five years old. He is a policeman. He works at a police station too. Emma is very happy that her family helps the people in the city. When she gets older she will be a police woman too.", "items": [["Emma's mother ___ people who are bad.", "catches"], ["Katy helps children ___.", "who are lost"], ["Michael is ___.", "a fireman"], ["Emma's father helps ___ because he watches the forests around the city.", "the environment"], ["Emma's brother is a policeman, he is ___ old.", "twenty five years"], ["Emma is ___ that her family help the people in the city.", "very happy"], ["When she gets older Emma will become ___ too.", "a policewoman"]]}, "p6": {"text": "Dear John,\nHow are you? Thank you for your letter. I got it two weeks [ago] but I could not write to you. I was (1) ___ holiday with my parents.\nWe went (2) ___ the mountains and the rivers in the north. We did not go to a hotel; we slept in tents in the forest. Near our tents there (3) ___ a very long river. Every morning I woke up early and went to the river to (4) ___ a bath. It was very cold! We all (5) ___ breakfast outside the tent and then we went for long walks in the mountains.\nOne morning we heard a strange noise outside the tent. I was afraid. \"Is it a bear?\" I asked my father. He was not afraid; he was laughing. He said, \"Look outside.\" I opened the tent and looked. There was a swan, he was eating our bread! That was funny. Did you go on holiday? Write me a letter and tell me about it.\nYour friend,\nBetty", "ans": ["on", "to", "was", "take", "had"]}, "p7": {"model": "There is a cat stuck in a tree and there are three children under the tree who want to help the cat come down but they can't. The man is calling the firemen to come help the cat. They climb up to get it. Everyone is happy!", "points": [["cat"], ["tree"], ["fireman", "firemen", "firefighter", "firefighters", "ladder"]]}}}, "ls": {"1": {"p2": {"title": "THE CLASSROOM", "ex": ["Expensive? Free for ___ old children.", "ten year"], "items": [["Where is it? ___ the bank.", ["Opposite"]], ["Which days is the class? Monday ___.", ["Wednesday and Friday"]], ["The lesson is ___ minutes.", ["forty five", "45"]], ["Teacher's name: Mr. ___.", ["William"]], ["Hours for homework each week: ___.", ["three", "3"]]]}, "p3": {"q": "What did each person in Mr. March's family choose to take to the beach?", "ex": ["Mr. March", "G"], "items": [["Harry", "F"], ["Betty", "H"], ["Sarah", "A"], ["Jane", "D"], ["Ben", "E"]]}, "p4": {"ex": "What time did Richard wake up this morning?", "items": [["Where did Richard put the chairs?", "C"], ["What did Richard take out of the cupboard?", "B"], ["What are the children going to do in the library?", "B"], ["Which chair is for Mr. Black?", "C"], ["What time are the children coming?", "B"]]}, "p5": {"ex": "Colour the middle crown green.", "items": [["What word do you write on the short belt?", "belt", "w"], ["What colour are the two gloves in the middle?", "purple", "c"], ["What colour are the girl's trousers?", "brown", "c"], ["What word do you write on the boy's shirt?", "sun", "w"], ["What colour are the two necklaces?", "yellow", "c"]]}}, "2": {"p2": {"title": "CINEMA", "ex": ["Where does Emma go every Saturday? ___", "The cinema"], "items": [["Where is the cinema? On ___ Street.", ["Green"]], ["Who does Emma go with? Mother, Betty and ___.", ["David"]], ["How do they go to the cinema? By ___.", ["bus"]], ["What is the name of the film? The ___.", ["Kite"]], ["Times? Starts at ___. Finishes 19:30.", ["six o'clock", "18:00", "6 o'clock"]]]}, "p3": {"q": "Where did each of Anna's friends go on holiday in June?", "ex": ["Anna", "A"], "items": [["David", "D"], ["Harry", "H"], ["Tom", "E"], ["Helen", "B"], ["Peter", "G"]]}, "p4": {"ex": "What time is mother making dinner?", "items": [["What did John put on the table?", "B"], ["Where did John put the clothes?", "C"], ["Where are the chairs?", "B"], ["Where did John put his toys?", "A"], ["Which books did John put in his bag?", "B"]]}, "p5": {"ex": "Colour the toothbrush blue.", "items": [["What colour is the comb?", "brown", "c"], ["What word do you write on the mirror the panda is holding?", "happy", "w"], ["What word do you write on the mirror above the shelf?", "shampoo", "w"], ["What colour is the towel the panda is holding?", "pink", "c"], ["What colour is the glass below the shelf?", "purple", "c"]]}}, "3": {"p2": {"title": "Ticket", "ex": ["Surname: ___", "W-I-L-L-I-A-M-S"], "items": [["First name(s): ___", ["Betty-Sue"]], ["Going to: ___", ["London"]], ["Date: ___", ["17th of March", "17 March", "March 17th"]], ["Time train leaves: ___", ["8:15", "eight fifteen", "quarter past eight"]], ["Time train arrives: ___", ["9:00", "nine o'clock", "9 o'clock"]]]}, "p3": {"q": "All the people in Anna's family are going on holiday to different places. Where will each person go?", "ex": ["Father", "A"], "items": [["Aunt", "B"], ["Sister", "H"], ["Brother", "E"], ["Cousin", "D"], ["Uncle", "G"]]}, "p4": {"ex": "Who did David go to the city with?", "items": [["What did David like best in the city?", "B"], ["What did David's mother buy for his sister?", "C"], ["What did David's father eat?", "B"], ["What time did the family go to the theatre?", "C"], ["What is the name of the actress?", "B"]]}, "p5": {"ex": "Colour the doll on the television blue.", "items": [["What word do you write on the poster?", "Theatre", "w"], ["What colour is the butterfly between the car and the dinosaur?", "yellow", "c"], ["What word do you write on the robot?", "Flag", "w"], ["What colour is the square clock?", "black", "c"], ["What colour are the pyjamas on the floor?", "green", "c"]]}}, "4": {"p2": {"title": "Shopping", "ex": ["Day of party? ___", "Sunday afternoon"], "items": [["Cake: ___", ["Pineapple"]], ["Sandwiches: ___", ["Bread, cheese and tomatoes"]], ["Pizza: ___", ["Flour"]], ["Drinks: ___", ["Lemonade and orange juice"]], ["Present for Emma's friends: ___", ["Bag of sweets"]]]}, "p3": {"q": "What did each person in Ms. Grey's class say about their favourite animals?", "ex": ["David", "D"], "items": [["Michael", "G"], ["Sarah", "B"], ["Betty", "E"], ["Katy", "H"], ["Richard", "A"]]}, "p4": {"ex": "How did Richard get to town?", "items": [["Who did Richard go to town with?", "B"], ["What did Mary buy for Harry's birthday?", "C"], ["Where did the children have lunch?", "B"], ["What did all the children eat?", "B"], ["Which film did the children see?", "A"]]}, "p5": {"ex": "Colour the uniform of the policeman without the hat grey.", "items": [["What colour is the other policeman's paper?", "yellow", "c"], ["What word do you write above the shop in the middle?", "Sweets", "w"], ["What word do you write on the cloud?", "cloud", "w"], ["What colour is the ambulance?", "blue", "c"], ["What colour is the puppy?", "brown", "c"]]}}, "5": {"p2": {"title": "Christmas", "ex": ["Christmas day is on ___.", "December 25th"], "items": [["Katy's family decorates ___.", ["a tree"]], ["Katy's family buys ___.", ["twenty presents", "20 presents"]], ["What time do they put the presents under the tree? ___", ["at midnight"]], ["Who puts the presents under the tree? ___", ["Mother and father"]], ["The family opens the presents ___.", ["on Christmas day"]]]}, "p3": {"q": "What did each person in Miss Helen's class choose to take on the excursion?", "ex": ["Miss Helen", "E"], "items": [["Michael", "C"], ["Anna", "D"], ["John", "F"], ["Harry", "B"], ["Richard", "A"]]}, "p4": {"ex": "What time did Sarah leave home?", "items": [["Which box is Sarah going to take to the basement?", "B"], ["What did Sarah put on the table?", "C"], ["Where did Sarah put the box with the envelopes?", "A"], ["What did Sarah put in the suitcase?", "A"], ["What was in the cupboard?", "B"]]}, "p5": {"ex": "Colour the chopsticks black.", "items": [["What colour is the cereal?", "brown", "c"], ["What colour is the jar of jam?", "green", "c"], ["What word do you write on the bowl with strawberries?", "strawberry", "w"], ["What colour is the knife?", "grey", "c"], ["What word do you write on the plate with salad?", "salad", "w"]]}}}, "sp": {"1": {"page": 24, "title": "Where is our Pet?", "intro": "The children are looking for their pet kitten. They are unhappy they can't find it in the house. They are looking everywhere.", "model": "The boys are crying. Mother comes to the room. Then they hear a cat outside in the rain. The children run to the window. They see their pet kitten in the tree outside. They run out to the garden and help the kitten come down. They are all happy.", "kw": [["crying", "cry", "sad"], ["cat", "kitten"], ["tree"], ["garden", "help", "happy"]], "p4": [["Do you have a pet at home?", "Yes, I have a dog."], ["What is it? What is its name?", "It's a dog. Its name is Jack."], ["Do you feed it?", "Yes, I feed it every day."], ["Where does it sleep?", "It sleeps in a basket in my room."]]}, "2": {"page": 48, "title": "Making new friends", "intro": "It is Sunday; the children are outside in the garden. They are making a snowman. 2 boys are looking at them. They are naughty boys.", "model": "The two naughty boys are throwing snowballs at the snowman. The snowman is falling. The two boys are crying. The two naughty boys are laughing. Grandfather is in the garden. He is talking to the boys. The boys are all playing hockey in the snow. Grandfather is watching. They are all very happy now.", "kw": [["snowball", "snowballs", "throwing", "throw"], ["snowman", "falling", "crying"], ["grandfather", "talking"], ["hockey", "playing", "happy"]], "p4": [["What is your favourite sport?", "My favourite sport is football."], ["Where do you play football?", "I play football in the park."], ["Do you play with your friends?", "Yes, I play with my friends."], ["How many children play football with you?", "Ten children play football with me."]]}, "3": {"page": 72, "title": "William's dog?", "intro": "William is going to town to buy a new toy. His pet dog is with him. William and his dog are very happy.", "model": "William goes to the toy shop. He cannot take his dog inside. He leaves his dog outside the shop. William comes out of the shop with his new toy rocket. He forgets his dog. His dog is very unhappy. William remembers his dog. He goes back to the shop. He and his dog are very happy now.", "kw": [["shop", "toy"], ["dog", "outside"], ["rocket", "forgets", "forget"], ["remembers", "back", "happy"]], "p4": [["Where is your house?", "My house is on Grand Street."], ["Is it in the city or in the countryside?", "It is in the city."], ["Is your house big or small?", "It is small."], ["Do you have your own room?", "Yes, I have my own room."], ["Do you like your house very much?", "Yes, I like my house very much."]]}, "4": {"page": 96, "title": "A bad dog.", "intro": "Betty is a little girl, her favourite toy is her doll. She plays with her doll everyday. Her dog does not like the doll very much.", "model": "Betty's mother is giving her a glass of milk. Betty drinks her milk. She is very unhappy. She cannot find her doll. She is crying. Mother is helping Betty. They are looking for the doll. Mother finds the doll in Holly's food. Mother is telling Holly that she is a very naughty dog.", "kw": [["milk"], ["doll", "cannot find", "crying", "unhappy"], ["looking", "helping", "finds"], ["naughty", "dog", "food"]], "p4": [["How old is your mother?", "She is thirty-five."], ["What is her job?", "She is a teacher."], ["Does she help you with your homework?", "Yes, she helps me with my homework."], ["What is her favourite colour?", "Her favourite colour is orange."]]}, "5": {"page": 118, "title": "A wonderful birthday present", "intro": "Today is Robert's birthday. He is very happy. He is having a party. Robert's parents give him an envelope.", "model": "Inside the envelope there is money. It is a lot of money. Robert wants to buy a new toy. He goes to the toy shop with his parents. Robert buys a new rocket. It is very expensive. It is very big. He is very happy. He is in the garden with his new toy. His rocket is flying in the sky. He is very happy.", "kw": [["money", "envelope"], ["toy shop", "shop", "parents"], ["rocket", "buys", "expensive"], ["flying", "sky", "garden", "happy"]], "p4": [["How many children are there in your class?", "There are thirty children in my class."], ["Which lesson do you like best?", "I like geography best."], ["What time does school start?", "School starts at eight o'clock."], ["What is your teacher's name?", "My teacher's name is Mr. Glass."]]}}, "zh": {"An actor": "演員", "A key": "鑰匙、關鍵", "Chopsticks": "筷子", "A ring": "打電話、按門鈴", "Desert": "遺棄", "A dinosaur": "恐龍", "A journalist": "新聞記者", "A Panda": "熊貓", "October": "十月", "Ice": "冰", "November": "十一月", "Plastic": "塑膠", "Gloves": "手套", "Midnight": "午夜", "A photographer": "攝影師", "A pilot": "飛行員、領航員", "A job": "工作", "Water": "水", "A monkey": "猴子", "An astronaut": "太空人", "A star": "星星、明星", "A camel": "駱駝", "A clock": "時鐘", "A secretary": "秘書", "A watch": "錶", "Gold": "金、金子", "A museum": "博物館", "Silver": "銀", "Coffee": "咖啡", "A pirate": "海盜、侵犯版權者", "A mechanic": "機械工、修理工", "An engineer": "工程師", "A dictionary": "字典", "Autumn": "秋天", "Paper": "紙", "A street": "街", "Post office": "郵局", "Spring": "跳躍起、反彈", "A pencil": "鉛筆", "A bridge": "橋、橋梁", "A piano": "鋼琴", "A biscuit": "餅乾、小麵包", "Uncle": "叔叔", "Cousins": "堂(表)兄弟姊妹", "Wood": "木頭", "Butter": "奶油", "A stamp": "郵票、戳章", "A painter": "畫家", "A doctor": "醫生、博士", "Midday": "正午", "An envelope": "信封", "A torch": "火把", "Wool": "毛(絨)", "Flour": "麵粉", "Lunch": "午餐", "A factory": "工廠", "Jam": "塞進、擠滿", "Sugar": "糖", "Geography": "地理學", "Salt": "鹽", "Dinosaurs": "恐龍", "A rainbow": "彩虹", "Clouds": "雲、雲狀物", "A football": "足球", "Spoons": "湯匙", "Medicine": "藥", "Clowns": "小丑", "A volleyball": "排球", "History": "歷史", "Doctors": "醫生、博士", "Artists": "藝術家、畫家"}};
+/* ===== A2 Flyers practice (Ahead with Flyers, Skills Practice 1–5) ===== */
+AppCore.injectCSS(); KidKit.injectCSS();
+var D = window.FLY, KEY = "au-cambridge-flyers", EXAM = "2027-01-16";
+var APP = document.getElementById("app");
+var esc = AppCore.esc, el = AppCore.el, btn = AppCore.btn, shuffle = AppCore.shuffle;
+var DEAL = AppCore.dealer();
+var PN = {
+  L1: "🎧 Part 1 · Draw lines", L2: "🎧 Part 2 · Listen and write", L3: "🎧 Part 3 · Match the pictures",
+  L4: "🎧 Part 4 · Tick the box", L5: "🎧 Part 5 · Colour and write",
+  R1: "📖 Part 1 · Words and meanings", R2: "📖 Part 2 · Conversation", R3: "📖 Part 3 · Story words",
+  R4: "📖 Part 4 · Choose the right word", R5: "📖 Part 5 · Story questions", R6: "📖 Part 6 · Letter words",
+  R7: "📖 Part 7 · Write a story", S3: "🗣 Speaking · Tell the story", S4: "🗣 Speaking · About you"
+};
+var BOSS = { L: "Echo Dragon", R: "Word Wizard", S: "Chatter Troll" };
+var TESTS = ["1", "2", "3", "4", "5"];
+var COLOURS = ["black", "blue", "brown", "green", "grey", "orange", "pink", "purple", "red", "yellow"];
+var FILLERS = ["at", "in", "on", "to", "for", "of", "the", "a", "an", "is", "was", "his", "her", "with", "about", "from", "are", "had", "it"];
+
+function pick(arr, n, not) { return shuffle(arr.filter(function (x) { return (not || []).indexOf(x) < 0; })).slice(0, n); }
+function uniq(a) { var o = []; a.forEach(function (x) { if (o.indexOf(x) < 0) o.push(x); }); return o; }
+function daysLeft() { var t = new Date(); t.setHours(0, 0, 0, 0); return Math.round((new Date(EXAM + "T00:00:00") - t) / 864e5); }
+function has(t, p) {
+  if (p[0] === "R") return !!D.rw[t]["p" + p[1]];
+  return true;
+}
+function audio(t, p) { return "audio/L" + t + "-P" + p + ".mp3"; }
+function img(name) { return '<img class="fl-img" loading="lazy" src="img/' + name + '.jpg" alt="">'; }
+/* sentence of a passage that contains blank (n); other blanks shown as …… */
+function sentenceOf(text, n) {
+  var flat = text.replace(/\n/g, " ").replace(/\[([^\]]+)\]/g, "$1");
+  var parts = flat.match(/[^.!?]+[.!?]+["”]?|[^.!?]+$/g) || [flat];
+  var tag = "(" + n + ") ___", s = "";
+  for (var i = 0; i < parts.length; i++) if (parts[i].indexOf(tag) >= 0) { s = parts[i]; break; }
+  if (!s) s = flat;
+  s = s.trim().replace(/\((\d+)\) ___/g, function (m, k) { return +k === n ? "___" : "……"; });
+  return s;
+}
+function passageHTML(text, cur) {
+  var h = esc(text).replace(/\[([^\]]+)\]/g, "<u>$1</u>").replace(/\((\d+)\) ___/g, function (m, k) {
+    return +k === cur ? '<mark class="fl-cur">(' + k + ') ______</mark>' : '<span class="fl-gap">(' + k + ') ______</span>';
+  });
+  return h.replace(/\n/g, "<br>");
+}
+
+/* ---------- build question items ---------- */
+function items(t, part) {
+  var out = [], R = D.rw[t], L = D.ls[t], S = D.sp[t];
+  var base = { t: t, part: part };
+  function add(o) { out.push(Object.assign({}, base, o)); }
+  switch (part) {
+    case "L1":
+      add({ kind: "self", n: 5, audio: audio(t, 1), q: "Listen and draw lines (Test " + t + ").",
+        ctx: '<p class="fl-tip">Look at the picture. Listen and decide who is who. Point to each person with your finger (or draw on the paper book). Then tap ✅ to check.</p>' + img("t" + t + "-l1-0"),
+        key: img("t" + t + "-l1-key") });
+      break;
+    case "L2":
+      var all2 = L.p2.items.map(function (x) { return x[1][0]; });
+      L.p2.items.forEach(function (x, i) {
+        add({ kind: "wb", audio: audio(t, 2), q: "Question " + (i + 1),
+          ctx: '<div class="fl-note"><b>' + esc(L.p2.title) + '</b><br><span class="fl-small">Example: ' + esc(L.p2.ex[0].replace("___", "“" + L.p2.ex[1] + "”")) + "</span></div>",
+          text: x[0], bank: shuffle([x[1][0]].concat(pick(all2, 3, [x[1][0]]))), answers: [x[1]] });
+      });
+      break;
+    case "L3":
+      L.p3.items.forEach(function (x) {
+        var letters = "ABCDEFGH".split("");
+        add({ kind: "mc", audio: audio(t, 3), q: "Which picture did <b>" + esc(x[0]) + "</b> choose? (A–H)",
+          ctx: '<p class="fl-tip">' + esc(L.p3.q) + " Example: " + esc(L.p3.ex[0]) + " → " + L.p3.ex[1] + "</p>" + img("t" + t + "-l3-0") + img("t" + t + "-l3-1"),
+          right: x[1], wrong: pick(letters, 3, [x[1], L.p3.ex[1]]), big: true });
+      });
+      break;
+    case "L4":
+      L.p4.items.forEach(function (x, i) {
+        add({ kind: "mc", audio: audio(t, 4), q: (i + 1) + ". " + esc(x[0]), fixed: ["A", "B", "C"], right: x[1], big: true,
+          ctx: '<p class="fl-tip">A = left picture, B = middle picture, C = right picture.</p>' + img("t" + t + "-l4-0") + img("t" + t + "-l4-1") });
+      });
+      break;
+    case "L5":
+      var words5 = [];
+      TESTS.forEach(function (u) { D.ls[u].p5.items.forEach(function (x) { if (x[2] === "w") words5.push(x[1]); }); });
+      L.p5.items.forEach(function (x) {
+        add({ kind: "mc", audio: audio(t, 5), q: esc(x[0]),
+          ctx: '<p class="fl-tip">Example: ' + esc(L.p5.ex) + "</p>" + img("t" + t + "-l5-0"),
+          right: x[1], wrong: x[2] === "c" ? pick(COLOURS, 2, [x[1]]) : pick(words5, 2, [x[1]]) });
+      });
+      break;
+    case "R1":
+      R.p1.items.forEach(function (x) {
+        add({ kind: "mc", q: esc(x[0]), right: x[1], wrong: pick(R.p1.bank, 3, [x[1]]), zh: D.zh[x[1]] });
+      });
+      break;
+    case "R2":
+      var letters2 = Object.keys(R.p2.opts).filter(function (k) { return k !== R.p2.ex; });
+      R.p2.items.forEach(function (x) {
+        add({ kind: "mc", q: "<b>" + esc(R.p2.a) + ":</b> " + esc(x[0]) + "<br><span class='fl-small'>What does " + esc(R.p2.b) + " say?</span>",
+          ctx: '<p class="fl-tip">' + esc(R.p2.intro) + "</p>",
+          right: R.p2.opts[x[1]], wrong: pick(letters2, 3, [x[1]]).map(function (k) { return R.p2.opts[k]; }), long: true });
+      });
+      break;
+    case "R3":
+      var box3 = R.p3.box.filter(function (w) { return R.p3.text.indexOf("[" + w + "]") < 0; });
+      R.p3.ans.forEach(function (a, i) {
+        add({ kind: "wb", q: "Story word (" + (i + 1) + ")", passage: R.p3.text, cur: i + 1,
+          text: sentenceOf(R.p3.text, i + 1), bank: shuffle(box3.slice()), answers: [a] });
+      });
+      add({ kind: "mc", q: "Now choose the best name for the story.", passage: R.p3.text, cur: 0,
+        right: R.p3.title.a, wrong: R.p3.title.opts.filter(function (o) { return o !== R.p3.title.a; }), long: true });
+      break;
+    case "R4":
+      if (!R.p4) break;
+      R.p4.ans.forEach(function (a, i) {
+        add({ kind: "mc", q: esc(sentenceOf(R.p4.text, i + 1)), passage: R.p4.text, cur: i + 1, ptitle: R.p4.title,
+          right: a, wrong: R.p4.opts[i].filter(function (o) { return o !== a; }) });
+      });
+      break;
+    case "R5":
+      var words = uniq(R.p5.story.replace(/[^A-Za-z' ]/g, " ").toLowerCase().split(/\s+/).filter(function (w) { return w.length > 2; }));
+      R.p5.items.forEach(function (x) {
+        var single = x[1].indexOf(" ") < 0;
+        add({ kind: "tiles", q: esc(x[0]).replace("___", "______"), story: R.p5.story, stitle: R.p5.title,
+          answer: x[1], unit: single ? "letter" : "word",
+          extra: single ? [] : pick(words, 2, x[1].toLowerCase().split(" ")) });
+      });
+      break;
+    case "R6":
+      var pool6 = FILLERS.concat(R.p6.ans);
+      R.p6.ans.forEach(function (a, i) {
+        add({ kind: "wb", q: "Letter word (" + (i + 1) + ")", passage: R.p6.text, cur: i + 1,
+          text: sentenceOf(R.p6.text, i + 1), bank: shuffle([a].concat(pick(uniq(pool6), 3, [a]))), answers: [a] });
+      });
+      break;
+    case "R7":
+      add({ kind: "open", q: "Look at the three pictures. Write about the story. Write 20 or more words.",
+        ctx: img("t" + t + "-rw7"), a: R.p7.model, points: R.p7.points, need: 2 });
+      break;
+    case "S3":
+      add({ kind: "oral", q: "These pictures tell a story. It's called “" + S.title + "”. " + S.intro + " Now you tell the story.",
+        ctx: img("t" + t + "-sp3"), a: S.model, keywords: S.kw.map(function (k) { return k[0]; }) });
+      break;
+    case "S4":
+      S.p4.forEach(function (x) { add({ kind: "oral", q: x[0], a: x[1], keywords: [] }); });
+      break;
+  }
+  return out;
+}
+function qCount(list) { return list.reduce(function (n, it) { return n + (it.kind === "self" ? it.n : 1); }, 0); }
+
+/* ---------- media / context area ---------- */
+function audioBox(src) {
+  var w = el("div", "fl-audio");
+  w.innerHTML = '<div class="fl-audiohead">🎧 Listening track</div><audio controls preload="none" src="' + src + '"></audio>' +
+    '<div class="fl-small">Tap ▶ to play. The real test plays everything twice — you can listen again any time.</div>';
+  var row = el("div", "ac-row");
+  row.appendChild(btn("⏪ 10 s", "ac-ghost", function () { var a = w.querySelector("audio"); a.currentTime = Math.max(0, a.currentTime - 10); }));
+  var sb = btn("🐢 Slow / Normal", "ac-ghost", function () { var a = w.querySelector("audio"); a.playbackRate = a.playbackRate < 1 ? 1 : 0.8; sb.textContent = a.playbackRate < 1 ? "🐢 Slow (on)" : "🐢 Slow / Normal"; });
+  row.appendChild(sb);
+  w.appendChild(row);
+  return w;
+}
+
+/* ---------- one question ---------- */
+function render(box, it, done) {
+  box.innerHTML = "";
+  var q = el("div", "fl-q", it.q);
+  if (it.kind !== "wb" && it.kind !== "tiles" && it.kind !== "open" && it.kind !== "oral") box.appendChild(q);
+  var slot = el("div");
+  box.appendChild(slot);
+  if (it.kind === "mc") {
+    var opts, ans;
+    if (it.fixed) { opts = it.fixed; ans = opts.indexOf(it.right); }
+    else { var r = DEAL.place(it.right, it.wrong); opts = r.choices; ans = r.answer; }
+    var grid = el("div", "fl-opts" + (it.big ? " fl-big" : "") + (it.long ? " fl-long" : ""));
+    var fb = el("div");
+    opts.forEach(function (o, k) {
+      var b = btn(esc(o), "ac-btn fl-opt", function () {
+        if (grid.dataset.done) return; grid.dataset.done = "1";
+        var ok = k === ans;
+        b.classList.add(ok ? "fl-good" : "fl-bad");
+        grid.children[ans].classList.add("fl-good");
+        Array.prototype.forEach.call(grid.children, function (x) { x.disabled = true; });
+        fb.innerHTML = ok ? '<div class="fl-ok">✓ ' + AppCore.praise() + "</div>"
+          : '<div class="ac-fb fl-no">Good try! The answer is <b>' + esc(opts[ans]) + "</b>" + (it.zh ? "（" + esc(it.zh) + "）" : "") + "</div>";
+        if (ok && it.zh) fb.innerHTML += '<div class="fl-small explain">' + esc(it.right) + "：" + esc(it.zh) + "</div>";
+        done(ok, o, opts[ans]);
+      });
+      grid.appendChild(b);
+    });
+    slot.appendChild(grid); slot.appendChild(fb);
+  } else if (it.kind === "wb") {
+    slot.appendChild(el("div", "fl-q", esc(it.q)));
+    var w = el("div"); slot.appendChild(w);
+    AppCore.wordBank(w, { text: it.text, bank: it.bank, answers: it.answers }, { onResult: function (ok, g) { done(ok, g, [].concat(it.answers[0])[0]); } });
+  } else if (it.kind === "tiles") {
+    slot.appendChild(el("div", "fl-q", it.q));
+    slot.appendChild(el("div", "fl-small", it.unit === "letter" ? "Spell the missing word." : "Build the missing words (1–4 words)."));
+    var w2 = el("div"); slot.appendChild(w2);
+    AppCore.tiles(w2, { answer: it.answer, unit: it.unit, extra: it.extra }, { onResult: function (ok, g) { done(ok, g, it.answer); } });
+  } else if (it.kind === "open") {
+    slot.appendChild(el("div", "fl-q", esc(it.q)));
+    var w3 = el("div"); slot.appendChild(w3);
+    var appeal = false;
+    AppCore.openAnswer(w3, { a: it.a, points: it.points, need: it.need },
+      { onResult: function (ok, g) { done(ok, g, it.a, appeal); }, onAppeal: function () { appeal = true; } });
+  } else if (it.kind === "oral") {
+    slot.innerHTML = AppCore.WEBVIEW_NOTICE;
+    var w4 = el("div"); slot.appendChild(w4);
+    AppCore.oralCard(w4, { q: it.q, a: it.a, keywords: it.keywords }, { maxSecs: 90, onSelfScore: function (ok) { done(ok, ok ? "Got it" : "Still learning", it.a); } });
+  } else if (it.kind === "self") {
+    var row = el("div", "ac-row");
+    var keyBox = el("div");
+    row.appendChild(btn("✅ I've finished — show the answers", "ac-primary", function () {
+      row.remove();
+      keyBox.innerHTML = '<p class="fl-tip">Here are the answers (red lines). How many of the 5 did you get right?</p>' + it.key;
+      var nums = el("div", "fl-opts fl-big");
+      for (var k = 0; k <= it.n; k++) (function (k) {
+        var nb = btn(String(k), "ac-btn fl-opt", function () {
+          Array.prototype.forEach.call(nums.children, function (x) { x.disabled = true; });
+          nb.classList.add("fl-good");
+          done(null, k);
+        });
+        nums.appendChild(nb);
+      })(k);
+      keyBox.appendChild(nums);
+    }));
+    slot.appendChild(row); slot.appendChild(keyBox);
+  }
+}
+
+/* ---------- drill runner ---------- */
+function run(o) {
+  var list = o.items, i = 0, log = [], curAudio = null;
+  var G = AppCore.game(o.key, { boss: AppCore.bossFor(qCount(list), o.boss) });
+  APP.innerHTML = ""; window.scrollTo(0, 0);
+  function stopAll() { AppCore.stopSpeech(); var a = APP.querySelector("audio"); if (a) a.pause(); }
+  var bar = AppCore.drillBar({ title: o.title, onBack: function () { stopAll(); home(); }, onFinish: finish, game: G });
+  var pos = el("div", "fl-pos"), aBox = el("div"), ctx = el("div", "fl-ctx"), qa = el("div", "fl-qa"), nav = el("div", "ac-row ac-center");
+  [bar, pos, aBox, ctx, qa, nav].forEach(function (x) { APP.appendChild(x); });
+  function show() {
+    if (i >= list.length) return finish();
+    var it = list[i];
+    pos.textContent = (o.sub ? o.sub(it) + " · " : "") + "Question " + (i + 1) + " of " + list.length;
+    if (it.audio !== curAudio) { curAudio = it.audio; aBox.innerHTML = ""; if (it.audio) aBox.appendChild(audioBox(it.audio)); }
+    var c = it.ctx || "";
+    if (it.passage) c = (it.ptitle ? "<b>" + esc(it.ptitle) + "</b><br>" : "") + '<div class="fl-passage">' + passageHTML(it.passage, it.cur) + "</div>";
+    if (it.story) c = '<details class="fl-story" open><summary>📖 ' + esc(it.stitle || "The story") + " (tap to hide / show)</summary><div>" + esc(it.story).replace(/\n/g, "<br>") + "</div></details>";
+    if (ctx.dataset.c !== c) { ctx.innerHTML = c; ctx.dataset.c = c; }
+    /* listening: question first, then the pictures; reading: passage first, then the question */
+    if (it.audio) APP.insertBefore(qa, ctx); else APP.insertBefore(ctx, qa);
+    APP.appendChild(nav);
+    nav.innerHTML = "";
+    render(qa, it, function (ok, given, correct, appeal) {
+      if (it.kind === "self") {
+        for (var k = 0; k < it.n; k++) { var good = k < given; G.record(good); log.push({ q: "Listening Part 1 (Test " + it.t + ") — line " + (k + 1), given: good ? "✓" : "✗", correct: "see the answer picture", ok: good, item: good ? null : it }); }
+      } else {
+        G.record(ok);
+        log.push({ q: (PN[it.part] || "") + " (Test " + it.t + "): " + String(it.kind === "wb" ? it.text : it.q).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim(),
+          given: given, correct: correct, ok: ok, item: it, appeal: appeal });
+      }
+      nav.innerHTML = "";
+      nav.appendChild(btn(i < list.length - 1 ? "Next ▶" : "🏁 See my score", "ac-primary", function () { i++; show(); window.scrollTo({ top: Math.max(0, qa.offsetTop - 120), behavior: "smooth" }); }));
+    });
+  }
+  function finish() {
+    stopAll();
+    var pct = log.length ? Math.round(100 * log.filter(function (x) { return x.ok; }).length / log.length) : 0;
+    if (o.level && log.length) KidKit.levelResult(KEY, o.level, pct);
+    APP.innerHTML = ""; window.scrollTo(0, 0);
+    APP.appendChild(AppCore.resultView(log, {
+      game: G,
+      onAgain: function () { run(Object.assign({}, o, { items: o.again ? o.again() : list })); },
+      onHome: home,
+      onRetryWrong: function () {
+        var seen = [], wrong = log.filter(function (x) { return !x.ok && x.item && seen.indexOf(x.item) < 0 && seen.push(x.item); }).map(function (x) { return x.item; });
+        if (wrong.length) run(Object.assign({}, o, { title: "🎯 My mistakes", items: wrong, level: null, again: null }));
+      }
+    }));
+  }
+  show();
+}
+
+/* ---------- drills ---------- */
+function partDrill(part, t) {
+  var tests = t ? [t] : shuffle(TESTS.filter(function (u) { return has(u, part); }));
+  function build() {
+    var all = [];
+    tests.forEach(function (u) {
+      var its = items(u, part);
+      /* listening and story parts keep the audio / story order; the others are shuffled */
+      if (part[0] === "R" && ["R3", "R4", "R6"].indexOf(part) < 0) its = shuffle(its);
+      all = all.concat(its);
+    });
+    return all;
+  }
+  run({ title: (t ? "Test " + t + " · " : "All tests · ") + PN[part], items: build(), again: build,
+    key: KEY + "-" + part + (t ? "-t" + t : ""), boss: BOSS[part[0]], level: t ? "T" + t : null,
+    sub: t ? null : function (it) { return "Test " + it.t; } });
+}
+var FULL = ["L1", "L2", "L3", "L4", "L5", "R1", "R2", "R3", "R4", "R5", "R6", "R7"];
+function fullTest(t) {
+  function build() { var a = []; FULL.forEach(function (p) { if (has(t, p)) a = a.concat(items(t, p)); }); return a; }
+  run({ title: "📝 Full test " + t + " (Listening + Reading & Writing)", items: build(), again: build,
+    key: KEY + "-full-" + t, boss: "Final Boss", level: "T" + t,
+    sub: function (it) { return PN[it.part]; } });
+}
+function randomMock() { fullTest(TESTS[Math.floor(Math.random() * TESTS.length)]); }
+
+function testMenu(t) {
+  APP.innerHTML = ""; window.scrollTo(0, 0);
+  APP.appendChild(AppCore.drillBar({ title: "Test " + t + " (Skills Practice " + t + ")", onBack: home, onFinish: home }));
+  var s = el("div", "fl-zone");
+  s.appendChild(el("h3", null, "Do the whole test"));
+  var r0 = el("div", "fl-chips"); r0.appendChild(btn("📝 Full test " + t + " (Listening + Reading & Writing)", "ac-btn fl-chip fl-wide", function () { fullTest(t); }));
+  s.appendChild(r0);
+  [["🎧 Listening", ["L1", "L2", "L3", "L4", "L5"]], ["📖 Reading & Writing", ["R1", "R2", "R3", "R4", "R5", "R6", "R7"]], ["🗣 Speaking", ["S3", "S4"]]].forEach(function (g) {
+    s.appendChild(el("h3", null, g[0]));
+    var row = el("div", "fl-chips");
+    g[1].forEach(function (p) { if (has(t, p)) row.appendChild(btn(esc(PN[p]), "ac-btn fl-chip", function () { partDrill(p, t); })); });
+    s.appendChild(row);
+  });
+  if (!has(t, "R4")) s.appendChild(el("p", "fl-small", "Reading & Writing Part 4 is missing from this test in the scanned book (pages are not in the file), so it is skipped."));
+  APP.appendChild(s);
+}
+
+/* ---------- games ---------- */
+function wordPairs() {
+  var p = [];
+  Object.keys(D.zh).forEach(function (w) { p.push([w.replace(/^(A|An) /, ""), D.zh[w]]); });
+  return p;
+}
+function flip() {
+  APP.innerHTML = ""; window.scrollTo(0, 0);
+  APP.appendChild(AppCore.drillBar({ title: "🃏 Word Flip", onBack: home, onFinish: home }));
+  var w = el("div"); APP.appendChild(w);
+  AppCore.memory(w, { key: KEY + "-flip", pairs: wordPairs(), size: 6, onHome: home });
+}
+var SORT = { "👩‍🚀 People & jobs": ["An actor", "A journalist", "A photographer", "A pilot", "An astronaut", "A secretary", "A pirate", "A mechanic", "An engineer", "Uncle", "Cousins", "A painter", "A doctor", "Clowns", "Doctors", "Artists"],
+  "🐪 Animals": ["A dinosaur", "A Panda", "A monkey", "A camel", "Dinosaurs"],
+  "🏙 Places": ["Desert", "A museum", "Post office", "A street", "A bridge", "A factory"],
+  "🕛 Time & seasons": ["October", "November", "Midnight", "Autumn", "Spring", "Midday"],
+  "🧸 Things & food": ["A key", "Chopsticks", "A ring", "Gloves", "Water", "A clock", "A watch", "Coffee", "A dictionary", "A pencil", "A piano", "A biscuit", "Butter", "A stamp", "An envelope", "A torch", "Flour", "Jam", "Sugar", "Salt", "A football", "Spoons", "Medicine", "A volleyball", "Lunch"] };
+function sortWords() {
+  var bins = Object.keys(SORT), its = [];
+  bins.forEach(function (b, k) { SORT[b].forEach(function (w) { its.push({ t: w, bin: k, exp: D.zh[w] ? w + "：" + D.zh[w] : "" }); }); });
+  APP.innerHTML = ""; window.scrollTo(0, 0);
+  var w = el("div"); APP.appendChild(w);
+  AppCore.sortGame(w, { key: KEY + "-sort", title: "🗂 Word Sort", bins: bins, items: shuffle(its).slice(0, 12), onHome: home });
+}
+
+/* ---------- home ---------- */
+function home() {
+  AppCore.stopSpeech();
+  APP.innerHTML = ""; window.scrollTo(0, 0);
+  var dl = daysLeft();
+  var h = el("div", "fl-head");
+  h.innerHTML = "<h1>✈️ Audrey's A2 Flyers Practice</h1><p>Ahead with Flyers · 5 practice tests with the real audio" +
+    (dl >= 0 ? ' · <b>🗓 Exam on 16 January — ' + (dl === 0 ? "today! Good luck! 🍀" : dl + " days to go") + "</b>" : "") + "</p>";
+  APP.appendChild(h);
+  var mapBox = el("div"); APP.appendChild(mapBox);
+  KidKit.levelMap(mapBox, { key: KEY, lang: "en-US",
+    levels: TESTS.map(function (t) { return { id: "T" + t, name: "Test " + t, icon: "✈️" }; }),
+    onPlay: function (id) { testMenu(id.slice(1)); } });
+  function zone(title, groups) {
+    var z = el("div", "fl-zone"); z.appendChild(el("h2", null, title));
+    groups.forEach(function (g) {
+      if (g[0]) z.appendChild(el("h3", null, g[0]));
+      var row = el("div", "fl-chips");
+      g[1].forEach(function (b) { row.appendChild(btn(b[0], "ac-btn fl-chip" + (b[2] ? " " + b[2] : ""), b[1])); });
+      z.appendChild(row);
+    });
+    APP.appendChild(z);
+  }
+  function parts(list) { return list.map(function (p) { return [esc(PN[p]), function () { partDrill(p); }]; }); }
+  zone("PRACTICE BY PART (all 5 tests)", [["🎧 Listening", parts(["L1", "L2", "L3", "L4", "L5"])], ["📖 Reading & Writing", parts(["R1", "R2", "R3", "R4", "R5", "R6", "R7"])], ["🗣 Speaking", parts(["S3", "S4"])]]);
+  zone("GAMES", [[null, [["🃏 Word Flip", flip], ["🗂 Word Sort", sortWords]]]]);
+  zone("MOCK EXAM", [[null, [["🎲 Random full test (Listening + Reading & Writing)", randomMock, "fl-wide"]]]]);
+}
+home();
+
+</script>
+<script>
+/* =====================================================================
+   site-home.js — 📚 小站 button + 全站集點 (site-wide points & badges)
+   Canonical copy: github.com/iam5980/kids-practice/template/site-home.js
+   Version: 2026-11-15（🌈 神話夥伴：24 種都變完全體後出現；首頁圖鑑可看進化過程、🎰 扭蛋機與卡冊）
+
+   HOW TO USE: paste this whole file in its own <script> block just before
+   </body> of EVERY page published to kids-practice (English and 中文部,
+   apps, oral pages, listening players). Nothing else is required.
+
+   1) "📚 小站" pill, bottom-left → in-page confirm card → site home.
+   2) SitePoints — points and badges per kid, shared by every app on the
+      site (same origin), shown on the home page 集點卡. Kept only on
+      this device (localStorage).
+        SitePoints.answer(ok)       after every judged answer
+        SitePoints.roundEnd(pct)    when a round / drill ends (0–100)
+        SitePoints.literacy(allOk)  when a 素養題組 is finished
+      Points: correct +10, streak bonus +2 per answer in a row (max +10).
+      No speed bonus — accuracy only.
+   3) Auto-hooks, so older apps need no code changes:
+        中文部 engine:  rtAns(right) → answer;  celebrate() → perfect round
+        AppCore apps:   AppCore calls SitePoints itself (app-core ≥ 2026-10-25)
+   ===================================================================== */
+(function () {
+  "use strict";
+  if (window.__siteHome) return;
+  window.__siteHome = true;
+  var LIVE = "https://iam5980.github.io/kids-practice/";
+  function homeUrl() {
+    var p = location.pathname, i = p.indexOf("/kids-practice/");
+    if (location.protocol.indexOf("http") === 0 && i >= 0) return location.origin + p.slice(0, i) + "/kids-practice/";
+    return LIVE;
+  }
+
+  /* ---------------- SitePoints ---------------- */
+  var BADGES = [
+    { id: "first",   icon: "🌱", name: "第一次答對" },
+    { id: "perfect", icon: "💯", name: "第一次滿分" },
+    { id: "streak10",icon: "🔥", name: "連對 10 題" },
+    { id: "streak20",icon: "🚀", name: "連對 20 題" },
+    { id: "days3",   icon: "📅", name: "連續練習 3 天" },
+    { id: "days7",   icon: "🗓️", name: "連續練習 7 天" },
+    { id: "lit1",    icon: "🧩", name: "第一組素養題全對" },
+    { id: "lit10",   icon: "🎓", name: "素養題達人（10 組全對）" },
+    { id: "p500",    icon: "⭐", name: "累積 500 點" },
+    { id: "p2000",   icon: "🌟", name: "累積 2000 點" },
+    { id: "p5000",   icon: "🏆", name: "累積 5000 點" }
+  ];
+  function kidFromPath() {
+    var m = location.pathname.match(/\/kids-practice\/([a-z0-9]+)\//i);
+    if (m && m[1] === "shadowing") { try { return localStorage.getItem("kp-shadow-kid") || null; } catch (e) { return null; } }
+    return m && m[1] !== "template" ? m[1] : null;
+  }
+  function today() { var d = new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+  function dayDiff(a, b) { return Math.round((new Date(b) - new Date(a)) / 864e5); }
+  function load(kid) {
+    var d = null;
+    try { d = JSON.parse(localStorage.getItem("kp-points-" + kid) || "null"); } catch (e) {}
+    return d || { points: 0, today: "", todayPts: 0, days: [], badges: {}, correct: 0, perfects: 0, lit: 0, bestStreak: 0 };
+  }
+  function save(kid, d) { try { localStorage.setItem("kp-points-" + kid, JSON.stringify(d)); } catch (e) {} }
+  function dayStreak(days) {
+    if (!days.length) return 0;
+    var s = days.slice().sort(), n = 1;
+    if (dayDiff(s[s.length - 1], today()) > 1) return 0;
+    for (var i = s.length - 1; i > 0; i--) { if (dayDiff(s[i - 1], s[i]) === 1) n++; else break; }
+    return n;
+  }
+  var kid = kidFromPath(), streak = 0;
+  function toast(html, big) {
+    var t = document.createElement("div");
+    t.className = "sp-toast" + (big ? " sp-big" : "");
+    t.innerHTML = html;
+    document.body.appendChild(t);
+    setTimeout(function () { t.classList.add("sp-out"); }, big ? 2200 : 900);
+    setTimeout(function () { t.remove(); }, big ? 2700 : 1300);
+  }
+  function grant(d, id) {
+    if (d.badges[id]) return;
+    d.badges[id] = today();
+    var b = BADGES.filter(function (x) { return x.id === id; })[0];
+    if (b) toast("🏅 獲得徽章<br><b>" + b.icon + " " + b.name + "</b>", true);
+  }
+  function update(fn) {
+    if (!kid) return;
+    var d = load(kid), t = today();
+    if (d.today !== t) { d.today = t; d.todayPts = 0; }
+    if (d.days.indexOf(t) < 0) { d.days.push(t); if (d.days.length > 60) d.days = d.days.slice(-60); }
+    fn(d);
+    var ds = dayStreak(d.days);
+    if (ds >= 3) grant(d, "days3");
+    if (ds >= 7) grant(d, "days7");
+    if (d.points >= 500) grant(d, "p500");
+    if (d.points >= 2000) grant(d, "p2000");
+    if (d.points >= 5000) grant(d, "p5000");
+    save(kid, d);
+  }
+  /* 🎯 每日任務 — reset every day; each one gives +50 once */
+  var QUESTS = [
+    { id: "c20", icon: "✅", name: "今天答對 20 題", goal: 20, f: "correct" },
+    { id: "r3",  icon: "🔁", name: "今天完成 3 輪練習", goal: 3, f: "rounds" },
+    { id: "s10", icon: "🔥", name: "今天連對 10 題", goal: 10, f: "streak" }
+  ];
+  function qDay(d) { var t = today(); if (!d.q || d.q.day !== t) d.q = { day: t, correct: 0, rounds: 0, streak: 0, done: {} }; }
+  function qCheck(d) {
+    QUESTS.forEach(function (q) {
+      if (!d.q.done[q.id] && d.q[q.f] >= q.goal) {
+        d.q.done[q.id] = 1; d.points += 50; d.todayPts += 50;
+        toast("🎯 每日任務完成<br><b>" + q.icon + " " + q.name + "</b><br>＋50 點", true);
+      }
+    });
+  }
+  var SitePoints = {
+    kid: kid,
+    badges: BADGES,
+    read: function (k) { var d = load(k || kid); d.dayStreak = dayStreak(d.days); return d; },
+    answer: function (ok) {
+      update(function (d) {
+        if (ok) {
+          streak++;
+          var pts = 10 + Math.min(10, (streak - 1) * 2);
+          d.points += pts; d.todayPts += pts; d.correct++;
+          qDay(d); d.q.correct++; d.q.streak = Math.max(d.q.streak, streak); qCheck(d);
+          d.bestStreak = Math.max(d.bestStreak, streak);
+          grant(d, "first");
+          if (streak >= 10) grant(d, "streak10");
+          if (streak >= 20) grant(d, "streak20");
+          toast("+" + pts);
+        } else { streak = 0; }
+      });
+    },
+    quests: QUESTS,
+    roundEnd: function (pct, noPerfect) {
+      update(function (d) { qDay(d); d.q.rounds++; qCheck(d); });
+      if (pct >= 100 && !noPerfect) update(function (d) { d.perfects++; grant(d, "perfect"); });
+    },
+    perfect: function () {
+      update(function (d) { d.perfects++; grant(d, "perfect"); });
+    },
+    literacy: function (allOk) {
+      if (allOk) update(function (d) { d.lit++; grant(d, "lit1"); if (d.lit >= 10) grant(d, "lit10"); });
+    }
+  };
+  window.SitePoints = SitePoints;
+
+  /* auto-hooks for the 中文部 engine (global rtAns / celebrate) */
+  if (typeof window.rtAns === "function" && !window.rtAns.__sp) {
+    var oAns = window.rtAns;
+    window.rtAns = function (right) { try { SitePoints.answer(!!right); } catch (e) {} return oAns.apply(this, arguments); };
+    window.rtAns.__sp = true;
+  }
+  if (typeof window.celebrate === "function" && !window.celebrate.__sp) {
+    var oCel = window.celebrate;
+    window.celebrate = function () { try { SitePoints.perfect(); } catch (e) {} return oCel.apply(this, arguments); };
+    window.celebrate.__sp = true;
+  }
+
+
+  /* ---------------- 🔊 念解釋（ReadAloud）----------------
+     Every explanation / definition box on every app gets a small 🔊 button:
+     .fb .ac-fb .ac-exp .ac-ans td.hint .qmean .why .explain .sp-read
+     Chinese text → zh-TW voice; otherwise en-US. */
+  var RA_SEL = ".fb,.ac-fb,.ac-exp,.ac-ans,td.hint,.qmean,.why,.explain,.sp-read";
+  function raText(el) {
+    var c = el.cloneNode(true);
+    Array.prototype.forEach.call(c.querySelectorAll("button,.sp-say,script,style"), function (x) { x.remove(); });
+    return (c.textContent || "").replace(/\s+/g, " ").trim();
+  }
+  function raSpeak(t) {
+    if (!window.speechSynthesis || !t) return;
+    try {
+      speechSynthesis.cancel();
+      var zh = /[一-鿿]/.test(t), u = new SpeechSynthesisUtterance(t);
+      u.lang = zh ? "zh-TW" : "en-US"; u.rate = zh ? 0.95 : 0.9;
+      var vs = speechSynthesis.getVoices() || [], pref = zh ? ["zh-TW", "zh_TW", "zh-HK", "zh"] : ["en-US", "en_US", "en-GB", "en"];
+      for (var i = 0; i < pref.length && !u.voice; i++) for (var j = 0; j < vs.length; j++) if (vs[j].lang && vs[j].lang.indexOf(pref[i]) === 0) { u.voice = vs[j]; break; }
+      speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+  function raScan() {
+    Array.prototype.forEach.call(document.querySelectorAll(RA_SEL), function (el) {
+      if (el.__ra || el.closest("#sh-card,.sd-card,.sp-toast") || (el.parentElement && el.parentElement.closest(RA_SEL))) return;
+      var t = raText(el); if (t.length < 2) return;
+      el.__ra = true;
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "sp-say"; b.textContent = "🔊";
+      b.title = b.ariaLabel = /[一-鿿]/.test(t) ? "念給我聽" : "Read aloud";
+      b.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); raSpeak(raText(el)); }, true);
+      el.appendChild(b);
+    });
+  }
+  var raPending = false;
+  function raQueue() { if (raPending) return; raPending = true; setTimeout(function () { raPending = false; raScan(); }, 120); }
+  if (window.MutationObserver && document.body) new MutationObserver(raQueue).observe(document.body, { childList: true, subtree: true });
+  raQueue();
+
+  /* ---------------- 🎒 抓寶（SiteDex）----------------
+     After a good round, an original creature may appear; tap 🫙 to catch it.
+     Collection per kid in localStorage "kp-dex-<kid>", shown on the home page 圖鑑.
+     SiteDex.maybe(pct, n)  — called from roundEnd and the 中文部 rtEnd hook.
+     All creatures are original designs (no existing characters). */
+  var DEX = [
+    ["ink","墨墨兔",0,"#94a3b8","bunny","drop"],["plane","紙飛鼠",0,"#cbd5e1","round","wing"],["eraser","橡皮熊",0,"#f9a8d4","round","none"],
+    ["chalk","粉筆鴨",0,"#fde68a","none","beak"],["mark","書籤狐",0,"#fb923c","cat","tail"],["pencil","鉛筆刺蝟",0,"#a16207","spike","pencil"],
+    ["ruler","尺子龜",0,"#86efac","none","shell"],["crayon","蠟筆貓",0,"#c4b5fd","cat","stripe"],["glue","膠水蝸牛",0,"#67e8f9","antenna","swirl"],
+    ["clip","迴紋小蛇",0,"#a3e635","none","clip"],["note","便利貼蛙",0,"#facc15","frog","note"],["compass","圓規鳥",0,"#7dd3fc","tuft","beak"],
+    ["zhuyin","注音龍寶",1,"#34d399","horn","wing"],["radical","部首獅",1,"#f59e0b","mane","none"],["idiom","成語鹿",1,"#d97706","antler","spots"],
+    ["rhet","修辭孔雀",1,"#2dd4bf","tuft","fan"],["spell","拼字海豚",1,"#38bdf8","none","fin"],["poem","詩詞鶴",1,"#e2e8f0","tuft","beak"],
+    ["abacus","算盤狸",1,"#b45309","round","stripe"],["globe","地球儀龜",1,"#60a5fa","none","globe"],
+    ["phoenix","金榜鳳凰",2,"#f97316","crest","fire"],["qilin","滿分麒麟",2,"#fbbf24","horn","star"],
+    ["dragon","智慧神龍",2,"#22d3ee","horn","wing"],["uni","星光獨角獸",2,"#f0abfc","uni","star"],
+    /* 🌈 神話 (tier 3): appear only after all 24 above are 完全體 ★★★, in 100-point rounds */
+    ["mwhale","星海鯨王",3,"#6366f1","none","fin"],["mfox","九尾書狐",3,"#f43f5e","cat","tail"],["mturtle","萬年墨龜",3,"#0f766e","none","shell"],
+    ["mowl","月光學者梟",3,"#a78bfa","tuft","beak"],["mlion","雷電獅王",3,"#eab308","mane","fire"],["mdragon","七彩天龍",3,"#ec4899","horn","wing"]
+  ];
+  var RARE = ["一般", "稀有", "傳說", "神話"], RARE_C = ["#64748b", "#2563eb", "#d97706", "#db2777"];
+  function dxBase() { return DEX.filter(function (x) { return x[2] < 3; }); }
+  function dxMythOpen(dx) { return dxBase().every(function (x) { return dx[x[0]] && dxStage(dx[x[0]].n) === 3; }); }
+  function dxStage(n) { return n >= 6 ? 3 : n >= 3 ? 2 : 1; }
+  function dxSvg(id, hidden, o) {
+    o = o || {};
+    var d = DEX.filter(function (x) { return x[0] === id; })[0]; if (!d) return "";
+    var c = hidden ? "#94a3b8" : d[3], k = hidden ? "#94a3b8" : "#1f2937", ear = d[4], f = d[5], s = "";
+    var lite = hidden ? "#cbd5e1" : "rgba(255,255,255,.55)";
+    if (ear === "bunny") s += '<ellipse cx="38" cy="22" rx="7" ry="18" fill="' + c + '"/><ellipse cx="62" cy="22" rx="7" ry="18" fill="' + c + '"/>';
+    if (ear === "cat" || ear === "mane") s += '<path d="M26 40 L32 16 L46 32Z M74 40 L68 16 L54 32Z" fill="' + c + '"/>';
+    if (ear === "round") s += '<circle cx="30" cy="30" r="10" fill="' + c + '"/><circle cx="70" cy="30" r="10" fill="' + c + '"/>';
+    if (ear === "horn" || ear === "uni") s += ear === "uni" ? '<path d="M50 4 L45 30 L55 30Z" fill="' + (hidden ? c : "#fde047") + '"/>' : '<path d="M36 30 L32 8 L44 26Z M64 30 L68 8 L56 26Z" fill="' + (hidden ? c : "#fde68a") + '"/>';
+    if (ear === "antler") s += '<path d="M36 30 L28 8 M30 16 L22 12 M64 30 L72 8 M70 16 L78 12" stroke="' + (hidden ? c : "#78350f") + '" stroke-width="4" stroke-linecap="round" fill="none"/>';
+    if (ear === "tuft" || ear === "crest") s += '<path d="M50 10 Q44 22 48 30 Q50 18 56 12 Q52 22 54 30" fill="' + c + '"/>';
+    if (ear === "antenna") s += '<path d="M42 30 L36 10 M58 30 L64 10" stroke="' + c + '" stroke-width="3"/><circle cx="36" cy="10" r="4" fill="' + c + '"/><circle cx="64" cy="10" r="4" fill="' + c + '"/>';
+    if (ear === "frog") s += '<circle cx="34" cy="30" r="11" fill="' + c + '"/><circle cx="66" cy="30" r="11" fill="' + c + '"/>';
+    if (ear === "spike") s += '<path d="M20 50 L14 34 L30 40 L28 22 L42 32 L50 16 L58 32 L72 22 L70 40 L86 34 L80 50Z" fill="' + (hidden ? c : "#78350f") + '"/>';
+    if (ear === "mane") s += '<circle cx="50" cy="56" r="38" fill="' + (hidden ? c : "#b45309") + '"/>';
+    if (f === "wing" || f === "fire") s += '<path d="M16 56 Q2 40 8 70 Q14 66 22 68Z M84 56 Q98 40 92 70 Q86 66 78 68Z" fill="' + (f === "fire" && !hidden ? "#ef4444" : c) + '" opacity=".85"/>';
+    if (f === "tail") s += '<path d="M78 74 Q100 60 92 40 Q86 62 70 70Z" fill="' + c + '"/><path d="M92 40 Q90 50 86 52" stroke="#fff" stroke-width="4"/>';
+    if (f === "fan") s += '<path d="M50 60 L10 30 L22 20 L40 14 L60 14 L78 20 L90 30Z" fill="' + (hidden ? c : "#0d9488") + '" opacity=".7"/>';
+    if (f === "shell" || f === "globe") s += '<ellipse cx="50" cy="70" rx="40" ry="20" fill="' + (hidden ? c : f === "globe" ? "#16a34a" : "#15803d") + '"/>';
+    if (f === "fin") s += '<path d="M50 30 L60 12 L64 34Z" fill="' + c + '"/>';
+    s += '<ellipse cx="50" cy="60" rx="30" ry="28" fill="' + c + '"/><ellipse cx="50" cy="70" rx="17" ry="13" fill="' + lite + '"/>';
+    if (!hidden) {
+      s += '<circle cx="40" cy="55" r="5" fill="' + k + '"/><circle cx="60" cy="55" r="5" fill="' + k + '"/><circle cx="41.5" cy="53.5" r="1.6" fill="#fff"/><circle cx="61.5" cy="53.5" r="1.6" fill="#fff"/>';
+      s += '<ellipse cx="33" cy="64" rx="4" ry="2.5" fill="#fb7185" opacity=".55"/><ellipse cx="67" cy="64" rx="4" ry="2.5" fill="#fb7185" opacity=".55"/>';
+      s += f === "beak" ? '<path d="M44 62 L56 62 L50 69Z" fill="#f59e0b"/>' : '<path d="M45 63 Q50 67 55 63" stroke="' + k + '" stroke-width="2" fill="none" stroke-linecap="round"/>';
+      if (f === "spots") s += '<circle cx="30" cy="70" r="3" fill="#fff"/><circle cx="70" cy="72" r="3" fill="#fff"/><circle cx="64" cy="80" r="2.5" fill="#fff"/>';
+      if (f === "stripe") s += '<path d="M24 52 L32 54 M22 60 L30 61 M76 52 L68 54 M78 60 L70 61" stroke="#1f2937" stroke-width="2" opacity=".5"/>';
+      if (f === "star") s += '<path d="M80 16 L83 24 L91 24 L85 29 L87 37 L80 32 L73 37 L75 29 L69 24 L77 24Z" fill="#fde047"/>';
+      if (f === "pencil") s += '<rect x="74" y="64" width="18" height="6" rx="1" fill="#facc15" transform="rotate(-30 83 67)"/>';
+      if (f === "note") s += '<rect x="70" y="66" width="16" height="16" fill="#fef08a" stroke="#ca8a04"/>';
+      if (f === "drop") s += '<path d="M80 60 Q86 70 80 74 Q74 70 80 60Z" fill="#1e293b"/>';
+      if (f === "swirl") s += '<path d="M74 78 a8 8 0 1 1 8 -8 a5 5 0 1 1 -5 5" stroke="#0e7490" stroke-width="3" fill="none"/>';
+      if (f === "clip") s += '<path d="M76 58 v18 a5 5 0 0 0 10 0 v-14 a3 3 0 0 0 -6 0 v12" stroke="#64748b" stroke-width="2.5" fill="none"/>';
+    }
+    var pre = "", post = "", st = hidden ? 1 : (o.stage || 1);
+    if (!hidden && d[2] === 3) pre += '<defs><linearGradient id="rb' + id + '" x1="0" x2="1"><stop offset="0" stop-color="#f87171"/><stop offset=".33" stop-color="#facc15"/><stop offset=".66" stop-color="#34d399"/><stop offset="1" stop-color="#818cf8"/></linearGradient></defs><circle cx="50" cy="56" r="46" fill="none" stroke="url(#rb' + id + ')" stroke-width="5" opacity=".9"/>';
+    if (!hidden && o.giant) pre += '<circle cx="50" cy="56" r="47" fill="none" stroke="#ef4444" stroke-width="4" stroke-dasharray="6 4" opacity=".8"/><circle cx="50" cy="56" r="44" fill="#fecaca" opacity=".35"/>';
+    if (st >= 3) pre += '<circle cx="50" cy="56" r="45" fill="#fde68a" opacity=".45"/>';
+    if (st >= 2) post += '<path d="M24 74 Q50 86 76 74 L74 80 Q50 92 26 80Z" fill="#ef4444"/><path d="M66 80 L72 94 L62 88Z" fill="#dc2626"/>';
+    if (st >= 3) post += '<path d="M36 26 L40 14 L46 22 L50 10 L54 22 L60 14 L64 26Z" fill="#facc15" stroke="#ca8a04" stroke-width="1.5"/>';
+    if (!hidden && o.shiny) post += '<path d="M12 20 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3Z M88 70 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2Z" fill="#fde047"/>';
+    var g = !hidden && o.shiny ? '<g style="filter:hue-rotate(150deg) saturate(1.5) brightness(1.05)">' + s + "</g>" : s;
+    var tr = !hidden && o.giant ? ' transform="translate(50 56) scale(1.12) translate(-50 -56)"' : "";
+    return '<svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true">' + pre + "<g" + tr + ">" + g + post + "</g></svg>";
+  }
+  function dxLoad(k) { try { return JSON.parse(localStorage.getItem("kp-dex-" + k) || "{}") || {}; } catch (e) { return {}; } }
+  function dxSave(k, d) { try { localStorage.setItem("kp-dex-" + k, JSON.stringify(d)); } catch (e) {} }
+  var dxLast = 0;
+  function dxPick(pct) {
+    var r = Math.random(), tier = 0;
+    if (pct >= 100 && kid && dxMythOpen(dxLoad(kid)) && r < 0.3) tier = 3;
+    else if (pct >= 100 && r < 0.12) tier = 2; else if (pct >= 90 && r < 0.4) tier = 1;
+    var pool = DEX.filter(function (x) { return x[2] === tier; });
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+  function dxEncounter(pct) {
+    if (!kid || !document.body || document.querySelector(".sd-mask")) return;
+    var d = dxPick(pct), dx0 = dxLoad(kid), rec0 = dx0[d[0]], st0 = rec0 ? dxStage(rec0.n) : 1;
+    var shiny = Math.random() < 1 / 15, giant = pct >= 100 && st0 >= 2 && Math.random() < 0.3;
+    var tries = 3, rate = ([0.55, 0.35, 0.2, 0.15][d[2]] + (pct >= 100 ? 0.1 : 0)) * (giant ? 0.6 : 1);
+    var label = (shiny ? "✨閃亮 " : "") + d[1];
+    var m = document.createElement("div"); m.className = "sd-mask";
+    m.innerHTML = '<div class="sd-card" role="dialog" aria-modal="true"><p class="sd-tag" style="color:' + RARE_C[d[2]] + '">✨ ' + RARE[d[2]] + (giant ? "・🌟 巨大化" : "") + (shiny ? "・閃亮" : "") + '</p>' +
+      '<h3>' + (giant ? "巨大化的" : "野生的") + "「" + label + '」出現了！</h3><div class="sd-pic sd-bob">' + dxSvg(d[0], false, { stage: st0, shiny: shiny, giant: giant }) + '</div><p class="sd-msg">' + (giant ? "巨大化的夥伴比較難抓！" : "答得好！") + '快丟星星瓶抓住牠（還有 <b>3</b> 次機會）</p>' +
+      '<button type="button" class="sd-throw">🫙 丟星星瓶</button><button type="button" class="sd-skip">先不要</button></div>';
+    document.body.appendChild(m);
+    var pic = m.querySelector(".sd-pic"), msg = m.querySelector(".sd-msg"), th = m.querySelector(".sd-throw"), sk = m.querySelector(".sd-skip");
+    function close() { m.remove(); }
+    sk.onclick = close;
+    th.onclick = function () {
+      th.disabled = true; pic.className = "sd-pic sd-shake";
+      setTimeout(function () {
+        tries--;
+        if (Math.random() < rate) {
+          var dx = dxLoad(kid), r = dx[d[0]] || { n: 0, d: today(), s: 0, g: 0 }, first = !dx[d[0]], before = dxStage(r.n);
+          r.n++; if (shiny) r.s = (r.s || 0) + 1; if (giant) r.g = (r.g || 0) + 1; dx[d[0]] = r; dxSave(kid, dx);
+          var after = dxStage(r.n), have = dxBase().filter(function (x) { return dx[x[0]]; }).length, myth = d[2] === 3;
+          var evo = after > before;
+          pic.innerHTML = dxSvg(d[0], false, { stage: after, shiny: shiny, giant: giant });
+          pic.className = "sd-pic sd-got";
+          msg.innerHTML = "🎉 抓到了！" + (first ? "新夥伴加入圖鑑" : "又抓到一隻（第 " + r.n + " 隻）") +
+            (evo ? "<br>✨ <b>" + d[1] + " 進化了！</b>現在是 " + "★★★".slice(0, after) + (after === 3 ? "（完全體）" : "") : (after < 3 ? "<br>再抓 " + ((after === 1 ? 3 : 6) - r.n) + " 隻就會進化" : "")) +
+            (shiny ? "<br>✨ 閃亮版收集 +1" : "") + (giant ? "<br>🌟 巨大化收集 +1" : "") +
+            (myth ? "<br>🌈 神話夥伴收集 <b>" + DEX.filter(function (x) { return x[2] === 3 && dx[x[0]]; }).length + " / 6</b>" : "<br>圖鑑 <b>" + have + " / " + dxBase().length + "</b>") + "（回小站首頁可以看進化過程）";
+          th.remove(); sk.textContent = "好耶，繼續練習";
+        } else if (tries > 0) {
+          pic.className = "sd-pic sd-bob"; th.disabled = false;
+          msg.innerHTML = "差一點！牠跳出來了，再試一次（還有 <b>" + tries + "</b> 次機會）";
+        } else {
+          pic.className = "sd-pic sd-run"; th.remove(); sk.textContent = "下次再來";
+          msg.innerHTML = "牠跑走了… 下一輪答得好，還有機會再遇到！";
+        }
+      }, 900);
+    };
+  }
+  var SiteDex = {
+    list: DEX, rarity: RARE, rareColor: RARE_C, svg: dxSvg, stage: dxStage, read: function (k) { return dxLoad(k || kid); },
+    base: dxBase, mythOpen: function (k) { return dxMythOpen(dxLoad(k || kid)); },
+    maybe: function (pct, n) {
+      if (!kid || n === 0 || pct < 70) return;
+      var now = Date.now(); if (now - dxLast < 5000) return; dxLast = now;
+      var p = pct >= 100 ? 1 : pct >= 90 ? 0.6 : 0.35;
+      if (Math.random() < p) setTimeout(function () { dxEncounter(pct); }, 1800);
+    }
+  };
+  window.SiteDex = SiteDex;
+  var oRE = SitePoints.roundEnd;
+  SitePoints.roundEnd = function (pct, noPerfect, n) { oRE(pct, noPerfect); try { SiteDex.maybe(pct, n); } catch (e) {} };
+  if (typeof window.rtEnd === "function" && !window.rtEnd.__sd) {
+    var oEnd = window.rtEnd;
+    window.rtEnd = function () {
+      try { var r = window.rt || (typeof rt !== "undefined" ? rt : null); if (r && !r.done && r.n >= 1) SitePoints.roundEnd(Math.round(r.ok / r.n * 100), true, r.n >= 5 ? r.n : 0); } catch (e) {}
+      return oEnd.apply(this, arguments);
+    };
+    window.rtEnd.__sd = true;
+  }
+
+  /* ---------------- styles ---------------- */
+  var css = document.createElement("style");
+  css.textContent =
+    "#sh-btn{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:9000;" +
+    "height:44px;padding:0 14px 0 10px;border-radius:999px;border:2px solid rgba(255,255,255,.9);background:#334155;color:#fff;font:700 16px/1 -apple-system,'PingFang TC','Noto Sans TC',sans-serif;" +
+    "box-shadow:0 4px 14px rgba(0,0,0,.28);cursor:pointer;opacity:.9;touch-action:manipulation;white-space:nowrap}" +
+    "#sh-btn:active{transform:scale(.94)}" +
+    "#sh-mask{position:fixed;inset:0;z-index:9001;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;padding:16px}" +
+    "#sh-card{background:#fff;color:#0f172a;border-radius:18px;padding:20px 18px;max-width:340px;width:100%;text-align:center;" +
+    "font:17px/1.5 -apple-system,'PingFang TC','Noto Sans TC',sans-serif;box-shadow:0 12px 40px rgba(0,0,0,.3)}" +
+    "#sh-card h3{margin:0 0 6px;font-size:20px}#sh-card p{margin:0 0 16px;color:#475569;font-size:15px}" +
+    "#sh-card button{font:inherit;min-height:48px;border-radius:12px;border:0;padding:10px 16px;margin:4px;cursor:pointer}" +
+    "#sh-go{background:#0284c7;color:#fff;font-weight:700}#sh-stay{background:#e2e8f0;color:#0f172a}" +
+    "@media (prefers-color-scheme:dark){#sh-card{background:#1e293b;color:#e2e8f0}#sh-card p{color:#94a3b8}#sh-stay{background:#334155;color:#e2e8f0}}" +
+    ".sp-say{font:14px/1 sans-serif;border:1px solid rgba(100,116,139,.45);background:transparent;border-radius:999px;padding:3px 7px;margin-left:6px;cursor:pointer;vertical-align:middle;color:inherit}" +
+    ".sd-mask{position:fixed;inset:0;z-index:9003;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px}" +
+    ".sd-card{background:#fff;color:#0f172a;border-radius:20px;padding:18px;max-width:340px;width:100%;text-align:center;font:16px/1.5 -apple-system,'PingFang TC','Noto Sans TC',sans-serif;box-shadow:0 12px 40px rgba(0,0,0,.35)}" +
+    ".sd-card h3{margin:0 0 4px;font-size:20px}.sd-tag{margin:0;font-weight:800}.sd-msg{color:#475569;margin:6px 0 12px}" +
+    ".sd-pic{width:150px;height:150px;margin:6px auto}.sd-bob{animation:sdb 1.1s ease-in-out infinite}.sd-shake{animation:sds .3s linear 3}.sd-got{animation:sdg .6s ease-out}.sd-run{animation:sdr .8s ease-in forwards}" +
+    "@keyframes sdb{50%{transform:translateY(-10px)}}@keyframes sds{25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}@keyframes sdg{0%{transform:scale(.6)}70%{transform:scale(1.15)}}@keyframes sdr{to{transform:translateX(220px);opacity:0}}" +
+    ".sd-card button{font:inherit;min-height:48px;border-radius:12px;border:0;padding:10px 16px;margin:4px;cursor:pointer}.sd-throw{background:#7c3aed;color:#fff;font-weight:800}.sd-skip{background:#e2e8f0;color:#0f172a}" +
+    "@media (prefers-color-scheme:dark){.sd-card{background:#1e293b;color:#e2e8f0}.sd-msg{color:#94a3b8}.sd-skip{background:#334155;color:#e2e8f0}}" +
+    "body{padding-bottom:max(76px,calc(64px + env(safe-area-inset-bottom)))!important}" +
+    ".sp-toast{position:fixed;left:max(84px,calc(72px + env(safe-area-inset-left)));bottom:max(18px,calc(6px + env(safe-area-inset-bottom)));z-index:9002;" +
+    "background:#f59e0b;color:#1f2937;font:800 16px/1.3 -apple-system,'PingFang TC',sans-serif;padding:8px 12px;border-radius:999px;" +
+    "box-shadow:0 4px 12px rgba(0,0,0,.25);pointer-events:none;transition:opacity .4s,transform .4s}" +
+    ".sp-toast.sp-big{left:50%;bottom:auto;top:30%;transform:translateX(-50%);text-align:center;font-size:18px;padding:14px 22px;border-radius:18px}" +
+    ".sp-toast.sp-out{opacity:0;transform:translateY(-14px)}.sp-toast.sp-big.sp-out{transform:translate(-50%,-14px)}";
+  document.head.appendChild(css);
+
+  function qHtml() {
+    var d = load(kid); qDay(d);
+    return '<p style="text-align:left;font-size:14px;margin:-8px 0 14px">🎯 今天的任務：<br>' + QUESTS.map(function (q) {
+      var v = Math.min(q.goal, d.q[q.f] || 0); return (d.q.done[q.id] ? "✅ " : "⬜ ") + q.name + "（" + v + "/" + q.goal + "）";
+    }).join("<br>") + "</p>";
+  }
+  /* ---------------- 📚 小站 button ---------------- */
+  if (!document.body || window.__siteHomeNoBtn) return;
+  var b = document.createElement("button");
+  b.id = "sh-btn"; b.type = "button";
+  b.setAttribute("aria-label", "回到練習小站"); b.title = "回到練習小站";
+  b.textContent = "📚 小站";
+  b.addEventListener("click", function () {
+    if (document.getElementById("sh-mask")) return;
+    var m = document.createElement("div"); m.id = "sh-mask";
+    var pts = kid ? "<p>目前集點：⭐ " + load(kid).points + " 點・🎒 圖鑑 " + dxBase().filter(function (x) { return dxLoad(kid)[x[0]]; }).length + " / " + dxBase().length + "</p><p>🎒 圖鑑的進化過程、🎰 扭蛋機和卡冊都在小站首頁。</p>" + qHtml() : "";
+    m.innerHTML = '<div id="sh-card" role="dialog" aria-modal="true"><h3>📚 回到練習小站？</h3>' +
+      '<p>這一輪的作答不會保留（點數和最高分紀錄會留著）。</p>' + pts +
+      '<button id="sh-go" type="button">回到練習小站</button><button id="sh-stay" type="button">繼續練習</button></div>';
+    document.body.appendChild(m);
+    function close() { m.remove(); }
+    m.addEventListener("click", function (e) { if (e.target === m) close(); });
+    document.getElementById("sh-stay").addEventListener("click", close);
+    document.getElementById("sh-go").addEventListener("click", function () {
+      try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {}
+      location.href = homeUrl();
+    });
+    document.getElementById("sh-go").focus();
+  });
+  document.body.appendChild(b);
+})();
+
+</script>
+</body></html>
