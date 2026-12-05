@@ -1589,7 +1589,7 @@ renderScope();renderCards();
 /* =====================================================================
    site-home.js — 📚 小站 button + 全站集點 (site-wide points & badges)
    Canonical copy: github.com/iam5980/kids-practice/template/site-home.js
-   Version: 2026-11-15（🌈 神話夥伴：24 種都變完全體後出現；首頁圖鑑可看進化過程、🎰 扭蛋機與卡冊）
+   Version: 2026-12-05（🥚 精靈蛋與孵蛋機：答對有機會撿到精靈蛋，答對題數孵出新的蛋精靈；🌈 神話夥伴、🎰 扭蛋機與卡冊）
 
    HOW TO USE: paste this whole file in its own <script> block just before
    </body> of EVERY page published to kids-practice (English and 中文部,
@@ -1713,6 +1713,7 @@ renderScope();renderCards();
           if (streak >= 10) grant(d, "streak10");
           if (streak >= 20) grant(d, "streak20");
           toast("+" + pts);
+          try { egOnCorrect(streak); } catch (e) {}
         } else { streak = 0; }
       });
     },
@@ -1798,10 +1799,15 @@ renderScope();renderCards();
     ["dragon","智慧神龍",2,"#22d3ee","horn","wing"],["uni","星光獨角獸",2,"#f0abfc","uni","star"],
     /* 🌈 神話 (tier 3): appear only after all 24 above are 完全體 ★★★, in 100-point rounds */
     ["mwhale","星海鯨王",3,"#6366f1","none","fin"],["mfox","九尾書狐",3,"#f43f5e","cat","tail"],["mturtle","萬年墨龜",3,"#0f766e","none","shell"],
-    ["mowl","月光學者梟",3,"#a78bfa","tuft","beak"],["mlion","雷電獅王",3,"#eab308","mane","fire"],["mdragon","七彩天龍",3,"#ec4899","horn","wing"]
+    ["mowl","月光學者梟",3,"#a78bfa","tuft","beak"],["mlion","雷電獅王",3,"#eab308","mane","fire"],["mdragon","七彩天龍",3,"#ec4899","horn","wing"],
+    /* 🥚 蛋精靈：只能從精靈蛋孵出來（第 7 欄 "egg"），不會在練習後野生出現 */
+    ["ecloud","雲朵綿綿",0,"#bae6fd","round","none","egg"],["eleaf","葉子精靈",0,"#4ade80","tuft","spots","egg"],["ebubble","泡泡小鯨",0,"#93c5fd","none","fin","egg"],
+    ["ecandy","糖果小龍",1,"#f9a8d4","horn","wing","egg"],["emoon","月牙兔",1,"#c7d2fe","bunny","star","egg"],["eember","火苗狐",1,"#fb923c","cat","tail","egg"],
+    ["ecrystal","水晶刺蝟",2,"#a5f3fc","spike","star","egg"],["erainbow","彩虹蛋龍",2,"#f472b6","horn","fire","egg"]
   ];
   var RARE = ["一般", "稀有", "傳說", "神話"], RARE_C = ["#64748b", "#2563eb", "#d97706", "#db2777"];
-  function dxBase() { return DEX.filter(function (x) { return x[2] < 3; }); }
+  function dxBase() { return DEX.filter(function (x) { return x[2] < 3 && !x[6]; }); }
+  function dxEggs() { return DEX.filter(function (x) { return x[6] === "egg"; }); }
   function dxMythOpen(dx) { return dxBase().every(function (x) { return dx[x[0]] && dxStage(dx[x[0]].n) === 3; }); }
   function dxStage(n) { return n >= 6 ? 3 : n >= 3 ? 2 : 1; }
   function dxSvg(id, hidden, o) {
@@ -1842,6 +1848,7 @@ renderScope();renderCards();
     if (!hidden && d[2] === 3) pre += '<defs><linearGradient id="rb' + id + '" x1="0" x2="1"><stop offset="0" stop-color="#f87171"/><stop offset=".33" stop-color="#facc15"/><stop offset=".66" stop-color="#34d399"/><stop offset="1" stop-color="#818cf8"/></linearGradient></defs><circle cx="50" cy="56" r="46" fill="none" stroke="url(#rb' + id + ')" stroke-width="5" opacity=".9"/>';
     if (!hidden && o.giant) pre += '<circle cx="50" cy="56" r="47" fill="none" stroke="#ef4444" stroke-width="4" stroke-dasharray="6 4" opacity=".8"/><circle cx="50" cy="56" r="44" fill="#fecaca" opacity=".35"/>';
     if (st >= 3) pre += '<circle cx="50" cy="56" r="45" fill="#fde68a" opacity=".45"/>';
+    if (!hidden && d[6] === "egg") post += '<path d="M21 78 L28 71 L35 79 L42 71 L50 79 L58 71 L65 79 L72 71 L79 78 Q80 97 50 97 Q20 97 21 78Z" fill="#fffbeb" stroke="#d6d3d1" stroke-width="1.5"/><circle cx="34" cy="88" r="2.5" fill="#fcd34d"/><circle cx="62" cy="90" r="2" fill="#fcd34d"/>';
     if (st >= 2) post += '<path d="M24 74 Q50 86 76 74 L74 80 Q50 92 26 80Z" fill="#ef4444"/><path d="M66 80 L72 94 L62 88Z" fill="#dc2626"/>';
     if (st >= 3) post += '<path d="M36 26 L40 14 L46 22 L50 10 L54 22 L60 14 L64 26Z" fill="#facc15" stroke="#ca8a04" stroke-width="1.5"/>';
     if (!hidden && o.shiny) post += '<path d="M12 20 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3Z M88 70 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2Z" fill="#fde047"/>';
@@ -1856,7 +1863,7 @@ renderScope();renderCards();
     var r = Math.random(), tier = 0;
     if (pct >= 100 && kid && dxMythOpen(dxLoad(kid)) && r < 0.3) tier = 3;
     else if (pct >= 100 && r < 0.12) tier = 2; else if (pct >= 90 && r < 0.4) tier = 1;
-    var pool = DEX.filter(function (x) { return x[2] === tier; });
+    var pool = DEX.filter(function (x) { return x[2] === tier && !x[6]; });
     return pool[Math.floor(Math.random() * pool.length)];
   }
   function dxEncounter(pct) {
@@ -1901,7 +1908,7 @@ renderScope();renderCards();
   }
   var SiteDex = {
     list: DEX, rarity: RARE, rareColor: RARE_C, svg: dxSvg, stage: dxStage, read: function (k) { return dxLoad(k || kid); },
-    base: dxBase, mythOpen: function (k) { return dxMythOpen(dxLoad(k || kid)); },
+    base: dxBase, eggs: dxEggs, mythOpen: function (k) { return dxMythOpen(dxLoad(k || kid)); },
     maybe: function (pct, n) {
       if (!kid || n === 0 || pct < 70) return;
       var now = Date.now(); if (now - dxLast < 5000) return; dxLast = now;
@@ -1910,6 +1917,52 @@ renderScope();renderCards();
     }
   };
   window.SiteDex = SiteDex;
+
+  /* ---------------- 🥚 精靈蛋與孵蛋機 ----------------
+     答對題目時有機會撿到精靈蛋（每天最多 3 顆），蛋自動放進孵蛋機（3 格，滿了先放背包）。
+     孵蛋機裡的蛋，每答對 1 題前進 1 格；滿格後回小站首頁孵化，孵出「蛋精靈」（存進圖鑑 kp-dex-<kid>）。
+     資料存在 kp-eggs-<kid> = {bag:[{t,d}], inc:[{t,d,p}], day, dn, hatched}。 */
+  var EGG_T = [
+    { k: "n", name: "普通精靈蛋", need: 20, tier: 0, c: "#f5f5f4", s: "#a8a29e" },
+    { k: "r", name: "稀有精靈蛋", need: 40, tier: 1, c: "#bfdbfe", s: "#2563eb" },
+    { k: "l", name: "傳說精靈蛋", need: 80, tier: 2, c: "#fde68a", s: "#d97706" }
+  ];
+  var EGG_SLOTS = 3, EGG_DAY = 3, EGG_BAG = 12;
+  function egT(k) { return EGG_T.filter(function (x) { return x.k === k; })[0] || EGG_T[0]; }
+  function egLoad(k) { var e = null; try { e = JSON.parse(localStorage.getItem("kp-eggs-" + k) || "null"); } catch (x) {} e = e || {}; e.bag = e.bag || []; e.inc = e.inc || []; e.hatched = e.hatched || 0; return e; }
+  function egSave(k, e) { try { localStorage.setItem("kp-eggs-" + k, JSON.stringify(e)); } catch (x) {} }
+  function egFill(e) { while (e.inc.length < EGG_SLOTS && e.bag.length) { var x = e.bag.shift(); x.p = 0; e.inc.push(x); } }
+  function egSvg(k, o) {
+    o = o || {}; var T = egT(k);
+    return '<svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true"><ellipse cx="50" cy="92" rx="26" ry="5" fill="rgba(0,0,0,.12)"/>' +
+      '<path d="M50 8 C74 8 86 44 86 62 C86 82 70 94 50 94 C30 94 14 82 14 62 C14 44 26 8 50 8Z" fill="' + T.c + '" stroke="' + T.s + '" stroke-width="3"/>' +
+      '<circle cx="36" cy="40" r="6" fill="' + T.s + '" opacity=".35"/><circle cx="62" cy="58" r="8" fill="' + T.s + '" opacity=".35"/><circle cx="42" cy="74" r="5" fill="' + T.s + '" opacity=".35"/>' +
+      (T.k === "l" ? '<path d="M70 22 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3Z" fill="#fff"/>' : "") +
+      (o.crack ? '<path d="M18 56 L30 50 L38 60 L48 48 L58 60 L68 50 L82 56" stroke="#57534e" stroke-width="3" fill="none" stroke-linejoin="round"/>' : "") + "</svg>";
+  }
+  function egOnCorrect(st) {
+    if (!kid) return;
+    var e = egLoad(kid), msg = "", t = today();
+    e.inc.forEach(function (x) { var T = egT(x.t); if (x.p < T.need) { x.p++; if (x.p === T.need) msg = "🐣 孵蛋機裡的「" + T.name + "」可以孵化了！<br>回小站首頁看看會孵出誰"; } });
+    if (e.day !== t) { e.day = t; e.dn = 0; }
+    if (e.dn < EGG_DAY && e.bag.length < EGG_BAG && Math.random() < (st >= 5 ? 0.05 : 0.03)) {
+      var r = Math.random(), k = r < 0.06 ? "l" : r < 0.3 ? "r" : "n", T2 = egT(k);
+      e.dn++; e.bag.push({ t: k, d: t }); var before = e.inc.length; egFill(e);
+      msg = "🥚 撿到一顆<b>" + T2.name + "</b>！<br>" + (e.inc.length > before ? "已經放進孵蛋機，再答對 " + T2.need + " 題就會孵化" : "孵蛋機滿了，先放進背包");
+    }
+    egSave(kid, e);
+    if (msg) setTimeout(function () { toast(msg, true); }, 650);
+  }
+  function egHatch(k, i) {
+    var e = egLoad(k), x = e.inc[i]; if (!x) return null;
+    var T = egT(x.t); if (x.p < T.need) return null;
+    var pool = dxEggs().filter(function (d) { return d[2] === T.tier; }), d = pool[Math.floor(Math.random() * pool.length)];
+    var shiny = Math.random() < 1 / 15, dx = dxLoad(k), r = dx[d[0]] || { n: 0, d: today(), s: 0, g: 0 }, first = !dx[d[0]], before = dxStage(r.n);
+    r.n++; if (shiny) r.s = (r.s || 0) + 1; dx[d[0]] = r; dxSave(k, dx);
+    e.inc.splice(i, 1); e.hatched++; egFill(e); egSave(k, e);
+    return { id: d[0], name: d[1], tier: d[2], egg: T, shiny: shiny, first: first, n: r.n, before: before, after: dxStage(r.n) };
+  }
+  window.SiteEgg = { types: EGG_T, type: egT, slots: EGG_SLOTS, perDay: EGG_DAY, read: egLoad, svg: egSvg, hatch: egHatch, list: dxEggs };
   var oRE = SitePoints.roundEnd;
   SitePoints.roundEnd = function (pct, noPerfect, n) { oRE(pct, noPerfect); try { SiteDex.maybe(pct, n); } catch (e) {} };
   if (typeof window.rtEnd === "function" && !window.rtEnd.__sd) {
@@ -1966,7 +2019,7 @@ renderScope();renderCards();
   b.addEventListener("click", function () {
     if (document.getElementById("sh-mask")) return;
     var m = document.createElement("div"); m.id = "sh-mask";
-    var pts = kid ? "<p>目前集點：⭐ " + load(kid).points + " 點・🎒 圖鑑 " + dxBase().filter(function (x) { return dxLoad(kid)[x[0]]; }).length + " / " + dxBase().length + "</p><p>🎒 圖鑑的進化過程、🎰 扭蛋機和卡冊都在小站首頁。</p>" + qHtml() : "";
+    var pts = kid ? "<p>目前集點：⭐ " + load(kid).points + " 點・🎒 圖鑑 " + dxBase().filter(function (x) { return dxLoad(kid)[x[0]]; }).length + " / " + dxBase().length + "</p><p>🥚 孵蛋機：" + egLoad(kid).inc.length + " 顆蛋孵化中。🎒 圖鑑、🎰 扭蛋機、⚔️ 對戰都在小站首頁。</p>" + qHtml() : "";
     m.innerHTML = '<div id="sh-card" role="dialog" aria-modal="true"><h3>📚 回到練習小站？</h3>' +
       '<p>這一輪的作答不會保留（點數和最高分紀錄會留著）。</p>' + pts +
       '<button id="sh-go" type="button">回到練習小站</button><button id="sh-stay" type="button">繼續練習</button></div>';

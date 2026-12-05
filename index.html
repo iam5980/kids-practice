@@ -56,6 +56,7 @@ details.old .term{color:var(--muted)}
 .gc.R{border-color:#2563eb}.gc.SR{border-color:#d97706;background:linear-gradient(135deg,#fef3c7,#fde68a)}.gc.SR .nm,.gc.SR .rr{color:#78350f}
 .gc{position:relative}.gc.sh{background:linear-gradient(135deg,#fffbe6,#ffe58a 55%,#fff6c8);box-shadow:0 0 0 2px #f5c542,0 0 10px rgba(245,197,66,.7)}.gc.rb{background:linear-gradient(135deg,#ffd6e7,#d6e9ff,#d9ffd6,#fff3c4,#ead6ff);background-size:300% 300%;animation:rbg 4s linear infinite;box-shadow:0 0 0 2px #a78bfa,0 0 12px rgba(167,139,250,.8)}.gc.sh .nm,.gc.rb .nm{color:#3b2a00}@keyframes rbg{0%{background-position:0 50%}50%{background-position:100% 50%}100%{background-position:0 50%}}.gc .vb{position:absolute;top:2px;right:4px;font-size:13px}.gc .stars{font-size:11px;color:#d97706;letter-spacing:-1px}
 .bt-modes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:8px 0}.bt-modes .gbtn{line-height:1.3;min-height:56px}.bt-mask{position:fixed;inset:0;z-index:9600;background:rgba(15,23,42,.7);display:flex;align-items:center;justify-content:center;padding:8px}.bt-box{background:var(--card,#fff);color:var(--ink,#222);border-radius:20px;padding:12px;width:100%;max-width:560px;max-height:96vh;overflow:auto;text-align:center;position:relative}.bt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;max-height:60vh;overflow:auto;padding:2px}.bt-pb{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}.bt-pk{position:relative;border:2px solid #e5e0d8;border-radius:14px;padding:4px;background:#fff}.bt-pk.on{border-color:var(--c,#c2410c);box-shadow:0 0 0 3px rgba(194,65,12,.25);background:#fff7ed}.bt-pic{width:64px;height:64px;margin:0 auto}.bt-nm{font-weight:700;font-size:13px}.bt-no{position:absolute;top:-6px;left:-6px;background:#c2410c;color:#fff;border-radius:50%;width:24px;height:24px;line-height:24px;font-weight:800}.bt-act{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}.bt-side{display:flex;align-items:center;gap:8px;padding:6px;border-radius:14px;border:2px solid transparent}.bt-side.top{flex-direction:row-reverse}.bt-side.act{border-color:var(--c,#c2410c);background:rgba(194,65,12,.06)}.bt-info{flex:1;text-align:left;min-width:0}.bt-side.top .bt-info{text-align:right}.bt-mn{font-weight:800;margin:2px 0}.bt-hp{height:12px;background:#e5e7eb;border-radius:6px;overflow:hidden}.bt-hp i{display:block;height:100%;transition:width .4s}.bt-bn{display:inline-block;width:22px;height:22px;vertical-align:middle;opacity:.9}.bt-bn.ko{opacity:.25;filter:grayscale(1)}.bt-bn.now{outline:2px solid var(--c,#c2410c);border-radius:50%}.bt-big{width:110px;height:110px;flex:none;position:relative}.bt-hit{animation:bthit .45s}.bt-dodge{animation:btdodge .45s}@keyframes bthit{20%{transform:translateX(-8px);filter:brightness(2)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}100%{transform:none}}@keyframes btdodge{50%{transform:translateY(-18px)}}.bt-dmg{position:absolute;top:0;left:50%;transform:translateX(-50%);font-weight:900;font-size:24px;color:#dc2626;text-shadow:0 1px 0 #fff;animation:btdmg 1s forwards}@keyframes btdmg{to{transform:translate(-50%,-34px);opacity:0}}.bt-log{min-height:66px;margin:6px 0;padding:6px 8px;background:#f8fafc;border-radius:10px;text-align:left;font-size:15px}.bt-log .old{color:#94a3b8;font-size:13px}.bt-turn{margin-top:6px;font-size:15px}.bt-btn{font:inherit;font-weight:800;min-height:56px;min-width:120px;flex:1;border:0;border-radius:14px;background:var(--c,#c2410c);color:#fff;cursor:pointer;line-height:1.2;padding:6px}.bt-btn span{font-size:11px;font-weight:400;opacity:.9}.bt-btn.sp{background:#7c3aed}.bt-btn.sw{background:#0891b2}.bt-btn.run{background:#94a3b8;flex:0 0 auto;min-width:80px}.bt-btn[disabled]{opacity:.35;cursor:default}.bt-end{position:absolute;inset:0;background:rgba(255,255,255,.95);border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px}
+.eg-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.eg-slot{border:2px dashed var(--line,#e5e0d8);border-radius:14px;padding:8px 4px;text-align:center}.eg-slot.ready{border-style:solid;border-color:#f59e0b;background:#fffbeb}.eg-slot.empty{opacity:.6}.eg-pic{width:64px;height:64px;margin:0 auto;font-size:44px;line-height:64px}.eg-nm{font-weight:700;font-size:13px}.eg-bar{height:8px;background:#e5e7eb;border-radius:4px;overflow:hidden;margin:4px 6px}.eg-bar i{display:block;height:100%}.eg-slot .gbtn{margin-top:4px;min-height:44px;width:100%;padding:6px 2px;font-size:15px;white-space:nowrap}.eg-mini{display:inline-block;width:22px;height:22px;vertical-align:middle}.eg-wob{animation:egw .9s ease-in-out infinite}.eg-big{width:160px;height:160px;margin:8px auto}.eg-shake{animation:egw .25s linear infinite}.eg-pop{animation:egp .6s ease-out}@keyframes egw{25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}@keyframes egp{0%{transform:scale(.4)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
 @keyframes spin{0%{transform:rotate(0)}100%{transform:rotate(720deg)}}.spin{animation:spin .9s ease-in-out}
 @keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.15)}100%{transform:scale(1)}}.pop{animation:pop .5s}
 </style>
@@ -69,6 +70,7 @@ details.old .term{color:var(--muted)}
   <button class="kid" style="--c:var(--hw)" data-kid="hw">Howard</button>
 </div>
 <div id="pts"></div>
+<div id="eggs"></div>
 <div id="dex"></div>
 <div id="battle"></div>
 <div id="gacha"></div>
@@ -155,24 +157,24 @@ function dxDetail(kid,id){
   var st=D.stage(h.n),need=[0,3,6],cols=['★','★★','★★★'],names=['幼年','進化','完全體'];
   var evo=[1,2,3].map(function(k){var got=st>=k;return '<div class="st'+(got?'':' lock')+'"><div class="pic">'+D.svg(id,!got,{stage:k})+'</div><div class="lb">'+cols[k-1]+' '+names[k-1]+'<br>'+(got?'✅ 已解鎖':'🔒 抓到 '+need[k-1]+' 隻')+'</div></div>'}).join('<div class="ar">➜</div>');
   var forms='<div class="'+(h.s?'':'lock')+'"><div class="pic">'+D.svg(id,!h.s,{stage:st,shiny:true})+'</div><div class="lb">✨ 閃亮版 '+(h.s?'×'+h.s:'🔒 還沒遇到')+'</div></div>'+
-    '<div class="'+(h.g?'':'lock')+'"><div class="pic">'+D.svg(id,!h.g,{stage:st,giant:true})+'</div><div class="lb">🌟 巨大化 '+(h.g?'×'+h.g:'🔒 100 分時可能出現')+'</div></div>';
+    (x[6]==='egg'?'':'<div class="'+(h.g?'':'lock')+'"><div class="pic">'+D.svg(id,!h.g,{stage:st,giant:true})+'</div><div class="lb">🌟 巨大化 '+(h.g?'×'+h.g:'🔒 100 分時可能出現')+'</div></div>');
   var tip=st<3?'再抓 '+(need[st]-h.n)+' 隻就會進化成 '+cols[st]+'！':'已經是完全體了！'+(!h.s||!h.g?'再去找找 '+(!h.s?'✨閃亮版':'')+(!h.s&&!h.g?'和':'')+(!h.g?'🌟巨大化':'')+'吧！':'這隻全部收集完成 🏅');
   hmModal('<p style="margin:0;font-weight:800;color:'+D.rareColor[x[2]]+'">'+D.rarity[x[2]]+'</p><h3>'+x[1]+'</h3><p class="sm" style="margin:2px 0 0">一共抓到 '+h.n+' 隻・第一次抓到：'+(h.d||'')+'</p>'+
     '<div class="dxh">進化過程</div><div class="evo">'+evo+'</div><div class="dxh">特別型態</div><div class="forms">'+forms+'</div><p>'+tip+'</p>');
 }
 function showDex(kid,c){
   var D=window.SiteDex;if(!D){return}
-  var dx=D.read(kid),base=D.base?D.base():D.list,myth=D.list.filter(function(x){return x[2]===3});
+  var dx=D.read(kid),base=D.base?D.base():D.list,myth=D.list.filter(function(x){return x[2]===3}),eggs=D.eggs?D.eggs():[],eg=eggs.filter(function(x){return dx[x[0]]}).length;
   var got=0,full=0,sh=0,gi=0,my=0;base.forEach(function(x){var h=dx[x[0]];if(h){got++;if(D.stage(h.n)===3)full++;if(h.s)sh++;if(h.g)gi++}});myth.forEach(function(x){if(dx[x[0]])my++});
   var open=D.mythOpen?D.mythOpen(kid):false,N=base.length;
   function tile(x){var h=dx[x[0]],st=h?D.stage(h.n):1;return '<div class="dx'+(h?' on':'')+(x[2]===3?' myth':'')+'"'+(h?' data-id="'+x[0]+'" role="button" tabindex="0"':'')+'><div class="dxp">'+D.svg(x[0],!h,{stage:st})+'</div><div class="dxn">'+(h?x[1]:'？？？')+'</div><div class="dxr">'+D.rarity[x[2]]+(h?' '+'★★★'.slice(0,st)+' ×'+h.n:'')+(h&&h.s?' ✨':'')+(h&&h.g?' 🌟':'')+'</div></div>'}
   function goal(icon,name,v,max){return '<div class="goal'+(v>=max?' done':'')+'"><span>'+icon+' '+name+'</span><span class="bar"><i style="width:'+Math.round(v/max*100)+'%"></i></span><span>'+v+'/'+max+(v>=max?' 🏅':'')+'</span></div>'}
-  document.getElementById("dex").innerHTML='<details class="pcard dexbox" style="--c:'+c+'"><summary>🎒 我的圖鑑 <b>'+got+' / '+N+'</b>　<span class="sm">完全體 '+full+'・✨閃亮 '+sh+'・🌟巨大化 '+gi+(my?'・🌈神話 '+my:'')+'</span></summary>'+
+  document.getElementById("dex").innerHTML='<details class="pcard dexbox" style="--c:'+c+'"><summary>🎒 我的圖鑑 <b>'+got+' / '+N+'</b>　<span class="sm">完全體 '+full+'・✨閃亮 '+sh+'・🌟巨大化 '+gi+(my?'・🌈神話 '+my:'')+(eg?'・🥚蛋精靈 '+eg:'')+'</span></summary>'+
     '<div class="sm" style="margin:8px 0 0">點一下抓到的夥伴，可以看牠的進化過程和特別型態。同一隻抓到 3 隻進化成 ★★、6 隻變完全體 ★★★。</div>'+
-    '<div class="dxh">🏆 收集挑戰</div>'+goal('🎒','抓到全部種類',got,N)+goal('👑','全部變完全體',full,N)+goal('✨','閃亮版',sh,N)+goal('🌟','巨大化',gi,N)+goal('🌈','神話夥伴',my,myth.length)+
+    '<div class="dxh">🏆 收集挑戰</div>'+goal('🎒','抓到全部種類',got,N)+goal('👑','全部變完全體',full,N)+goal('✨','閃亮版',sh,N)+goal('🌟','巨大化',gi,N)+goal('🌈','神話夥伴',my,myth.length)+(eggs.length?goal('🥚','蛋精靈',eg,eggs.length):'')+
     '<div class="dexgrid">'+base.map(tile).join('')+'</div>'+
     '<div class="dxh">🌈 神話夥伴</div><div class="sm">'+(open?'封印解開了！100 分的回合有機會遇到神話夥伴，牠們很難抓喔。':'🔒 封印中：'+N+' 種夥伴全部變成完全體 ★★★（目前 '+full+'/'+N+'）後，100 分的回合才會出現。')+'</div>'+
-    '<div class="dexgrid">'+myth.map(tile).join('')+'</div></details>';
+    '<div class="dexgrid">'+myth.map(tile).join('')+'</div>'+(eggs.length?'<div class="dxh">🥚 蛋精靈</div><div class="sm">只能從孵蛋機裡的精靈蛋孵出來。同一種孵出 3 隻、6 隻也會進化。</div><div class="dexgrid">'+eggs.map(tile).join('')+'</div>':'')+'</details>';
   document.querySelectorAll("#dex .dx.on").forEach(function(t){t.addEventListener("click",function(){dxDetail(kid,t.dataset.id)})});
 }
 /* 🎰 扭蛋機與卡冊：用集點卡的點數扭蛋（扣的是「可用點數」，集點卡總點數和徽章不受影響）。存在 kp-gacha-<kid>。所有卡片都是原創的圖示卡。 */
@@ -450,6 +452,38 @@ function btEnd(B,win,why){
   box.insertAdjacentHTML("beforeend",'<div class="bt-end"><div style="font-size:56px">'+(B.p[win].kid==="cpu"?"🤖":"🏆")+'</div><h3 style="margin:4px 0">'+winner+' 贏了！</h3>'+(why?'<p class="sm">'+why+'</p>':'')+'<p>'+res.join("<br>")+'</p><button type="button" class="rw-b2 pri" data-close>回到小站</button></div>');
   box.querySelector("[data-close]").onclick=function(){B.m.remove();var k=B.p[0].kid;var el=document.getElementById("battle");if(el)el.dataset.open="1";showGacha(k,B.c);showBattle(k,B.c)};
 }
+
+/* 🥚 孵蛋機（資料與孵化邏輯在 site-home.js 的 window.SiteEgg） */
+function showEggs(kid,c){
+  var E=window.SiteEgg,el=document.getElementById("eggs");if(!E||!el)return;
+  var e=E.read(kid),ready=e.inc.filter(function(x){return x.p>=E.type(x.t).need}).length;
+  var slots='';for(var i=0;i<E.slots;i++){var x=e.inc[i];
+    if(!x){slots+='<div class="eg-slot empty"><div class="eg-pic">🪺</div><div class="sm">空位</div></div>';continue}
+    var T=E.type(x.t),ok=x.p>=T.need,pc=Math.min(100,Math.round(x.p/T.need*100));
+    slots+='<div class="eg-slot'+(ok?' ready':'')+'"><div class="eg-pic'+(ok?' eg-wob':'')+'">'+E.svg(x.t,{crack:ok})+'</div><div class="eg-nm">'+T.name+'</div><div class="eg-bar"><i style="width:'+pc+'%;background:'+T.s+'"></i></div>'+
+      (ok?'<button type="button" class="gbtn" data-hatch="'+i+'">🐣 孵化！</button>':'<div class="sm">'+x.p+' / '+T.need+'　再答對 '+(T.need-x.p)+' 題</div>')+'</div>'}
+  el.innerHTML='<details class="pcard gacha" style="--c:'+c+'"'+(el.dataset.open||ready?' open':'')+'><summary style="cursor:pointer;font-weight:700">🥚 孵蛋機　<span class="sm">孵化中 '+e.inc.length+'・背包 '+e.bag.length+'・已孵出 '+e.hatched+(ready?'　🐣 有 '+ready+' 顆可以孵化！':'')+'</span></summary>'+
+    '<p class="sm" style="margin:6px 0">做練習答對題目時，有機會撿到精靈蛋（每天最多 '+E.perDay+' 顆，連續答對 5 題以上機會更高）。蛋會自動放進孵蛋機，之後每答對 1 題，孵蛋機裡的蛋都會前進 1 格：'+E.types.map(function(t){return t.name+' '+t.need+' 題'}).join('、')+'。孵出來的是只能從蛋裡出生的「蛋精靈」，會放進圖鑑，也可以派去對戰。</p>'+
+    '<div class="eg-row">'+slots+'</div>'+
+    (e.bag.length?'<p class="sm" style="margin:6px 0 0">🎒 背包裡還有 '+e.bag.length+' 顆蛋：'+e.bag.map(function(b){return '<span class="eg-mini">'+E.svg(b.t)+'</span>'}).join('')+'（孵蛋機有空位時會自動放進去）</p>':'')+'</details>';
+  var det=el.querySelector("details");det.addEventListener("toggle",function(){el.dataset.open=det.open?"1":""});
+  el.querySelectorAll("[data-hatch]").forEach(function(b){b.addEventListener("click",function(){
+    var i=+b.dataset.hatch,x=E.read(kid).inc[i];if(!x)return;var eggK=x.t;
+    var r=E.hatch(kid,i);if(!r)return;
+    var D=window.SiteDex,m=document.createElement("div");m.className="hm-mask";m.style.setProperty("--c",c);
+    m.innerHTML='<div class="hm-card" role="dialog" aria-modal="true" style="text-align:center"><p style="margin:0;font-weight:800" id="egT">蛋在動了…</p><div class="eg-big eg-shake">'+E.svg(eggK,{crack:true})+'</div><div id="egMsg" class="sm">&nbsp;</div><button type="button" class="hm-x" style="visibility:hidden">好耶！</button></div>';
+    document.body.appendChild(m);
+    var close=function(){m.remove();el.dataset.open="1";showEggs(kid,c);showDex(kid,c);if(typeof showBattle==="function")showBattle(kid,c)};
+    setTimeout(function(){
+      var big=m.querySelector(".eg-big");big.className="eg-big eg-pop";big.innerHTML=D.svg(r.id,false,{stage:r.after,shiny:r.shiny});
+      m.querySelector("#egT").innerHTML='<span style="color:'+D.rareColor[r.tier]+'">'+D.rarity[r.tier]+'</span>　🐣 孵出來了！';
+      m.querySelector("#egMsg").innerHTML='<h3 style="margin:4px 0">'+(r.shiny?'✨閃亮 ':'')+r.name+'</h3>'+(r.first?'🎉 新的蛋精靈加入圖鑑！':'又孵出一隻（第 '+r.n+' 隻）')+
+        (r.after>r.before?'<br>✨ <b>進化了！</b>現在是 '+'★★★'.slice(0,r.after)+(r.after===3?'（完全體）':''):r.after<3?'<br>再孵出 '+((r.after===1?3:6)-r.n)+' 隻就會進化':'');
+      var bt=m.querySelector(".hm-x");bt.style.visibility="visible";bt.onclick=close;
+    },1600);
+    m.addEventListener("click",function(ev){if(ev.target===m&&m.querySelector(".hm-x").style.visibility==="visible")close()});
+  })});
+}
 function show(kid){
   document.querySelectorAll(".kid").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.kid==kid)});
   var c=kid=="au"?"var(--au)":"var(--hw)",html="";
@@ -468,7 +502,7 @@ function show(kid){
     }
     html+='</section>';
   });
-  showPoints(kid,c);showDex(kid,c);showGacha(kid,c);showBattle(kid,c);
+  showPoints(kid,c);showEggs(kid,c);showDex(kid,c);showGacha(kid,c);showBattle(kid,c);
   document.getElementById("list").innerHTML=html||'<p class="sub">目前還沒有練習。</p>';
   try{localStorage.setItem("kid",kid)}catch(e){}
 }
@@ -481,7 +515,7 @@ show(k);
 /* =====================================================================
    site-home.js — 📚 小站 button + 全站集點 (site-wide points & badges)
    Canonical copy: github.com/iam5980/kids-practice/template/site-home.js
-   Version: 2026-11-15（🌈 神話夥伴：24 種都變完全體後出現；首頁圖鑑可看進化過程、🎰 扭蛋機與卡冊）
+   Version: 2026-12-05（🥚 精靈蛋與孵蛋機：答對有機會撿到精靈蛋，答對題數孵出新的蛋精靈；🌈 神話夥伴、🎰 扭蛋機與卡冊）
 
    HOW TO USE: paste this whole file in its own <script> block just before
    </body> of EVERY page published to kids-practice (English and 中文部,
@@ -605,6 +639,7 @@ show(k);
           if (streak >= 10) grant(d, "streak10");
           if (streak >= 20) grant(d, "streak20");
           toast("+" + pts);
+          try { egOnCorrect(streak); } catch (e) {}
         } else { streak = 0; }
       });
     },
@@ -690,10 +725,15 @@ show(k);
     ["dragon","智慧神龍",2,"#22d3ee","horn","wing"],["uni","星光獨角獸",2,"#f0abfc","uni","star"],
     /* 🌈 神話 (tier 3): appear only after all 24 above are 完全體 ★★★, in 100-point rounds */
     ["mwhale","星海鯨王",3,"#6366f1","none","fin"],["mfox","九尾書狐",3,"#f43f5e","cat","tail"],["mturtle","萬年墨龜",3,"#0f766e","none","shell"],
-    ["mowl","月光學者梟",3,"#a78bfa","tuft","beak"],["mlion","雷電獅王",3,"#eab308","mane","fire"],["mdragon","七彩天龍",3,"#ec4899","horn","wing"]
+    ["mowl","月光學者梟",3,"#a78bfa","tuft","beak"],["mlion","雷電獅王",3,"#eab308","mane","fire"],["mdragon","七彩天龍",3,"#ec4899","horn","wing"],
+    /* 🥚 蛋精靈：只能從精靈蛋孵出來（第 7 欄 "egg"），不會在練習後野生出現 */
+    ["ecloud","雲朵綿綿",0,"#bae6fd","round","none","egg"],["eleaf","葉子精靈",0,"#4ade80","tuft","spots","egg"],["ebubble","泡泡小鯨",0,"#93c5fd","none","fin","egg"],
+    ["ecandy","糖果小龍",1,"#f9a8d4","horn","wing","egg"],["emoon","月牙兔",1,"#c7d2fe","bunny","star","egg"],["eember","火苗狐",1,"#fb923c","cat","tail","egg"],
+    ["ecrystal","水晶刺蝟",2,"#a5f3fc","spike","star","egg"],["erainbow","彩虹蛋龍",2,"#f472b6","horn","fire","egg"]
   ];
   var RARE = ["一般", "稀有", "傳說", "神話"], RARE_C = ["#64748b", "#2563eb", "#d97706", "#db2777"];
-  function dxBase() { return DEX.filter(function (x) { return x[2] < 3; }); }
+  function dxBase() { return DEX.filter(function (x) { return x[2] < 3 && !x[6]; }); }
+  function dxEggs() { return DEX.filter(function (x) { return x[6] === "egg"; }); }
   function dxMythOpen(dx) { return dxBase().every(function (x) { return dx[x[0]] && dxStage(dx[x[0]].n) === 3; }); }
   function dxStage(n) { return n >= 6 ? 3 : n >= 3 ? 2 : 1; }
   function dxSvg(id, hidden, o) {
@@ -734,6 +774,7 @@ show(k);
     if (!hidden && d[2] === 3) pre += '<defs><linearGradient id="rb' + id + '" x1="0" x2="1"><stop offset="0" stop-color="#f87171"/><stop offset=".33" stop-color="#facc15"/><stop offset=".66" stop-color="#34d399"/><stop offset="1" stop-color="#818cf8"/></linearGradient></defs><circle cx="50" cy="56" r="46" fill="none" stroke="url(#rb' + id + ')" stroke-width="5" opacity=".9"/>';
     if (!hidden && o.giant) pre += '<circle cx="50" cy="56" r="47" fill="none" stroke="#ef4444" stroke-width="4" stroke-dasharray="6 4" opacity=".8"/><circle cx="50" cy="56" r="44" fill="#fecaca" opacity=".35"/>';
     if (st >= 3) pre += '<circle cx="50" cy="56" r="45" fill="#fde68a" opacity=".45"/>';
+    if (!hidden && d[6] === "egg") post += '<path d="M21 78 L28 71 L35 79 L42 71 L50 79 L58 71 L65 79 L72 71 L79 78 Q80 97 50 97 Q20 97 21 78Z" fill="#fffbeb" stroke="#d6d3d1" stroke-width="1.5"/><circle cx="34" cy="88" r="2.5" fill="#fcd34d"/><circle cx="62" cy="90" r="2" fill="#fcd34d"/>';
     if (st >= 2) post += '<path d="M24 74 Q50 86 76 74 L74 80 Q50 92 26 80Z" fill="#ef4444"/><path d="M66 80 L72 94 L62 88Z" fill="#dc2626"/>';
     if (st >= 3) post += '<path d="M36 26 L40 14 L46 22 L50 10 L54 22 L60 14 L64 26Z" fill="#facc15" stroke="#ca8a04" stroke-width="1.5"/>';
     if (!hidden && o.shiny) post += '<path d="M12 20 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3Z M88 70 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2Z" fill="#fde047"/>';
@@ -748,7 +789,7 @@ show(k);
     var r = Math.random(), tier = 0;
     if (pct >= 100 && kid && dxMythOpen(dxLoad(kid)) && r < 0.3) tier = 3;
     else if (pct >= 100 && r < 0.12) tier = 2; else if (pct >= 90 && r < 0.4) tier = 1;
-    var pool = DEX.filter(function (x) { return x[2] === tier; });
+    var pool = DEX.filter(function (x) { return x[2] === tier && !x[6]; });
     return pool[Math.floor(Math.random() * pool.length)];
   }
   function dxEncounter(pct) {
@@ -793,7 +834,7 @@ show(k);
   }
   var SiteDex = {
     list: DEX, rarity: RARE, rareColor: RARE_C, svg: dxSvg, stage: dxStage, read: function (k) { return dxLoad(k || kid); },
-    base: dxBase, mythOpen: function (k) { return dxMythOpen(dxLoad(k || kid)); },
+    base: dxBase, eggs: dxEggs, mythOpen: function (k) { return dxMythOpen(dxLoad(k || kid)); },
     maybe: function (pct, n) {
       if (!kid || n === 0 || pct < 70) return;
       var now = Date.now(); if (now - dxLast < 5000) return; dxLast = now;
@@ -802,6 +843,52 @@ show(k);
     }
   };
   window.SiteDex = SiteDex;
+
+  /* ---------------- 🥚 精靈蛋與孵蛋機 ----------------
+     答對題目時有機會撿到精靈蛋（每天最多 3 顆），蛋自動放進孵蛋機（3 格，滿了先放背包）。
+     孵蛋機裡的蛋，每答對 1 題前進 1 格；滿格後回小站首頁孵化，孵出「蛋精靈」（存進圖鑑 kp-dex-<kid>）。
+     資料存在 kp-eggs-<kid> = {bag:[{t,d}], inc:[{t,d,p}], day, dn, hatched}。 */
+  var EGG_T = [
+    { k: "n", name: "普通精靈蛋", need: 20, tier: 0, c: "#f5f5f4", s: "#a8a29e" },
+    { k: "r", name: "稀有精靈蛋", need: 40, tier: 1, c: "#bfdbfe", s: "#2563eb" },
+    { k: "l", name: "傳說精靈蛋", need: 80, tier: 2, c: "#fde68a", s: "#d97706" }
+  ];
+  var EGG_SLOTS = 3, EGG_DAY = 3, EGG_BAG = 12;
+  function egT(k) { return EGG_T.filter(function (x) { return x.k === k; })[0] || EGG_T[0]; }
+  function egLoad(k) { var e = null; try { e = JSON.parse(localStorage.getItem("kp-eggs-" + k) || "null"); } catch (x) {} e = e || {}; e.bag = e.bag || []; e.inc = e.inc || []; e.hatched = e.hatched || 0; return e; }
+  function egSave(k, e) { try { localStorage.setItem("kp-eggs-" + k, JSON.stringify(e)); } catch (x) {} }
+  function egFill(e) { while (e.inc.length < EGG_SLOTS && e.bag.length) { var x = e.bag.shift(); x.p = 0; e.inc.push(x); } }
+  function egSvg(k, o) {
+    o = o || {}; var T = egT(k);
+    return '<svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true"><ellipse cx="50" cy="92" rx="26" ry="5" fill="rgba(0,0,0,.12)"/>' +
+      '<path d="M50 8 C74 8 86 44 86 62 C86 82 70 94 50 94 C30 94 14 82 14 62 C14 44 26 8 50 8Z" fill="' + T.c + '" stroke="' + T.s + '" stroke-width="3"/>' +
+      '<circle cx="36" cy="40" r="6" fill="' + T.s + '" opacity=".35"/><circle cx="62" cy="58" r="8" fill="' + T.s + '" opacity=".35"/><circle cx="42" cy="74" r="5" fill="' + T.s + '" opacity=".35"/>' +
+      (T.k === "l" ? '<path d="M70 22 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3Z" fill="#fff"/>' : "") +
+      (o.crack ? '<path d="M18 56 L30 50 L38 60 L48 48 L58 60 L68 50 L82 56" stroke="#57534e" stroke-width="3" fill="none" stroke-linejoin="round"/>' : "") + "</svg>";
+  }
+  function egOnCorrect(st) {
+    if (!kid) return;
+    var e = egLoad(kid), msg = "", t = today();
+    e.inc.forEach(function (x) { var T = egT(x.t); if (x.p < T.need) { x.p++; if (x.p === T.need) msg = "🐣 孵蛋機裡的「" + T.name + "」可以孵化了！<br>回小站首頁看看會孵出誰"; } });
+    if (e.day !== t) { e.day = t; e.dn = 0; }
+    if (e.dn < EGG_DAY && e.bag.length < EGG_BAG && Math.random() < (st >= 5 ? 0.05 : 0.03)) {
+      var r = Math.random(), k = r < 0.06 ? "l" : r < 0.3 ? "r" : "n", T2 = egT(k);
+      e.dn++; e.bag.push({ t: k, d: t }); var before = e.inc.length; egFill(e);
+      msg = "🥚 撿到一顆<b>" + T2.name + "</b>！<br>" + (e.inc.length > before ? "已經放進孵蛋機，再答對 " + T2.need + " 題就會孵化" : "孵蛋機滿了，先放進背包");
+    }
+    egSave(kid, e);
+    if (msg) setTimeout(function () { toast(msg, true); }, 650);
+  }
+  function egHatch(k, i) {
+    var e = egLoad(k), x = e.inc[i]; if (!x) return null;
+    var T = egT(x.t); if (x.p < T.need) return null;
+    var pool = dxEggs().filter(function (d) { return d[2] === T.tier; }), d = pool[Math.floor(Math.random() * pool.length)];
+    var shiny = Math.random() < 1 / 15, dx = dxLoad(k), r = dx[d[0]] || { n: 0, d: today(), s: 0, g: 0 }, first = !dx[d[0]], before = dxStage(r.n);
+    r.n++; if (shiny) r.s = (r.s || 0) + 1; dx[d[0]] = r; dxSave(k, dx);
+    e.inc.splice(i, 1); e.hatched++; egFill(e); egSave(k, e);
+    return { id: d[0], name: d[1], tier: d[2], egg: T, shiny: shiny, first: first, n: r.n, before: before, after: dxStage(r.n) };
+  }
+  window.SiteEgg = { types: EGG_T, type: egT, slots: EGG_SLOTS, perDay: EGG_DAY, read: egLoad, svg: egSvg, hatch: egHatch, list: dxEggs };
   var oRE = SitePoints.roundEnd;
   SitePoints.roundEnd = function (pct, noPerfect, n) { oRE(pct, noPerfect); try { SiteDex.maybe(pct, n); } catch (e) {} };
   if (typeof window.rtEnd === "function" && !window.rtEnd.__sd) {
@@ -858,7 +945,7 @@ show(k);
   b.addEventListener("click", function () {
     if (document.getElementById("sh-mask")) return;
     var m = document.createElement("div"); m.id = "sh-mask";
-    var pts = kid ? "<p>目前集點：⭐ " + load(kid).points + " 點・🎒 圖鑑 " + dxBase().filter(function (x) { return dxLoad(kid)[x[0]]; }).length + " / " + dxBase().length + "</p><p>🎒 圖鑑的進化過程、🎰 扭蛋機和卡冊都在小站首頁。</p>" + qHtml() : "";
+    var pts = kid ? "<p>目前集點：⭐ " + load(kid).points + " 點・🎒 圖鑑 " + dxBase().filter(function (x) { return dxLoad(kid)[x[0]]; }).length + " / " + dxBase().length + "</p><p>🥚 孵蛋機：" + egLoad(kid).inc.length + " 顆蛋孵化中。🎒 圖鑑、🎰 扭蛋機、⚔️ 對戰都在小站首頁。</p>" + qHtml() : "";
     m.innerHTML = '<div id="sh-card" role="dialog" aria-modal="true"><h3>📚 回到練習小站？</h3>' +
       '<p>這一輪的作答不會保留（點數和最高分紀錄會留著）。</p>' + pts +
       '<button id="sh-go" type="button">回到練習小站</button><button id="sh-stay" type="button">繼續練習</button></div>';
