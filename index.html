@@ -57,6 +57,7 @@ details.old .term{color:var(--muted)}
 .gc{position:relative}.gc.sh{background:linear-gradient(135deg,#fffbe6,#ffe58a 55%,#fff6c8);box-shadow:0 0 0 2px #f5c542,0 0 10px rgba(245,197,66,.7)}.gc.rb{background:linear-gradient(135deg,#ffd6e7,#d6e9ff,#d9ffd6,#fff3c4,#ead6ff);background-size:300% 300%;animation:rbg 4s linear infinite;box-shadow:0 0 0 2px #a78bfa,0 0 12px rgba(167,139,250,.8)}.gc.sh .nm,.gc.rb .nm{color:#3b2a00}@keyframes rbg{0%{background-position:0 50%}50%{background-position:100% 50%}100%{background-position:0 50%}}.gc .vb{position:absolute;top:2px;right:4px;font-size:13px}.gc .stars{font-size:11px;color:#d97706;letter-spacing:-1px}
 .bt-modes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:8px 0}.bt-modes .gbtn{line-height:1.3;min-height:56px}.bt-mask{position:fixed;inset:0;z-index:9600;background:rgba(15,23,42,.7);display:flex;align-items:center;justify-content:center;padding:8px}.bt-box{background:var(--card,#fff);color:var(--ink,#222);border-radius:20px;padding:12px;width:100%;max-width:560px;max-height:96vh;overflow:auto;text-align:center;position:relative}.bt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;max-height:60vh;overflow:auto;padding:2px}.bt-pb{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}.bt-pk{position:relative;border:2px solid #e5e0d8;border-radius:14px;padding:4px;background:#fff}.bt-pk.on{border-color:var(--c,#c2410c);box-shadow:0 0 0 3px rgba(194,65,12,.25);background:#fff7ed}.bt-pic{width:64px;height:64px;margin:0 auto}.bt-nm{font-weight:700;font-size:13px}.bt-no{position:absolute;top:-6px;left:-6px;background:#c2410c;color:#fff;border-radius:50%;width:24px;height:24px;line-height:24px;font-weight:800}.bt-act{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}.bt-side{display:flex;align-items:center;gap:8px;padding:6px;border-radius:14px;border:2px solid transparent}.bt-side.top{flex-direction:row-reverse}.bt-side.act{border-color:var(--c,#c2410c);background:rgba(194,65,12,.06)}.bt-info{flex:1;text-align:left;min-width:0}.bt-side.top .bt-info{text-align:right}.bt-mn{font-weight:800;margin:2px 0}.bt-hp{height:12px;background:#e5e7eb;border-radius:6px;overflow:hidden}.bt-hp i{display:block;height:100%;transition:width .4s}.bt-bn{display:inline-block;width:22px;height:22px;vertical-align:middle;opacity:.9}.bt-bn.ko{opacity:.25;filter:grayscale(1)}.bt-bn.now{outline:2px solid var(--c,#c2410c);border-radius:50%}.bt-big{width:110px;height:110px;flex:none;position:relative}.bt-hit{animation:bthit .45s}.bt-dodge{animation:btdodge .45s}@keyframes bthit{20%{transform:translateX(-8px);filter:brightness(2)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}100%{transform:none}}@keyframes btdodge{50%{transform:translateY(-18px)}}.bt-dmg{position:absolute;top:0;left:50%;transform:translateX(-50%);font-weight:900;font-size:24px;color:#dc2626;text-shadow:0 1px 0 #fff;animation:btdmg 1s forwards}@keyframes btdmg{to{transform:translate(-50%,-34px);opacity:0}}.bt-log{min-height:66px;margin:6px 0;padding:6px 8px;background:#f8fafc;border-radius:10px;text-align:left;font-size:15px}.bt-log .old{color:#94a3b8;font-size:13px}.bt-turn{margin-top:6px;font-size:15px}.bt-btn{font:inherit;font-weight:800;min-height:56px;min-width:120px;flex:1;border:0;border-radius:14px;background:var(--c,#c2410c);color:#fff;cursor:pointer;line-height:1.2;padding:6px}.bt-btn span{font-size:11px;font-weight:400;opacity:.9}.bt-btn.sp{background:#7c3aed}.bt-btn.sw{background:#0891b2}.bt-btn.run{background:#94a3b8;flex:0 0 auto;min-width:80px}.bt-btn[disabled]{opacity:.35;cursor:default}.bt-end{position:absolute;inset:0;background:rgba(255,255,255,.95);border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px}
 .eg-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.eg-slot{border:2px dashed var(--line,#e5e0d8);border-radius:14px;padding:8px 4px;text-align:center}.eg-slot.ready{border-style:solid;border-color:#f59e0b;background:#fffbeb}.eg-slot.empty{opacity:.6}.eg-pic{width:64px;height:64px;margin:0 auto;font-size:44px;line-height:64px}.eg-nm{font-weight:700;font-size:13px}.eg-bar{height:8px;background:#e5e7eb;border-radius:4px;overflow:hidden;margin:4px 6px}.eg-bar i{display:block;height:100%}.eg-slot .gbtn{margin-top:4px;min-height:44px;width:100%;padding:6px 2px;font-size:15px;white-space:nowrap}.eg-mini{display:inline-block;width:22px;height:22px;vertical-align:middle}.eg-wob{animation:egw .9s ease-in-out infinite}.eg-big{width:160px;height:160px;margin:8px auto}.eg-shake{animation:egw .25s linear infinite}.eg-pop{animation:egp .6s ease-out}@keyframes egw{25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}@keyframes egp{0%{transform:scale(.4)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+.fu-slots{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0}.fu-s{width:84px;height:100px;border:2px dashed var(--c,#c2410c);border-radius:14px;font-size:40px;line-height:70px;padding:4px}.fu-s svg{width:64px;height:64px}.fu-s .sm{font-size:12px;line-height:1.2}.fu-plus{font-size:28px;font-weight:900}.fu-prev{display:flex;align-items:center;gap:10px;justify-content:center;background:#fff7ed;border-radius:14px;padding:6px;margin:4px 0 8px;text-align:left}.fu-anim{position:relative;height:160px;margin:8px auto;width:200px}.fu-l,.fu-r{position:absolute;top:30px;width:100px;height:100px}.fu-l{left:0;animation:ful 1.6s ease-in forwards}.fu-r{right:0;animation:fur 1.6s ease-in forwards}@keyframes ful{70%{transform:translateX(50px) rotate(360deg);opacity:1}100%{transform:translateX(50px) scale(.2);opacity:0}}@keyframes fur{70%{transform:translateX(-50px) rotate(-360deg);opacity:1}100%{transform:translateX(-50px) scale(.2);opacity:0}}
 @keyframes spin{0%{transform:rotate(0)}100%{transform:rotate(720deg)}}.spin{animation:spin .9s ease-in-out}
 @keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.15)}100%{transform:scale(1)}}.pop{animation:pop .5s}
 </style>
@@ -71,6 +72,7 @@ details.old .term{color:var(--muted)}
 </div>
 <div id="pts"></div>
 <div id="eggs"></div>
+<div id="fuse"></div>
 <div id="dex"></div>
 <div id="battle"></div>
 <div id="gacha"></div>
@@ -153,28 +155,28 @@ function showPoints(kid,c){
 }
 function hmModal(html){var m=document.createElement("div");m.className="hm-mask";m.innerHTML='<div class="hm-card" role="dialog" aria-modal="true">'+html+'<div><button type="button" class="hm-x">關閉</button></div></div>';m.addEventListener("click",function(e){if(e.target===m||e.target.classList.contains("hm-x"))m.remove()});document.body.appendChild(m);return m}
 function dxDetail(kid,id){
-  var D=window.SiteDex,x=D.list.filter(function(y){return y[0]===id})[0],dx=D.read(kid),h=dx[id];if(!h)return;
+  var D=window.SiteDex,x=D.def?D.def(id):D.list.filter(function(y){return y[0]===id})[0],dx=D.read(kid),h=dx[id];if(!h||!x)return;var fu=x[6]==='fuse';
   var st=D.stage(h.n),need=[0,3,6],cols=['★','★★','★★★'],names=['幼年','進化','完全體'];
-  var evo=[1,2,3].map(function(k){var got=st>=k;return '<div class="st'+(got?'':' lock')+'"><div class="pic">'+D.svg(id,!got,{stage:k})+'</div><div class="lb">'+cols[k-1]+' '+names[k-1]+'<br>'+(got?'✅ 已解鎖':'🔒 抓到 '+need[k-1]+' 隻')+'</div></div>'}).join('<div class="ar">➜</div>');
+  var evo=[1,2,3].map(function(k){var got=st>=k;return '<div class="st'+(got?'':' lock')+'"><div class="pic">'+D.svg(id,!got,{stage:k})+'</div><div class="lb">'+cols[k-1]+' '+names[k-1]+'<br>'+(got?'✅ 已解鎖':'🔒 '+(fu?'融合':'抓到')+' '+need[k-1]+' 隻')+'</div></div>'}).join('<div class="ar">➜</div>');
   var forms='<div class="'+(h.s?'':'lock')+'"><div class="pic">'+D.svg(id,!h.s,{stage:st,shiny:true})+'</div><div class="lb">✨ 閃亮版 '+(h.s?'×'+h.s:'🔒 還沒遇到')+'</div></div>'+
-    (x[6]==='egg'?'':'<div class="'+(h.g?'':'lock')+'"><div class="pic">'+D.svg(id,!h.g,{stage:st,giant:true})+'</div><div class="lb">🌟 巨大化 '+(h.g?'×'+h.g:'🔒 100 分時可能出現')+'</div></div>');
-  var tip=st<3?'再抓 '+(need[st]-h.n)+' 隻就會進化成 '+cols[st]+'！':'已經是完全體了！'+(!h.s||!h.g?'再去找找 '+(!h.s?'✨閃亮版':'')+(!h.s&&!h.g?'和':'')+(!h.g?'🌟巨大化':'')+'吧！':'這隻全部收集完成 🏅');
-  hmModal('<p style="margin:0;font-weight:800;color:'+D.rareColor[x[2]]+'">'+D.rarity[x[2]]+'</p><h3>'+x[1]+'</h3><p class="sm" style="margin:2px 0 0">一共抓到 '+h.n+' 隻・第一次抓到：'+(h.d||'')+'</p>'+
+    (x[6]==='egg'||fu?'':'<div class="'+(h.g?'':'lock')+'"><div class="pic">'+D.svg(id,!h.g,{stage:st,giant:true})+'</div><div class="lb">🌟 巨大化 '+(h.g?'×'+h.g:'🔒 100 分時可能出現')+'</div></div>');
+  var tip=st<3?'再'+(fu?'融合':'抓')+' '+(need[st]-h.n)+' 隻就會進化成 '+cols[st]+'！':'已經是完全體了！'+(!h.s||!h.g?'再去找找 '+(!h.s?'✨閃亮版':'')+(!h.s&&!h.g?'和':'')+(!h.g?'🌟巨大化':'')+'吧！':'這隻全部收集完成 🏅');
+  hmModal('<p style="margin:0;font-weight:800;color:'+D.rareColor[x[2]]+'">'+D.rarity[x[2]]+'</p><h3>'+x[1]+'</h3><p class="sm" style="margin:2px 0 0">'+(fu?'🧬 融合精靈（'+D.def(x[8])[1]+' ＋ '+D.def(x[9])[1]+'）・一共融合 '+h.n+' 次':'一共抓到 '+h.n+' 隻・第一次抓到：'+(h.d||''))+'</p>'+
     '<div class="dxh">進化過程</div><div class="evo">'+evo+'</div><div class="dxh">特別型態</div><div class="forms">'+forms+'</div><p>'+tip+'</p>');
 }
 function showDex(kid,c){
   var D=window.SiteDex;if(!D){return}
-  var dx=D.read(kid),base=D.base?D.base():D.list,myth=D.list.filter(function(x){return x[2]===3}),eggs=D.eggs?D.eggs():[],eg=eggs.filter(function(x){return dx[x[0]]}).length;
+  var dx=D.read(kid),base=D.base?D.base():D.list,myth=D.list.filter(function(x){return x[2]===3}),eggs=D.eggs?D.eggs():[],eg=eggs.filter(function(x){return dx[x[0]]}).length,fus=D.fusions?D.fusions(kid):[];
   var got=0,full=0,sh=0,gi=0,my=0;base.forEach(function(x){var h=dx[x[0]];if(h){got++;if(D.stage(h.n)===3)full++;if(h.s)sh++;if(h.g)gi++}});myth.forEach(function(x){if(dx[x[0]])my++});
   var open=D.mythOpen?D.mythOpen(kid):false,N=base.length;
   function tile(x){var h=dx[x[0]],st=h?D.stage(h.n):1;return '<div class="dx'+(h?' on':'')+(x[2]===3?' myth':'')+'"'+(h?' data-id="'+x[0]+'" role="button" tabindex="0"':'')+'><div class="dxp">'+D.svg(x[0],!h,{stage:st})+'</div><div class="dxn">'+(h?x[1]:'？？？')+'</div><div class="dxr">'+D.rarity[x[2]]+(h?' '+'★★★'.slice(0,st)+' ×'+h.n:'')+(h&&h.s?' ✨':'')+(h&&h.g?' 🌟':'')+'</div></div>'}
   function goal(icon,name,v,max){return '<div class="goal'+(v>=max?' done':'')+'"><span>'+icon+' '+name+'</span><span class="bar"><i style="width:'+Math.round(v/max*100)+'%"></i></span><span>'+v+'/'+max+(v>=max?' 🏅':'')+'</span></div>'}
-  document.getElementById("dex").innerHTML='<details class="pcard dexbox" style="--c:'+c+'"><summary>🎒 我的圖鑑 <b>'+got+' / '+N+'</b>　<span class="sm">完全體 '+full+'・✨閃亮 '+sh+'・🌟巨大化 '+gi+(my?'・🌈神話 '+my:'')+(eg?'・🥚蛋精靈 '+eg:'')+'</span></summary>'+
+  document.getElementById("dex").innerHTML='<details class="pcard dexbox" style="--c:'+c+'"><summary>🎒 我的圖鑑 <b>'+got+' / '+N+'</b>　<span class="sm">完全體 '+full+'・✨閃亮 '+sh+'・🌟巨大化 '+gi+(my?'・🌈神話 '+my:'')+(eg?'・🥚蛋精靈 '+eg:'')+(fus.length?'・🧬融合 '+fus.length:'')+'</span></summary>'+
     '<div class="sm" style="margin:8px 0 0">點一下抓到的夥伴，可以看牠的進化過程和特別型態。同一隻抓到 3 隻進化成 ★★、6 隻變完全體 ★★★。</div>'+
     '<div class="dxh">🏆 收集挑戰</div>'+goal('🎒','抓到全部種類',got,N)+goal('👑','全部變完全體',full,N)+goal('✨','閃亮版',sh,N)+goal('🌟','巨大化',gi,N)+goal('🌈','神話夥伴',my,myth.length)+(eggs.length?goal('🥚','蛋精靈',eg,eggs.length):'')+
     '<div class="dexgrid">'+base.map(tile).join('')+'</div>'+
     '<div class="dxh">🌈 神話夥伴</div><div class="sm">'+(open?'封印解開了！100 分的回合有機會遇到神話夥伴，牠們很難抓喔。':'🔒 封印中：'+N+' 種夥伴全部變成完全體 ★★★（目前 '+full+'/'+N+'）後，100 分的回合才會出現。')+'</div>'+
-    '<div class="dexgrid">'+myth.map(tile).join('')+'</div>'+(eggs.length?'<div class="dxh">🥚 蛋精靈</div><div class="sm">只能從孵蛋機裡的精靈蛋孵出來。同一種孵出 3 隻、6 隻也會進化。</div><div class="dexgrid">'+eggs.map(tile).join('')+'</div>':'')+'</details>';
+    '<div class="dexgrid">'+myth.map(tile).join('')+'</div>'+(eggs.length?'<div class="dxh">🥚 蛋精靈</div><div class="sm">只能從孵蛋機裡的精靈蛋孵出來。同一種孵出 3 隻、6 隻也會進化。</div><div class="dexgrid">'+eggs.map(tile).join('')+'</div>':'')+(fus.length?'<div class="dxh">🧬 融合精靈（'+fus.length+' 種）</div><div class="sm">用融合機做出來的新精靈。同一組再融合 3 次、6 次也會進化。</div><div class="dexgrid">'+fus.map(tile).join('')+'</div>':'')+'</details>';
   document.querySelectorAll("#dex .dx.on").forEach(function(t){t.addEventListener("click",function(){dxDetail(kid,t.dataset.id)})});
 }
 /* 🎰 扭蛋機與卡冊：用集點卡的點數扭蛋（扣的是「可用點數」，集點卡總點數和徽章不受影響）。存在 kp-gacha-<kid>。所有卡片都是原創的圖示卡。 */
@@ -317,15 +319,15 @@ var BT_CPU=[{k:"easy",n:"簡單",prize:700,tiers:[0],st:[1,1],d:"對手是剛抓
 var BT_PVP_PRIZE=900;
 var BT_EL=[["🔥","火"],["💧","水"],["🌿","草"]]; /* 火剋草、草剋水、水剋火 */
 function btAvail(kid){var g=gLoad(kid);return Math.max(0,gPoints(kid)-g.spent)}
-function btElem(id){var L=window.SiteDex.list,i=0;for(var j=0;j<L.length;j++)if(L[j][0]===id){i=j;break}return i%3}
+function btElem(id){if(id.indexOf('f:')===0)id=id.slice(2).split('+')[0];var L=window.SiteDex.list,i=0;for(var j=0;j<L.length;j++)if(L[j][0]===id){i=j;break}return i%3}
 function btMon(id,o){
-  var D=window.SiteDex,x=D.list.filter(function(y){return y[0]===id})[0],tier=x[2],st=o.st||1;
-  var hp=70+tier*18+(st-1)*22+(o.giant?18:0),atk=14+tier*4+(st-1)*4+(o.shiny?3:0);
+  var D=window.SiteDex,x=D.def?D.def(id):D.list.filter(function(y){return y[0]===id})[0],tier=x[2],st=o.st||1,fu=x[6]==='fuse';
+  var hp=70+tier*18+(st-1)*22+(o.giant?18:0)+(fu?20:0),atk=14+tier*4+(st-1)*4+(o.shiny?3:0)+(fu?4:0);
   return {id:id,name:(o.shiny?"✨":"")+x[1],tier:tier,st:st,shiny:!!o.shiny,giant:!!o.giant,el:btElem(id),hp:hp,max:hp,atk:atk,sp:1};
 }
 function btOwned(kid){
   var D=window.SiteDex,dx=D.read(kid);
-  return D.list.filter(function(x){return dx[x[0]]}).map(function(x){var h=dx[x[0]];return btMon(x[0],{st:D.stage(h.n),shiny:h.s>0,giant:h.g>0})})
+  return D.list.concat(D.fusions?D.fusions(kid):[]).filter(function(x){return dx[x[0]]}).map(function(x){var h=dx[x[0]];return btMon(x[0],{st:D.stage(h.n),shiny:h.s>0,giant:h.g>0})})
     .sort(function(a,b){return (b.max+b.atk*3)-(a.max+a.atk*3)});
 }
 function btRec(g){return g.bt||(g.bt={w:0,l:0})}
@@ -484,6 +486,57 @@ function showEggs(kid,c){
     m.addEventListener("click",function(ev){if(ev.target===m&&m.querySelector(".hm-x").style.visibility==="visible")close()});
   })});
 }
+/* 🧬 融合機：選兩隻夥伴融合成新的精靈。代價：可用點數 300（和扭蛋共用 kp-gacha-<kid>.spent），兩隻各少 1 隻（只剩 1 隻的不能用）。
+   第一隻決定顏色和特徵，第二隻決定耳朵和肚子顏色；順序不同會變成不同的精靈。結果存在 kp-dex-<kid> 的 "f:A+B"。 */
+var FUSE_COST=300;
+function fuCan(D,dx){return D.list.filter(function(x){var h=dx[x[0]];return h&&h.n>=2})}
+function showFuse(kid,c){
+  var el=document.getElementById("fuse"),D=window.SiteDex;if(!el||!D||!D.def)return;
+  var dx=D.read(kid),av=Math.max(0,gPoints(kid)-gLoad(kid).spent),fus=D.fusions(kid),can=fuCan(D,dx);
+  el.innerHTML='<details class="pcard gacha" style="--c:'+c+'"'+(el.dataset.open?' open':'')+'><summary style="cursor:pointer;font-weight:700">🧬 融合機　<span class="sm">已融合 '+fus.length+' 種・可以放進去的夥伴 '+can.length+' 種</span></summary>'+
+    '<p class="sm" style="margin:6px 0">選兩隻夥伴放進融合機，就會變出一隻全新的「融合精靈」！第一隻決定<b>顏色和特徵</b>，第二隻決定<b>耳朵和肚子顏色</b>，順序換過來會變成不同的精靈。融合精靈比原本的夥伴強一點，也可以派去對戰。</p>'+
+    '<p class="sm" style="margin:0 0 6px">💰 每次融合：扣 <b>'+FUSE_COST+' 點</b>，兩隻夥伴<b>各少 1 隻</b>（要有 2 隻以上才能放進去，數量變少時星級可能會掉）。目前可用點數 ⭐ '+av+'。</p>'+
+    (can.length<2?'<p class="sm" style="color:#c0392b">需要至少兩種夥伴各有 2 隻以上才能融合，再多做練習抓夥伴吧！</p>':av<FUSE_COST?'<p class="sm" style="color:#c0392b">點數還差 '+(FUSE_COST-av)+' 點。</p>':'')+
+    '<button type="button" class="gbtn" id="fuGo"'+(can.length>=2&&av>=FUSE_COST?'':' disabled')+'>🧬 開始融合</button></details>';
+  var det=el.querySelector("details");det.addEventListener("toggle",function(){el.dataset.open=det.open?"1":""});
+  document.getElementById("fuGo").addEventListener("click",function(){fuPick(kid,c)});
+}
+function fuPick(kid,c){
+  var D=window.SiteDex,dx=D.read(kid),can=fuCan(D,dx),sel=[];
+  var m=document.createElement("div");m.className="bt-mask";m.style.setProperty("--c",c);document.body.appendChild(m);
+  function draw(){
+    var a=sel[0]!=null?can[sel[0]]:null,b=sel[1]!=null?can[sel[1]]:null,fid=a&&b?"f:"+a[0]+"+"+b[0]:null;
+    var prev='<p class="sm">'+(a?'再選第二隻（決定耳朵和肚子顏色）':'先選第一隻（決定顏色和特徵）')+'</p>';
+    if(fid){var h=dx[fid],st=D.stage(h?h.n+1:1);prev='<div class="fu-prev"><div style="width:96px;height:96px;flex:none">'+D.svg(fid,false,{stage:st})+'</div><div><span class="sm">融合後會變成</span><br><b>'+D.def(fid)[1]+'</b><br><span class="sm">'+(h?'已經有 '+h.n+' 隻，融合後變 '+(h.n+1)+' 隻':'🆕 全新的融合精靈！')+'</span></div></div>'}
+    m.innerHTML='<div class="bt-box"><h3 style="margin:4px 0">🧬 融合機</h3><div class="fu-slots"><div class="fu-s">'+(a?D.svg(a[0],false,{stage:D.stage(dx[a[0]].n)}):'❔')+'<div class="sm">① 顏色</div></div><div class="fu-plus">＋</div><div class="fu-s">'+(b?D.svg(b[0],false,{stage:D.stage(dx[b[0]].n)}):'❔')+'<div class="sm">② 外型</div></div></div>'+prev+
+      '<div class="bt-grid">'+can.map(function(x,i){var h=dx[x[0]],k=sel.indexOf(i);return '<button type="button" class="bt-pb" data-i="'+i+'"><div class="bt-pk'+(k>=0?' on':'')+'"><div class="bt-pic">'+D.svg(x[0],false,{stage:D.stage(h.n)})+'</div><div class="bt-nm">'+x[1]+'</div><div class="sm">有 '+h.n+' 隻</div>'+(k>=0?'<span class="bt-no">'+(k+1)+'</span>':'')+'</div></button>'}).join('')+'</div>'+
+      '<div class="bt-act"><button type="button" class="rw-b2" data-x>取消</button><button type="button" class="rw-b2 pri" data-go'+(fid?'':' disabled')+'>融合！（−'+FUSE_COST+' 點）</button></div></div>';
+    m.querySelectorAll("[data-i]").forEach(function(bt){bt.onclick=function(){var i=+bt.dataset.i,k=sel.indexOf(i);if(k>=0)sel.splice(k,1);else if(sel.length<2)sel.push(i);draw()}});
+    m.querySelector("[data-x]").onclick=function(){m.remove()};
+    m.querySelector("[data-go]").onclick=function(){if(!fid)return;m.remove();fuDo(kid,c,a,b,fid)};
+  }
+  draw();
+}
+function fuDo(kid,c,a,b,fid){
+  var D=window.SiteDex,g=gLoad(kid);if(gPoints(kid)-g.spent<FUSE_COST)return;
+  var dx=D.read(kid);if(!dx[a[0]]||dx[a[0]].n<2||!dx[b[0]]||dx[b[0]].n<2)return;
+  g.spent+=FUSE_COST;gSave(kid,g);
+  var shiny=Math.random()<((dx[a[0]].s>0&&dx[b[0]].s>0)?0.5:1/15);
+  dx[a[0]].n--;dx[b[0]].n--;
+  var h=dx[fid]||{n:0,d:new Date().toISOString().slice(0,10),s:0,g:0},first=!dx[fid],before=D.stage(h.n);h.n++;if(shiny)h.s=(h.s||0)+1;dx[fid]=h;D.save(kid,dx);
+  var after=D.stage(h.n),x=D.def(fid);
+  var m=document.createElement("div");m.className="hm-mask";m.style.setProperty("--c",c);
+  m.innerHTML='<div class="hm-card" role="dialog" aria-modal="true" style="text-align:center"><p style="margin:0;font-weight:800" id="fuT">融合中…</p><div class="fu-anim"><div class="fu-l">'+D.svg(a[0],false,{})+'</div><div class="fu-r">'+D.svg(b[0],false,{})+'</div></div><div id="fuMsg" class="sm">&nbsp;</div><button type="button" class="hm-x" style="visibility:hidden">太棒了！</button></div>';
+  document.body.appendChild(m);
+  var close=function(){m.remove();var e=document.getElementById("fuse");if(e)e.dataset.open="1";showFuse(kid,c);showDex(kid,c);if(typeof showGacha==="function")showGacha(kid,c);if(typeof showBattle==="function")showBattle(kid,c)};
+  setTimeout(function(){
+    m.querySelector(".fu-anim").innerHTML='<div class="eg-big eg-pop">'+D.svg(fid,false,{stage:after,shiny:shiny})+'</div>';
+    m.querySelector("#fuT").innerHTML='<span style="color:'+D.rareColor[x[2]]+'">'+D.rarity[x[2]]+'</span>　🧬 融合成功！';
+    m.querySelector("#fuMsg").innerHTML='<h3 style="margin:4px 0">'+(shiny?'✨閃亮 ':'')+x[1]+'</h3>'+(first?'🎉 全新的融合精靈加入圖鑑！':'同一組又融合一次（第 '+h.n+' 隻）')+
+      (after>before?'<br>✨ <b>進化了！</b>':'')+'<br>'+a[1]+' 剩 '+dx[a[0]].n+' 隻、'+b[1]+' 剩 '+dx[b[0]].n+' 隻・扣 '+FUSE_COST+' 點';
+    var bt=m.querySelector(".hm-x");bt.style.visibility="visible";bt.onclick=close;
+  },1700);
+}
 function show(kid){
   document.querySelectorAll(".kid").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.kid==kid)});
   var c=kid=="au"?"var(--au)":"var(--hw)",html="";
@@ -502,7 +555,7 @@ function show(kid){
     }
     html+='</section>';
   });
-  showPoints(kid,c);showEggs(kid,c);showDex(kid,c);showGacha(kid,c);showBattle(kid,c);
+  showPoints(kid,c);showEggs(kid,c);showFuse(kid,c);showDex(kid,c);showGacha(kid,c);showBattle(kid,c);
   document.getElementById("list").innerHTML=html||'<p class="sub">目前還沒有練習。</p>';
   try{localStorage.setItem("kid",kid)}catch(e){}
 }
@@ -515,7 +568,7 @@ show(k);
 /* =====================================================================
    site-home.js — 📚 小站 button + 全站集點 (site-wide points & badges)
    Canonical copy: github.com/iam5980/kids-practice/template/site-home.js
-   Version: 2026-12-05（🥚 精靈蛋與孵蛋機：答對有機會撿到精靈蛋，答對題數孵出新的蛋精靈；🌈 神話夥伴、🎰 扭蛋機與卡冊）
+   Version: 2026-12-06（🧬 融合精靈；🥚 精靈蛋與孵蛋機：答對有機會撿到精靈蛋，答對題數孵出新的蛋精靈；🌈 神話夥伴、🎰 扭蛋機與卡冊）
 
    HOW TO USE: paste this whole file in its own <script> block just before
    </body> of EVERY page published to kids-practice (English and 中文部,
@@ -736,11 +789,23 @@ show(k);
   function dxEggs() { return DEX.filter(function (x) { return x[6] === "egg"; }); }
   function dxMythOpen(dx) { return dxBase().every(function (x) { return dx[x[0]] && dxStage(dx[x[0]].n) === 3; }); }
   function dxStage(n) { return n >= 6 ? 3 : n >= 3 ? 2 : 1; }
+
+  /* 🧬 融合精靈：id 為 "f:A+B"（A 給顏色和特徵，B 給耳朵和肚子顏色），存在 kp-dex-<kid>，和一般夥伴一樣會進化 */
+  function dxPlain(id) { return DEX.filter(function (x) { return x[0] === id; })[0]; }
+  function fuName(a, b) { var A = a[1].replace(/^✨/, ""), B = b[1]; return A.slice(0, 2) + B.slice(-2); }
+  function dxDef(id) {
+    if (id && id.indexOf("f:") === 0) {
+      var p = id.slice(2).split("+"), a = dxPlain(p[0]), b = dxPlain(p[1]); if (!a || !b) return null;
+      return [id, fuName(a, b), Math.max(a[2], b[2]), a[3], b[4] === "none" ? a[4] : b[4], a[5] === "none" ? b[5] : a[5], "fuse", b[3], a[0], b[0]];
+    }
+    return dxPlain(id);
+  }
+  function dxFusions(k) { var dx = dxLoad(k || kid); return Object.keys(dx).filter(function (x) { return x.indexOf("f:") === 0 && dxDef(x); }).map(dxDef); }
   function dxSvg(id, hidden, o) {
     o = o || {};
-    var d = DEX.filter(function (x) { return x[0] === id; })[0]; if (!d) return "";
+    var d = dxDef(id); if (!d) return "";
     var c = hidden ? "#94a3b8" : d[3], k = hidden ? "#94a3b8" : "#1f2937", ear = d[4], f = d[5], s = "";
-    var lite = hidden ? "#cbd5e1" : "rgba(255,255,255,.55)";
+    var lite = hidden ? "#cbd5e1" : d[6] === "fuse" ? d[7] : "rgba(255,255,255,.55)";
     if (ear === "bunny") s += '<ellipse cx="38" cy="22" rx="7" ry="18" fill="' + c + '"/><ellipse cx="62" cy="22" rx="7" ry="18" fill="' + c + '"/>';
     if (ear === "cat" || ear === "mane") s += '<path d="M26 40 L32 16 L46 32Z M74 40 L68 16 L54 32Z" fill="' + c + '"/>';
     if (ear === "round") s += '<circle cx="30" cy="30" r="10" fill="' + c + '"/><circle cx="70" cy="30" r="10" fill="' + c + '"/>';
@@ -771,9 +836,10 @@ show(k);
       if (f === "clip") s += '<path d="M76 58 v18 a5 5 0 0 0 10 0 v-14 a3 3 0 0 0 -6 0 v12" stroke="#64748b" stroke-width="2.5" fill="none"/>';
     }
     var pre = "", post = "", st = hidden ? 1 : (o.stage || 1);
-    if (!hidden && d[2] === 3) pre += '<defs><linearGradient id="rb' + id + '" x1="0" x2="1"><stop offset="0" stop-color="#f87171"/><stop offset=".33" stop-color="#facc15"/><stop offset=".66" stop-color="#34d399"/><stop offset="1" stop-color="#818cf8"/></linearGradient></defs><circle cx="50" cy="56" r="46" fill="none" stroke="url(#rb' + id + ')" stroke-width="5" opacity=".9"/>';
+    if (!hidden && d[2] === 3) pre += '<defs><linearGradient id="rb' + id.replace(/[^a-z0-9]/gi, "") + '" x1="0" x2="1"><stop offset="0" stop-color="#f87171"/><stop offset=".33" stop-color="#facc15"/><stop offset=".66" stop-color="#34d399"/><stop offset="1" stop-color="#818cf8"/></linearGradient></defs><circle cx="50" cy="56" r="46" fill="none" stroke="url(#rb' + id.replace(/[^a-z0-9]/gi, "") + ')" stroke-width="5" opacity=".9"/>';
     if (!hidden && o.giant) pre += '<circle cx="50" cy="56" r="47" fill="none" stroke="#ef4444" stroke-width="4" stroke-dasharray="6 4" opacity=".8"/><circle cx="50" cy="56" r="44" fill="#fecaca" opacity=".35"/>';
     if (st >= 3) pre += '<circle cx="50" cy="56" r="45" fill="#fde68a" opacity=".45"/>';
+    if (!hidden && d[6] === "fuse") post += '<circle cx="50" cy="42" r="6" fill="' + d[7] + '" stroke="#fff" stroke-width="2"/><path d="M47 42 a3 3 0 1 1 3 3" stroke="#fff" stroke-width="1.6" fill="none"/>';
     if (!hidden && d[6] === "egg") post += '<path d="M21 78 L28 71 L35 79 L42 71 L50 79 L58 71 L65 79 L72 71 L79 78 Q80 97 50 97 Q20 97 21 78Z" fill="#fffbeb" stroke="#d6d3d1" stroke-width="1.5"/><circle cx="34" cy="88" r="2.5" fill="#fcd34d"/><circle cx="62" cy="90" r="2" fill="#fcd34d"/>';
     if (st >= 2) post += '<path d="M24 74 Q50 86 76 74 L74 80 Q50 92 26 80Z" fill="#ef4444"/><path d="M66 80 L72 94 L62 88Z" fill="#dc2626"/>';
     if (st >= 3) post += '<path d="M36 26 L40 14 L46 22 L50 10 L54 22 L60 14 L64 26Z" fill="#facc15" stroke="#ca8a04" stroke-width="1.5"/>';
@@ -833,7 +899,7 @@ show(k);
     };
   }
   var SiteDex = {
-    list: DEX, rarity: RARE, rareColor: RARE_C, svg: dxSvg, stage: dxStage, read: function (k) { return dxLoad(k || kid); },
+    list: DEX, def: dxDef, fusions: dxFusions, fuName: fuName, save: function (k, dx) { dxSave(k, dx); }, rarity: RARE, rareColor: RARE_C, svg: dxSvg, stage: dxStage, read: function (k) { return dxLoad(k || kid); },
     base: dxBase, eggs: dxEggs, mythOpen: function (k) { return dxMythOpen(dxLoad(k || kid)); },
     maybe: function (pct, n) {
       if (!kid || n === 0 || pct < 70) return;
