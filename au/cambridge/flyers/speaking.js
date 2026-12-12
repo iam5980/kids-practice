@@ -206,6 +206,37 @@
         ["In my picture, there are some apples on the blanket.", "In my picture, there aren't any apples on the blanket.", [NOT]],
         ["In my picture, the girl is wearing a pink hat.", "In my picture, the girl isn't wearing a hat.", [NOT]],
         ["In my picture, one bird is yellow and one bird is blue.", "In my picture, both birds are blue.", [["both", "two blue", "are blue", "all blue"]]]] };
+  /* picture-book style versions of o1–o5 (replace the earlier SVG drawings) */
+  S1.o1 = { title: "The birthday party", pics: { e: "sp-party-e", c: "sp-party-c" },
+    ex: ["In my picture, the clock is round.", "In my picture, the clock is square."],
+    d: [["In my picture, the balloons are yellow.", "In my picture, the balloons are green.", [["green"]]],
+        ["In my picture, the girl is wearing a red dress.", "In my picture, the girl is wearing a purple dress.", [["purple"]]],
+        ["In my picture, the boy has got glasses.", "In my picture, the boy hasn't got glasses.", [NOT]],
+        ["In my picture, the cat under the table is orange.", "In my picture, the cat under the table is white.", [["white"]]]] };
+  S1.o2 = { title: "In the classroom", pics: { e: "sp-class-e", c: "sp-class-c" },
+    ex: ["In my picture, the teacher is wearing a green jacket.", "In my picture, the teacher is wearing a red jacket."],
+    d: [["In my picture, the teacher is wearing glasses.", "In my picture, the teacher isn't wearing glasses.", [NOT]],
+        ["In my picture, there is a globe on the teacher's desk.", "In my picture, there isn't a globe on the teacher's desk.", [NOT]],
+        ["In my picture, the boy's school bag is red.", "In my picture, the boy's school bag is blue.", [["blue"]]],
+        ["In my picture, it's sunny outside.", "In my picture, it's raining outside.", [["rain", "raining", "rainy", "cloudy", "grey", "gray"]]]] };
+  S1.o3 = { title: "At the beach", pics: { e: "sp-beach-e", c: "sp-beach-c" },
+    ex: ["In my picture, the umbrella is pink.", "In my picture, the umbrella is purple."],
+    d: [["In my picture, the girl is wearing a hat.", "In my picture, the girl isn't wearing a hat.", [NOT]],
+        ["In my picture, the bucket is blue.", "In my picture, the bucket is green.", [["green"]]],
+        ["In my picture, there is a boat on the sea.", "In my picture, there isn't a boat on the sea.", [NOT]],
+        ["In my picture, there aren't any clouds in the sky.", "In my picture, there are two clouds in the sky.", [["two", "2", "some"]]]] };
+  S1.o4 = { title: "In the living room", pics: { e: "sp-living-e", c: "sp-living-c" },
+    ex: ["In my picture, the sofa is blue.", "In my picture, the sofa is red."],
+    d: [["In my picture, there is a cat on the sofa.", "In my picture, there is a dog on the sofa.", [["dog"]]],
+        ["In my picture, there is a lamp next to the sofa.", "In my picture, there isn't a lamp.", [NOT]],
+        ["In my picture, there is a plant next to the sofa.", "In my picture, there isn't a plant.", [NOT]],
+        ["In my picture, the man has got a beard.", "In my picture, the man hasn't got a beard.", [NOT]]] };
+  S1.o5 = { title: "In the street", pics: { e: "sp-street-e", c: "sp-street-c" },
+    ex: ["In my picture, the car is grey.", "In my picture, the car is purple."],
+    d: [["In my picture, the girl's umbrella is purple.", "In my picture, the girl's umbrella is red.", [["red"]]],
+        ["In my picture, the girl is wearing an orange coat.", "In my picture, the girl is wearing a green coat.", [["green"]]],
+        ["In my picture, there is a dog next to the girl.", "In my picture, there isn't a dog.", [NOT]],
+        ["In my picture, there are two people at the bus stop.", "In my picture, there is one person at the bus stop.", [["one", "1", "only"]]]] };
   /* ---------- Part 2 information exchange ---------- */
   var S2 = {
     o1: { title: "Best friends", art: "sp-o1-card", card: "Katy's best friend", cues: "Paul's best friend",
