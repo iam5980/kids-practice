@@ -1657,7 +1657,7 @@ function items(t, part) {
       break;
     case "S2":
       (function () {
-        var P = SPK.S2[t], c1 = SPK.card(P.info, P.card), c2 = SPK.cueCard(P.yours, P.cues);
+        var P = SPK.S2[t], c1 = P.pic ? '<p class="fl-tip">📇 Your card: the left table tells you about <b>' + P.card + "</b>.</p>" + img(P.pic) : SPK.card(P.info, P.card), c2 = P.pic ? '<p class="fl-tip">❓ Now use the right table to ask about <b>' + P.cues + "</b>.</p>" + img(P.pic) : SPK.cueCard(P.yours, P.cues);
         P.mine.forEach(function (x, k) {
           add({ kind: "say", st: P.title, q: "Answer the examiner's questions about " + P.card + ".",
             say: (k === 0 ? "Now I'm going to ask you some questions about " + P.card + ". " : "") + x[0], a: x[1], points: x[2], need: 1, ctx: c1 });
@@ -1890,7 +1890,7 @@ function testMenu(t) {
   s.appendChild(el("h3", null, "Do the whole test"));
   var r0 = el("div", "fl-chips"); r0.appendChild(btn("📝 Full test " + t + " (Listening + Reading & Writing)", "ac-btn fl-chip fl-wide", function () { fullTest(t); }));
   s.appendChild(r0);
-  [["🎧 Listening", ["L1", "L2", "L3", "L4", "L5"]], ["📖 Reading & Writing", ["R1", "R2", "R3", "R4", "R5", "R6", "R7"]], ["🗣 Speaking", ["S3", "S4"]]].forEach(function (g) {
+  [["🎧 Listening", ["L1", "L2", "L3", "L4", "L5"]], ["📖 Reading & Writing", ["R1", "R2", "R3", "R4", "R5", "R6", "R7"]], ["🗣 Speaking", ["S1", "S2", "S3", "S4"]]].forEach(function (g) {
     s.appendChild(el("h3", null, g[0]));
     var row = el("div", "fl-chips");
     g[1].forEach(function (p) { if (has(t, p)) row.appendChild(btn(esc(PN[p]), "ac-btn fl-chip", function () { partDrill(p, t); })); });

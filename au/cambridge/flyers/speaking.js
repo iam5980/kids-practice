@@ -6,7 +6,7 @@
                   ex: [examiner, model], d: [[examiner says, model, points]...] }
    SPK.S2[id] = { title, card, mine: [[question, answer, points]...],
                   cues, yours: [[cue, model question, points, examiner answer]...] }
-   Book pictures (Ahead with Flyers) can be added later under ids "1"–"5".
+   Ids "1"–"5" are the Ahead with Flyers book (pictures in img/tN-s1c, -s1e, -s2).
    ===================================================================== */
 (function () {
   var C = { red: "#e53935", blue: "#1e88e5", green: "#43a047", yellow: "#fdd835", orange: "#fb8c00",
@@ -262,6 +262,100 @@
               ["present / ?", "What present did she get?", [["what"], ["present"]], "She got a camera."],
               ["cake / chocolate or strawberry?", "Was the cake chocolate or strawberry?", [["chocolate"], ["strawberry"]], "It was strawberry."]] }
   };
+
+  /* ---------- Ahead with Flyers, Skills Practice 1–5 (book pictures + examiner script) ---------- */
+  var BOOK1 = {
+    "1": { ex: ["In my picture, there are three cakes on the shelf.", "In my picture, there is bread on the shelf."],
+      d: [["In my picture, the boy is wearing a cap.", "In my picture, the boy isn't wearing a cap.", [NOT]],
+          ["In my picture, the woman has got long hair.", "In my picture, the woman has got short hair.", [["short"]]],
+          ["In my picture, there are grapes on the top shelf.", "In my picture, there aren't any grapes on the top shelf.", [NOT]],
+          ["In my picture, the boy is carrying a rucksack.", "In my picture, the boy isn't carrying a rucksack.", [NOT]],
+          ["In my picture, the woman isn't wearing a coat.", "In my picture, the woman is wearing a brown coat.", [["brown", "is wearing", "she's wearing", "has got", "has a"]]]] },
+    "2": { ex: ["In my picture, there are three people eating at the table.", "In my picture, there are four people eating at the table."],
+      d: [["In my picture, the woman is wearing glasses.", "In my picture, the woman isn't wearing glasses.", [NOT]],
+          ["In my picture, the man has got a beard.", "In my picture, the man has got a moustache.", [["moustache", "mustache"]]],
+          ["In my picture, the little girl has got short curly hair.", "In my picture, the little girl has got long straight hair.", [["long", "straight"]]],
+          ["In my picture, the man on the right has got a bottle, a bowl, a cup, a knife, a spoon and a fork.", "In my picture, the man on the right has got a bottle, a bowl and a cup.", [NOT.concat(["only", "just", "bowl and a cup", "bowl and cup"])]]] },
+    "3": { ex: ["In my picture, there are three fish.", "In my picture, there are four fish."],
+      d: [["In my picture, the whale is blue.", "In my picture, the whale is grey.", [["grey", "gray", "silver"]]],
+          ["In my picture, there's treasure in the chest.", "In my picture, there isn't any treasure in the chest.", [NOT.concat(["empty"])]],
+          ["In my picture, there is a ship.", "In my picture, there is a boat.", [["boat"]]],
+          ["In my picture, there are six shells.", "In my picture, there are two shells.", [["two", "2"]]]] },
+    "4": { ex: ["In my picture, the woman is holding two cups of tea.", "In my picture, the woman is holding two glasses of lemonade."],
+      d: [["In my picture, the woman isn't wearing glasses.", "In my picture, the woman is wearing glasses.", [["is wearing", "she's wearing", "has got", "has glasses", "wears"]]],
+          ["In my picture, there isn't any water in the pool.", "In my picture, there is water in the pool.", [["is water", "there's water", "has water", "some water", "full of water", "is some water"]]],
+          ["In my picture, the boy is wearing a blue T-shirt.", "In my picture, the boy is wearing a swimsuit.", [["swimsuit", "bathing", "swimming", "swim", "no t-shirt", "not wearing", "isn't wearing"]]],
+          ["In my picture, the bird is on the plant.", "In my picture, the bird is flying over the plant.", [["fly", "flying"]]],
+          ["In my picture, the cat is sleeping in front of the plant.", "In my picture, the cat is on the plant pot. It isn't sleeping.", [["on the", "pot", "under", "standing", "walking", "not sleeping", "isn't sleeping"]]]] },
+    "5": { ex: ["In my picture, there is a nurse near the woman on the bed.", "In my picture, there is a doctor near the woman on the bed."],
+      d: [["In my picture, the woman has got a stomachache.", "In my picture, the woman has got a headache.", [["headache", "head"]]],
+          ["In my picture, the girl has got an earache.", "In my picture, the girl has got a temperature.", [["temperature", "fever"]]],
+          ["In my picture, the doctor is standing next to the girl.", "In my picture, the doctor is standing next to the woman.", [["woman", "lady", "mother", "mum"]]],
+          ["In my picture, there are flowers on the table.", "In my picture, there are two magazines on the table.", [["magazine", "book"]]]] }
+  };
+  Object.keys(BOOK1).forEach(function (t) { var b = BOOK1[t]; b.title = "Test " + t; b.book = t; S1[t] = b; });
+  var BOOK2 = {
+    "1": { card: "Richard's suitcase", cues: "Michael's suitcase",
+      mine: [["What is Richard's family name?", "His family name is Castle.", [["castle"]]],
+             ["Where is Richard's suitcase?", "It's on the bed.", [["bed"]]],
+             ["How many shoes are in the suitcase?", "There are two shoes.", [["two", "2"]]],
+             ["How many T-shirts are in the suitcase?", "There is one T-shirt.", [["one", "1"]]],
+             ["What toy is in the suitcase?", "A ball.", [["ball"]]]],
+      yours: [["Michael's family name?", "What is Michael's family name?", [["what"], ["name"]], "Right."],
+              ["Where?", "Where is Michael's suitcase?", [["where"], ["suitcase"]], "On the floor."],
+              ["How many shoes?", "How many shoes are in the suitcase?", [["how many"], ["shoe"]], "Four."],
+              ["How many T-shirts?", "How many T-shirts are in the suitcase?", [["how many"], ["shirt", "t-shirt"]], "Five."],
+              ["Toys?", "What toys are in the suitcase?", [["what", "are there", "is there", "any"], ["toy"]], "A motorcycle."]] },
+    "2": { card: "Richard's dog", cues: "Harry's dog",
+      mine: [["What is the dog's name?", "His name is Fred.", [["fred"]]],
+             ["How old is he?", "He's ten.", [["ten", "10"]]],
+             ["What colour is he?", "He's white.", [["white"]]],
+             ["What is he doing?", "He's sleeping.", [["sleep"]]],
+             ["Where is he?", "He's in Richard's parents' bedroom.", [["bedroom", "room", "parent"]]]],
+      yours: [["Dog's name?", "What is the dog's name?", [["what"], ["name"]], "Socks."],
+              ["How old?", "How old is he?", [["how old"]], "Five."],
+              ["What colour?", "What colour is he?", [["what colour", "what color"]], "Brown and white."],
+              ["What is he doing?", "What is he doing?", [["what"], ["doing"]], "Playing ball."],
+              ["Where?", "Where is he?", [["where"]], "In the garden."]] },
+    "3": { card: "Mr. Black's house", cues: "Mr. Grey's house",
+      mine: [["What is the man's name?", "Mr. Black.", [["black"]]],
+             ["Where is his house?", "It's on Apple Street.", [["apple"]]],
+             ["Is it cheap or expensive?", "It's expensive.", [["expensive"]]],
+             ["Is it big or is it small?", "It's big.", [["big"]]],
+             ["Is it old or is it new?", "It's new.", [["new"]]]],
+      yours: [["The man's name?", "What is the man's name?", [["what"], ["name"]], "Mr. Grey."],
+              ["Where / the house?", "Where is his house?", [["where"], ["house"]], "Green Street."],
+              ["Expensive / cheap?", "Is it cheap or expensive?", [["cheap"], ["expensive"]], "Cheap."],
+              ["Big / small?", "Is it big or small?", [["big"], ["small"]], "Small."],
+              ["Old / new?", "Is it old or new?", [["old"], ["new"]], "Old."]] },
+    "4": { card: "Helen's mother", cues: "Daisy's mother",
+      mine: [["How old is Helen's mother?", "She's thirty-one.", [["thirty one", "thirty-one", "31"]]],
+             ["What is her job?", "She's a pilot.", [["pilot"]]],
+             ["Where does she work?", "She works at the airport.", [["airport"]]],
+             ["What time does she come home after work?", "At seven o'clock.", [["seven", "7"]]],
+             ["What is her favourite food?", "Bread and jam.", [["bread", "jam"]]]],
+      yours: [["Age?", "How old is Daisy's mother?", [["how old"]], "Twenty-nine."],
+              ["Job?", "What is her job?", [["what"], ["job", "do"]], "She's an actress."],
+              ["Where / work?", "Where does she work?", [["where"], ["work"]], "At the theatre."],
+              ["Time / home?", "What time does she come home after work?", [["what time", "when"], ["home"]], "At half past five."],
+              ["Favourite food?", "What is her favourite food?", [["what"], ["favourite food", "food"]], "Pizza."]] },
+    "5": { card: "Sarah's school", cues: "Richard's school",
+      mine: [["Where is Sarah's school?", "It's in the countryside.", [["countryside", "country"]]],
+             ["How many classrooms does the school have?", "Six.", [["six", "6"]]],
+             ["How many students are there in the school?", "Fifty-seven.", [["fifty seven", "fifty-seven", "57"]]],
+             ["Does the school have a big playground?", "Yes, it's big.", [["yes", "big"]]],
+             ["What clubs does the school have?", "Art.", [["art"]]]],
+      yours: [["Where?", "Where is Richard's school?", [["where"], ["school"]], "In the city."],
+              ["How many classrooms?", "How many classrooms does the school have?", [["how many"], ["classroom"]], "Twelve."],
+              ["How many students?", "How many students are there in the school?", [["how many"], ["student"]], "One hundred."],
+              ["Playground?", "Does the school have a big playground?", [["playground"]], "No. It's small."],
+              ["Clubs?", "What clubs does the school have?", [["what"], ["club"]], "Art and science."]] }
+  };
+  Object.keys(BOOK2).forEach(function (t) { var b = BOOK2[t]; b.title = "Test " + t; b.pic = "t" + t + "-s2"; S2[t] = b; });
+  function draw(set, who) {
+    if (set.book) return '<img class="fl-img" loading="lazy" src="img/t' + set.book + "-s1" + (who === "c" ? "c" : "e") + '.jpg" alt="">';
+    return DRAW[set.kind](set[who]);
+  }
   function card(rows, title) {
     return '<div class="sp-card"><div class="sp-card-h">📇 ' + title + "</div>" + rows.map(function (r) {
       return "<div><b>" + r[0] + "</b><span>" + r[1] + "</span></div>";
@@ -272,7 +366,7 @@
       return "<div><b>" + (i + 1) + "</b><span>" + r[0] + "</span></div>";
     }).join("") + "</div>";
   }
-  window.SPK = { S1: S1, S2: S2, draw: function (set, who) { return DRAW[set.kind](set[who]); }, card: card, cueCard: cueCard,
+  window.SPK = { S1: S1, S2: S2, draw: draw, card: card, cueCard: cueCard,
     css: ".sp-pic{display:block;width:100%;max-width:640px;margin:8px auto;border-radius:10px;border:1px solid #cbd5e1;background:#fff}" +
       ".sp-card{max-width:520px;margin:8px auto;border:2px solid #1e88e5;border-radius:12px;background:#fff;overflow:hidden;font-size:1.05rem}" +
       ".sp-cue{border-color:#fb8c00}.sp-card-h{background:#e3f2fd;padding:8px 12px;font-weight:bold}.sp-cue .sp-card-h{background:#fff3e0}" +
