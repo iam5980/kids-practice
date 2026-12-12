@@ -205,38 +205,44 @@
     d: [["In my picture, the dog is white.", "In my picture, the dog is black.", [["black"]]],
         ["In my picture, there are some apples on the blanket.", "In my picture, there aren't any apples on the blanket.", [NOT]],
         ["In my picture, the girl is wearing a pink hat.", "In my picture, the girl isn't wearing a hat.", [NOT]],
-        ["In my picture, one bird is yellow and one bird is blue.", "In my picture, both birds are blue.", [["both", "two blue", "are blue", "all blue"]]]] };
+        ["In my picture, one bird is yellow and one bird is blue.", "In my picture, both birds are blue.", [["both", "two blue", "are blue", "all blue"]]],
+        ["In my picture, there is a duck on the pond.", "In my picture, there isn't a duck on the pond.", [NOT]]] };
   /* picture-book style versions of o1–o5 (replace the earlier SVG drawings) */
   S1.o1 = { title: "The birthday party", pics: { e: "sp-party-e", c: "sp-party-c" },
     ex: ["In my picture, the clock is round.", "In my picture, the clock is square."],
     d: [["In my picture, the balloons are yellow.", "In my picture, the balloons are green.", [["green"]]],
         ["In my picture, the girl is wearing a red dress.", "In my picture, the girl is wearing a purple dress.", [["purple"]]],
         ["In my picture, the boy has got glasses.", "In my picture, the boy hasn't got glasses.", [NOT]],
-        ["In my picture, the cat under the table is orange.", "In my picture, the cat under the table is white.", [["white"]]]] };
+        ["In my picture, the cat under the table is orange.", "In my picture, the cat under the table is white.", [["white"]]],
+        ["In my picture, the boy's present is blue.", "In my picture, the boy's present is red.", [["red"]]]] };
   S1.o2 = { title: "In the classroom", pics: { e: "sp-class-e", c: "sp-class-c" },
     ex: ["In my picture, the teacher is wearing a green jacket.", "In my picture, the teacher is wearing a red jacket."],
     d: [["In my picture, the teacher is wearing glasses.", "In my picture, the teacher isn't wearing glasses.", [NOT]],
         ["In my picture, there is a globe on the teacher's desk.", "In my picture, there isn't a globe on the teacher's desk.", [NOT]],
         ["In my picture, the boy's school bag is red.", "In my picture, the boy's school bag is blue.", [["blue"]]],
-        ["In my picture, it's sunny outside.", "In my picture, it's raining outside.", [["rain", "raining", "rainy", "cloudy", "grey", "gray"]]]] };
+        ["In my picture, it's sunny outside.", "In my picture, it's raining outside.", [["rain", "raining", "rainy", "cloudy", "grey", "gray"]]],
+        ["In my picture, the girl's pencil case is yellow.", "In my picture, the girl's pencil case is pink.", [["pink"]]]] };
   S1.o3 = { title: "At the beach", pics: { e: "sp-beach-e", c: "sp-beach-c" },
     ex: ["In my picture, the umbrella is pink.", "In my picture, the umbrella is purple."],
     d: [["In my picture, the girl is wearing a hat.", "In my picture, the girl isn't wearing a hat.", [NOT]],
         ["In my picture, the bucket is blue.", "In my picture, the bucket is green.", [["green"]]],
         ["In my picture, there is a boat on the sea.", "In my picture, there isn't a boat on the sea.", [NOT]],
-        ["In my picture, there aren't any clouds in the sky.", "In my picture, there are two clouds in the sky.", [["two", "2", "some"]]]] };
+        ["In my picture, there aren't any clouds in the sky.", "In my picture, there are two clouds in the sky.", [["two", "2", "some"]]],
+        ["In my picture, there is a crab on the rock.", "In my picture, there isn't a crab on the rock.", [NOT]]] };
   S1.o4 = { title: "In the living room", pics: { e: "sp-living-e", c: "sp-living-c" },
     ex: ["In my picture, the sofa is blue.", "In my picture, the sofa is red."],
     d: [["In my picture, there is a cat on the sofa.", "In my picture, there is a dog on the sofa.", [["dog"]]],
         ["In my picture, there is a lamp next to the sofa.", "In my picture, there isn't a lamp.", [NOT]],
         ["In my picture, there is a plant next to the sofa.", "In my picture, there isn't a plant.", [NOT]],
-        ["In my picture, the man has got a beard.", "In my picture, the man hasn't got a beard.", [NOT]]] };
+        ["In my picture, the man has got a beard.", "In my picture, the man hasn't got a beard.", [NOT]],
+        ["In my picture, the man is wearing a purple jumper.", "In my picture, the man is wearing a green jumper.", [["green"]]]] };
   S1.o5 = { title: "In the street", pics: { e: "sp-street-e", c: "sp-street-c" },
     ex: ["In my picture, the car is grey.", "In my picture, the car is purple."],
     d: [["In my picture, the girl's umbrella is purple.", "In my picture, the girl's umbrella is red.", [["red"]]],
         ["In my picture, the girl is wearing an orange coat.", "In my picture, the girl is wearing a green coat.", [["green"]]],
         ["In my picture, there is a dog next to the girl.", "In my picture, there isn't a dog.", [NOT]],
-        ["In my picture, there are two people at the bus stop.", "In my picture, there is one person at the bus stop.", [["one", "1", "only"]]]] };
+        ["In my picture, there are two people at the bus stop.", "In my picture, there is one person at the bus stop.", [["one", "1", "only"]]],
+        ["In my picture, the man at the bus stop is wearing a hat.", "In my picture, the man at the bus stop isn't wearing a hat.", [NOT]]] };
   /* ---------- Part 2 information exchange ---------- */
   var S2 = {
     o1: { title: "Best friends", art: "sp-o1-card", card: "Katy's best friend", cues: "Paul's best friend",
@@ -313,12 +319,14 @@
       d: [["In my picture, the woman is wearing glasses.", "In my picture, the woman isn't wearing glasses.", [NOT]],
           ["In my picture, the man has got a beard.", "In my picture, the man has got a moustache.", [["moustache", "mustache"]]],
           ["In my picture, the little girl has got short curly hair.", "In my picture, the little girl has got long straight hair.", [["long", "straight"]]],
-          ["In my picture, the man on the right has got a bottle, a bowl, a cup, a knife, a spoon and a fork.", "In my picture, the man on the right has got a bottle, a bowl and a cup.", [NOT.concat(["only", "just", "bowl and a cup", "bowl and cup"])]]] },
+          ["In my picture, the man on the right has got a bottle, a bowl, a cup, a knife, a spoon and a fork.", "In my picture, the man on the right has got a bottle, a bowl and a cup.", [NOT.concat(["only", "just", "bowl and a cup", "bowl and cup"])]],
+          ["In my picture, the tablecloth is white.", "In my picture, the tablecloth is purple.", [["purple", "lilac", "blue", "pink"]]]] },
     "3": { ex: ["In my picture, there are three fish.", "In my picture, there are four fish."],
       d: [["In my picture, the whale is blue.", "In my picture, the whale is grey.", [["grey", "gray", "silver"]]],
           ["In my picture, there's treasure in the chest.", "In my picture, there isn't any treasure in the chest.", [NOT.concat(["empty"])]],
           ["In my picture, there is a ship.", "In my picture, there is a boat.", [["boat"]]],
-          ["In my picture, there are six shells.", "In my picture, there are two shells.", [["two", "2"]]]] },
+          ["In my picture, there are six shells.", "In my picture, there are two shells.", [["two", "2"]]],
+          ["In my picture, there is a dolphin.", "In my picture, there isn't a dolphin.", [NOT]]] },
     "4": { ex: ["In my picture, the woman is holding two cups of tea.", "In my picture, the woman is holding two glasses of lemonade."],
       d: [["In my picture, the woman isn't wearing glasses.", "In my picture, the woman is wearing glasses.", [["is wearing", "she's wearing", "has got", "has glasses", "wears"]]],
           ["In my picture, there isn't any water in the pool.", "In my picture, there is water in the pool.", [["is water", "there's water", "has water", "some water", "full of water", "is some water"]]],
@@ -329,7 +337,8 @@
       d: [["In my picture, the woman has got a stomachache.", "In my picture, the woman has got a headache.", [["headache", "head"]]],
           ["In my picture, the girl has got an earache.", "In my picture, the girl has got a temperature.", [["temperature", "fever"]]],
           ["In my picture, the doctor is standing next to the girl.", "In my picture, the doctor is standing next to the woman.", [["woman", "lady", "mother", "mum"]]],
-          ["In my picture, there are flowers on the table.", "In my picture, there are two magazines on the table.", [["magazine", "book"]]]] }
+          ["In my picture, there are flowers on the table.", "In my picture, there are two magazines on the table.", [["magazine", "book"]]],
+          ["In my picture, the woman behind the girl isn't carrying a bag.", "In my picture, the woman behind the girl is carrying a yellow bag.", [["bag", "yellow"]]]] }
   };
   Object.keys(BOOK1).forEach(function (t) { var b = BOOK1[t]; b.title = "Test " + t; b.book = t; S1[t] = b; });
   var BOOK2 = {
