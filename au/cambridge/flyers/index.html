@@ -1665,7 +1665,7 @@ function items(t, part) {
       break;
     case "S2":
       (function () {
-        var P = SPK.S2[t], c1 = P.pic ? '<p class="fl-tip">📇 Your card: the left table tells you about <b>' + P.card + "</b>.</p>" + img(P.pic) : SPK.card(P.info, P.card), c2 = P.pic ? '<p class="fl-tip">❓ Now use the right table to ask about <b>' + P.cues + "</b>.</p>" + img(P.pic) : SPK.cueCard(P.yours, P.cues);
+        var P = SPK.S2[t], c1 = P.pic ? '<p class="fl-tip">📇 Your card: the left table tells you about <b>' + P.card + "</b>.</p>" + img(P.pic) : SPK.card(P.info, P.card, P.art), c2 = P.pic ? '<p class="fl-tip">❓ Now use the right table to ask about <b>' + P.cues + "</b>.</p>" + img(P.pic) : SPK.cueCard(P.yours, P.cues, P.art);
         P.mine.forEach(function (x, k) {
           add({ kind: "say", st: P.title, q: "Answer the examiner's questions about " + P.card + ".",
             say: (k === 0 ? "Now I'm going to ask you some questions about " + P.card + ". " : "") + x[0], a: x[1], points: x[2], need: 1, ctx: c1 });

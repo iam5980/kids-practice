@@ -199,9 +199,16 @@
           ["In my picture, the woman is carrying an umbrella.", "In my picture, the woman is carrying a bag.", [["bag"]]],
           ["In my picture, the dog is in the street.", "In my picture, the dog is in the car.", [["car"]]]] }
   };
+  /* picture-book style set made with Canva AI (examiner = original, child = edited copy) */
+  S1.o6 = { title: "The picnic", pics: { e: "sp-picnic-e", c: "sp-picnic-c" },
+    ex: ["In my picture, the kite is blue.", "In my picture, the kite is orange."],
+    d: [["In my picture, the dog is white.", "In my picture, the dog is black.", [["black"]]],
+        ["In my picture, there are some apples on the blanket.", "In my picture, there aren't any apples on the blanket.", [NOT]],
+        ["In my picture, the girl is wearing a pink hat.", "In my picture, the girl isn't wearing a hat.", [NOT]],
+        ["In my picture, one bird is yellow and one bird is blue.", "In my picture, both birds are blue.", [["both", "two blue", "are blue", "all blue"]]]] };
   /* ---------- Part 2 information exchange ---------- */
   var S2 = {
-    o1: { title: "Best friends", card: "Katy's best friend", cues: "Paul's best friend",
+    o1: { title: "Best friends", art: "sp-o1-card", card: "Katy's best friend", cues: "Paul's best friend",
       info: [["Name", "Emma"], ["Age", "11"], ["Lives", "in a flat near the park"], ["Likes", "playing volleyball"], ["Pet", "a rabbit"]],
       mine: [["What's the name of Katy's best friend?", "Her name is Emma.", [["emma"]]],
              ["How old is she?", "She's eleven.", [["eleven", "11"]]],
@@ -353,16 +360,17 @@
   };
   Object.keys(BOOK2).forEach(function (t) { var b = BOOK2[t]; b.title = "Test " + t; b.pic = "t" + t + "-s2"; S2[t] = b; });
   function draw(set, who) {
+    if (set.pics) return '<img class="fl-img" loading="lazy" src="img/' + set.pics[who === "c" ? "c" : "e"] + '.jpg" alt="">';
     if (set.book) return '<img class="fl-img" loading="lazy" src="img/t' + set.book + "-s1" + (who === "c" ? "c" : "e") + '.jpg" alt="">';
     return DRAW[set.kind](set[who]);
   }
-  function card(rows, title) {
-    return '<div class="sp-card"><div class="sp-card-h">📇 ' + title + "</div>" + rows.map(function (r) {
+  function card(rows, title, art) {
+    return (art ? '<img class="fl-img" loading="lazy" src="img/' + art + '.jpg" alt="">' : "") + '<div class="sp-card"><div class="sp-card-h">📇 ' + title + "</div>" + rows.map(function (r) {
       return "<div><b>" + r[0] + "</b><span>" + r[1] + "</span></div>";
     }).join("") + "</div>";
   }
-  function cueCard(rows, title) {
-    return '<div class="sp-card sp-cue"><div class="sp-card-h">❓ Ask about ' + title + "</div>" + rows.map(function (r, i) {
+  function cueCard(rows, title, art) {
+    return (art ? '<img class="fl-img" loading="lazy" src="img/' + art + '.jpg" alt="">' : "") + '<div class="sp-card sp-cue"><div class="sp-card-h">❓ Ask about ' + title + "</div>" + rows.map(function (r, i) {
       return "<div><b>" + (i + 1) + "</b><span>" + r[0] + "</span></div>";
     }).join("") + "</div>";
   }
