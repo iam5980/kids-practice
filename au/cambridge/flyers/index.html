@@ -1510,7 +1510,8 @@ AppCore.injectCSS(); KidKit.injectCSS();
 (function () { var st = document.createElement("style"); st.textContent = SPK.css +
   ".fl-cmp{background:#fffdf3;border:2px solid #f59e0b;border-radius:12px;padding:12px;margin:10px 0}.fl-cmp-l{margin-top:8px;font-weight:600}" +
   ".fl-cmp-t{font-size:1.1rem;line-height:1.8}.fl-miss{background:#fde68a;border-radius:4px;padding:0 3px}.fl-extra{background:#bfdbfe;border-radius:4px;padding:0 3px}" +
-  ".fl-cmp-tip{margin-top:8px;background:#fef3c7;border-radius:8px;padding:6px 10px}"; document.head.appendChild(st); })();
+  ".fl-cmp-tip{margin-top:8px;background:#fef3c7;border-radius:8px;padding:6px 10px}" +
+  ".sp-two{display:grid;grid-template-columns:1fr 1fr;gap:8px}@media(max-width:700px){.sp-two{grid-template-columns:1fr}}.sp-diff li{margin:6px 0;line-height:1.5}"; document.head.appendChild(st); })();
 var D = window.FLY, KEY = "au-cambridge-flyers", EXAM = "2027-01-16";
 var APP = document.getElementById("app");
 var esc = AppCore.esc, el = AppCore.el, btn = AppCore.btn, shuffle = AppCore.shuffle;
@@ -1648,13 +1649,17 @@ function items(t, part) {
     case "S1":
       (function () {
         var P = SPK.S1[t];
-        var c = '<p class="fl-tip">👀 This is <b>your</b> picture. The examiner\'s picture is different. Listen, then tell the examiner what is different in your picture. Start with <b>In my picture …</b></p>' + SPK.draw(P, "c") +
-          '<details class="fl-story"><summary>👩‍🏫 The examiner\'s picture (look after you answer)</summary>' + SPK.draw(P, "e") + "</details>";
+        var c = '<p class="fl-tip">👀 This is <b>your</b> picture. The examiner has a different picture. Listen, then tell the examiner what is different in your picture. Start with <b>In my picture …</b></p>' + SPK.draw(P, "c");
+        var rv = '<div class="fl-cmp"><b>✅ Part 1 finished! Look at both pictures now.</b><div class="sp-two"><div><div class="fl-cmp-l">👩‍🏫 Examiner\'s picture</div>' + SPK.draw(P, "e") +
+          '</div><div><div class="fl-cmp-l">🧒 Your picture</div>' + SPK.draw(P, "c") + "</div></div>" +
+          '<div class="fl-cmp-l">The differences</div><ol class="sp-diff"><li><i>(example)</i> 👩‍🏫 ' + esc(P.ex[0]) + "<br>🧒 " + esc(P.ex[1]) + "</li>" +
+          P.d.map(function (x) { return "<li>👩‍🏫 " + esc(x[0]) + "<br>🧒 " + esc(x[1]) + "</li>"; }).join("") + "</ol></div>";
         var exA = P.ex[0].replace("In my picture, ", "in my picture, "), exB = P.ex[1].replace("In my picture", "In your picture");
         P.d.forEach(function (x, k) {
           add({ kind: "say", st: P.title, q: "Find the differences · " + P.title,
             say: (k === 0 ? "Here are two pictures. My picture is different from your picture. For example, " + exA + " " + exB + " Now you tell me. " : "") + x[0],
-            a: x[1], points: x[2], need: 1, ctx: c });
+            a: x[1], points: x[2], need: 1, ctx: c,
+            look: k === 0 ? SPK.draw(P, "e") : "", review: k === P.d.length - 1 ? rv : "" });
         });
       })();
       break;
@@ -1810,6 +1815,15 @@ function render(box, it, done) {
   } else if (it.kind === "say") {
     slot.innerHTML = AppCore.WEBVIEW_NOTICE;
     slot.appendChild(el("div", "fl-q", esc(it.q)));
+    if (it.look) {
+      var lk = el("div", "fl-cmp", "<b>👩‍🏫 This is my picture (the examiner's).</b> Look carefully! I will keep it when I finish talking." + it.look);
+      slot.appendChild(lk);
+      var hid = false, hide = function () {
+        if (hid) return; hid = true;
+        lk.innerHTML = "<b>👩‍🏫 The examiner has the picture now.</b> Look at <b>your</b> picture above, listen and answer.";
+      };
+      setTimeout(hide, 25000);
+    }
     if (it.say) {
       var sb = el("div", "sp-say");
       sb.innerHTML = "👩‍🏫 <b>Examiner:</b> <span class='sp-hidden' title='tap to read'>" + esc(it.say) + "</span>";
@@ -1818,7 +1832,8 @@ function render(box, it, done) {
       sr.appendChild(btn("🔊 Say it again", "ac-ghost", function () { AppCore.speak(it.say); }));
       sr.appendChild(btn("🐢 Slowly", "ac-ghost", function () { AppCore.speak(it.say, { rate: 0.7 }); }));
       sb.appendChild(sr); slot.appendChild(sb);
-      AppCore.speak(it.say);
+      var t0 = Date.now();
+      AppCore.speak(it.say, it.look ? { onDone: function () { setTimeout(hide, Math.max(1500, 8000 - (Date.now() - t0))); } } : undefined);
     }
     var w5 = el("div"); slot.appendChild(w5);
     var ap5 = false;
@@ -1826,6 +1841,7 @@ function render(box, it, done) {
       onResult: function (ok, g) {
         slot.appendChild(compareBox(g, it.a));
         if (it.rec) slot.appendChild(recordRow(it.a));
+        if (it.review) slot.insertAdjacentHTML("beforeend", it.review);
         if (it.after) { slot.appendChild(el("div", "sp-say", "👩‍🏫 <b>Examiner:</b> " + esc(it.after))); AppCore.speak(it.after); }
         done(ok, g, it.a, ap5);
       }, onAppeal: function () { ap5 = true; } });
