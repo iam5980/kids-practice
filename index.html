@@ -486,17 +486,17 @@ function showEggs(kid,c){
     m.addEventListener("click",function(ev){if(ev.target===m&&m.querySelector(".hm-x").style.visibility==="visible")close()});
   })});
 }
-/* 🧬 融合機：選兩隻夥伴融合成新的精靈。代價：可用點數 300（和扭蛋共用 kp-gacha-<kid>.spent），兩隻各少 1 隻（只剩 1 隻的不能用）。
+/* 🧬 融合機：選兩隻夥伴融合成新的精靈。代價：可用點數 300（和扭蛋共用 kp-gacha-<kid>.spent），原本的兩隻夥伴都會保留、數量不變。
    第一隻決定顏色和特徵，第二隻決定耳朵和肚子顏色；順序不同會變成不同的精靈。結果存在 kp-dex-<kid> 的 "f:A+B"。 */
 var FUSE_COST=300;
-function fuCan(D,dx){return D.list.filter(function(x){var h=dx[x[0]];return h&&h.n>=2})}
+function fuCan(D,dx){return D.list.filter(function(x){var h=dx[x[0]];return h&&h.n>=1})}
 function showFuse(kid,c){
   var el=document.getElementById("fuse"),D=window.SiteDex;if(!el||!D||!D.def)return;
   var dx=D.read(kid),av=Math.max(0,gPoints(kid)-gLoad(kid).spent),fus=D.fusions(kid),can=fuCan(D,dx);
   el.innerHTML='<details class="pcard gacha" style="--c:'+c+'"'+(el.dataset.open?' open':'')+'><summary style="cursor:pointer;font-weight:700">🧬 融合機　<span class="sm">已融合 '+fus.length+' 種・可以放進去的夥伴 '+can.length+' 種</span></summary>'+
     '<p class="sm" style="margin:6px 0">選兩隻夥伴放進融合機，就會變出一隻全新的「融合精靈」！第一隻決定<b>顏色和特徵</b>，第二隻決定<b>耳朵和肚子顏色</b>，順序換過來會變成不同的精靈。融合精靈比原本的夥伴強一點，也可以派去對戰。</p>'+
-    '<p class="sm" style="margin:0 0 6px">💰 每次融合：扣 <b>'+FUSE_COST+' 點</b>，兩隻夥伴<b>各少 1 隻</b>（要有 2 隻以上才能放進去，數量變少時星級可能會掉）。目前可用點數 ⭐ '+av+'。</p>'+
-    (can.length<2?'<p class="sm" style="color:#c0392b">需要至少兩種夥伴各有 2 隻以上才能融合，再多做練習抓夥伴吧！</p>':av<FUSE_COST?'<p class="sm" style="color:#c0392b">點數還差 '+(FUSE_COST-av)+' 點。</p>':'')+
+    '<p class="sm" style="margin:0 0 6px">💰 每次融合：扣 <b>'+FUSE_COST+' 點</b>，放進去的兩隻夥伴<b>不會減少</b>，原本的星級也不變。目前可用點數 ⭐ '+av+'。</p>'+
+    (can.length<2?'<p class="sm" style="color:#c0392b">需要至少抓到兩種夥伴才能融合，再多做練習抓夥伴吧！</p>':av<FUSE_COST?'<p class="sm" style="color:#c0392b">點數還差 '+(FUSE_COST-av)+' 點。</p>':'')+
     '<button type="button" class="gbtn" id="fuGo"'+(can.length>=2&&av>=FUSE_COST?'':' disabled')+'>🧬 開始融合</button></details>';
   var det=el.querySelector("details");det.addEventListener("toggle",function(){el.dataset.open=det.open?"1":""});
   document.getElementById("fuGo").addEventListener("click",function(){fuPick(kid,c)});
@@ -519,10 +519,9 @@ function fuPick(kid,c){
 }
 function fuDo(kid,c,a,b,fid){
   var D=window.SiteDex,g=gLoad(kid);if(gPoints(kid)-g.spent<FUSE_COST)return;
-  var dx=D.read(kid);if(!dx[a[0]]||dx[a[0]].n<2||!dx[b[0]]||dx[b[0]].n<2)return;
+  var dx=D.read(kid);if(!dx[a[0]]||!dx[b[0]])return;
   g.spent+=FUSE_COST;gSave(kid,g);
   var shiny=Math.random()<((dx[a[0]].s>0&&dx[b[0]].s>0)?0.5:1/15);
-  dx[a[0]].n--;dx[b[0]].n--;
   var h=dx[fid]||{n:0,d:new Date().toISOString().slice(0,10),s:0,g:0},first=!dx[fid],before=D.stage(h.n);h.n++;if(shiny)h.s=(h.s||0)+1;dx[fid]=h;D.save(kid,dx);
   var after=D.stage(h.n),x=D.def(fid);
   var m=document.createElement("div");m.className="hm-mask";m.style.setProperty("--c",c);
@@ -533,7 +532,7 @@ function fuDo(kid,c,a,b,fid){
     m.querySelector(".fu-anim").innerHTML='<div class="eg-big eg-pop">'+D.svg(fid,false,{stage:after,shiny:shiny})+'</div>';
     m.querySelector("#fuT").innerHTML='<span style="color:'+D.rareColor[x[2]]+'">'+D.rarity[x[2]]+'</span>　🧬 融合成功！';
     m.querySelector("#fuMsg").innerHTML='<h3 style="margin:4px 0">'+(shiny?'✨閃亮 ':'')+x[1]+'</h3>'+(first?'🎉 全新的融合精靈加入圖鑑！':'同一組又融合一次（第 '+h.n+' 隻）')+
-      (after>before?'<br>✨ <b>進化了！</b>':'')+'<br>'+a[1]+' 剩 '+dx[a[0]].n+' 隻、'+b[1]+' 剩 '+dx[b[0]].n+' 隻・扣 '+FUSE_COST+' 點';
+      (after>before?'<br>✨ <b>進化了！</b>':'')+'<br>'+a[1]+' 和 '+b[1]+' 都還在・扣 '+FUSE_COST+' 點';
     var bt=m.querySelector(".hm-x");bt.style.visibility="visible";bt.onclick=close;
   },1700);
 }
