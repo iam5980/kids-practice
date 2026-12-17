@@ -1493,7 +1493,7 @@ var KidKit = (function () {
 
 /* ===== Audrey · Grammar Final (Grammar 3 · Pathway) — Unit 2 (p.14–23) + Unit 4 (p.34–43) ===== */
 var APP = {key: "au-grammar-1151-final", title: "✏️ Audrey's Grammar Final", sub: "Grammar 3 · Unit 2 + Unit 4 · defeat every boss, then beat the Final Boss!",
-  scope: "Unit 2 (p.14–23): What do you do? · Where do you work? · Why do you like your job? · When…? · Simple present vs. present continuous. Unit 4 (p.34–43): What's the weather like? · Going to (affirmative, negative, questions, question words) · Let's talk. + Pop Quiz Fix-Up (Unit 4 pop quiz mistakes).",
+  scope: "Unit 2 (p.14–23): What do you do? · Where do you work? · Why do you like your job? · When…? · Simple present vs. present continuous. Unit 4 (p.37–43, final scope): Going to (affirmative, negative, questions, question words) · Let's talk. + Pop Quiz Fix-Up (Unit 4 pop quiz mistakes).",
   flipHint: "Match each word with its meaning. Flip two cards at a time!", mockScramble: 4, race: true};
 var LESSONS = [
   {id: "JB", name: "What do you do? / Where do you work?", icon: "👩‍🚒", boss: "Job Jumbler"},
@@ -1847,6 +1847,14 @@ var ORAL = [
 /* ===== App code ===== */
 AppCore.injectCSS(); KidKit.injectCSS();
 (function () { var st = document.createElement("style"); st.textContent = ".hs-word{padding:12px 14px;margin:8px 0}.hs-wtop{font-size:1.15em}.hs-zh{color:#fbbf24;font-weight:700;margin-left:4px}.hs-word .explain{margin:6px 0;opacity:.95}.hs-sent{font-style:italic;opacity:.9}.hs-sent u{text-decoration-thickness:2px}"; document.head.appendChild(st); })();
+/* Final scope (2026 Fall Final Review Outline): Unit 2 p.14–23, Unit 4 p.37–43. "What's the weather like?" is on p.35–36, so that level is dropped. */
+(function (OUT) {
+  function keep(x) { return OUT.indexOf(x.L || x.id) < 0; }
+  LESSONS = LESSONS.filter(keep); BANK = BANK.filter(keep); ORAL = ORAL.filter(keep);
+  OUT.forEach(function (k) { delete VOCAB[k];
+    if (typeof TVOCAB !== "undefined") delete TVOCAB[k];
+    if (typeof SORTS !== "undefined") delete SORTS[k]; });
+})(["WE"]);
 var KEY = APP.key, MAPKEY = KEY + "-map";
 var root = document.getElementById("app");
 var esc = AppCore.esc, el = AppCore.el;
