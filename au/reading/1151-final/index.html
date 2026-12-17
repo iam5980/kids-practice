@@ -1493,13 +1493,13 @@ var KidKit = (function () {
 
 /* ===== Audrey · Reading Final (Reading 3.1) — scope from the Final Vocabulary booklet (Weeks 9–16) ===== */
 var APP = {key: "au-reading-1151-final", title: "📖 Audrey's Reading Final", sub: "Reading 3.1 · 3 stories + word work · defeat every boss, then beat the Final Boss!",
-  scope: "When Charlie McButton Lost Power (p.28–45); Prudy's Problem and How She Solved It (p.275–289) + its worksheets (compound words, irregular plurals, final -le, draw conclusions); Writing an Email (p.260–263).",
+  scope: "When Charlie McButton Lost Power (p.28–45); Prudy's Problem and How She Solved It (p.275–289) + its worksheets (compound words, irregular plurals, final -le, draw conclusions). Email words kept only because they are on the teacher's W9–W16 Reading vocabulary list. Includes genre questions (Final Review Outline: vocabulary, story content, genre).",
   flipHint: "Match each word with its meaning. Flip two cards at a time!", mockEvid: 2, mockScramble: 2};
 var LESSONS = [
   {id: "CB", name: "When Charlie McButton Lost Power", icon: "⚡", boss: "Blackout Beast"},
   {id: "PP", name: "Prudy's Problem", icon: "🧸", boss: "Clutter Monster"},
   {id: "SK", name: "Prudy Word Work", icon: "🔤", boss: "Plural Pirate"},
-  {id: "EM", name: "Writing an Email", icon: "✉️", boss: "Spam Goblin"}
+  {id: "EM", name: "Email Words (W9–W16 vocabulary)", icon: "✉️", boss: "Spam Goblin"}
 ];
 var VOCAB = {
   CB: [], PP: [], EM: [],
@@ -1526,6 +1526,10 @@ var BANK = [
   /* ---------- When Charlie McButton Lost Power ---------- */
   {L:"CB",ty:"mc",q:"Who wrote When Charlie McButton Lost Power?",a:"Suzanne Collins",w:["Mike Lester","Carey Armstrong-Ellis"]},
   {L:"CB",ty:"mc",q:"Who drew the pictures (illustrator) for the story?",a:"Mike Lester",w:["Suzanne Collins","Joe Hayes"]},
+  {L:"CB",ty:"mc",q:"What does “genre” mean?",a:"the kind or type of a story or text",w:["the main character","the last page of a book"]},
+  {L:"CB",ty:"mc",q:"When Charlie McButton Lost Power is written with rhyming lines. What genre is it?",a:"a narrative poem",w:["a science article","a letter"]},
+  {L:"CB",ty:"tf",q:"A narrative poem tells a story, and its lines often rhyme.",a:true},
+  {L:"CB",ty:"tf",q:"When Charlie McButton Lost Power is a nonfiction article with facts about electricity.",a:false,exp:"It is a narrative poem that tells a funny story about Charlie."},
   {L:"CB",ty:"mc",q:"What kind of writing is When Charlie McButton Lost Power?",a:"a narrative poem that tells a funny story",w:["a nonfiction science article","a letter to a friend"]},
   {L:"CB",ty:"mc",q:"What things did Charlie like?",a:"handsets, bots and computer games",w:["clay, books and songs","dolls and alphabet blocks"]},
   {L:"CB",ty:"mc",q:"Why did Charlie's power go out?",a:"A lightning bolt struck an electrical tower.",w:["Charlie broke the TV.","His mom turned off the lights."]},
@@ -1857,6 +1861,15 @@ var ORAL = [
 /* ===== App code ===== */
 AppCore.injectCSS(); KidKit.injectCSS();
 (function () { var st = document.createElement("style"); st.textContent = ".hs-word{padding:12px 14px;margin:8px 0}.hs-wtop{font-size:1.15em}.hs-zh{color:#fbbf24;font-weight:700;margin-left:4px}.hs-word .explain{margin:6px 0;opacity:.95}.hs-sent{font-style:italic;opacity:.9}.hs-sent u{text-decoration-thickness:2px}"; document.head.appendChild(st); })();
+/* Final scope (2026 Fall Final Review Outline): drop lessons outside the teacher's scope */
+(function (OUT) {
+  function keep(x) { return OUT.indexOf(x.L || x.id) < 0; }
+  LESSONS = LESSONS.filter(keep); BANK = BANK.filter(keep); ORAL = ORAL.filter(keep);
+  if (typeof HARD !== "undefined" && HARD.filter) HARD = HARD.filter(keep);
+  OUT.forEach(function (k) { delete VOCAB[k];
+    if (typeof TVOCAB !== "undefined") delete TVOCAB[k];
+    if (typeof SORTS !== "undefined") delete SORTS[k]; });
+})([]);
 var KEY = APP.key, MAPKEY = KEY + "-map";
 var root = document.getElementById("app");
 var esc = AppCore.esc, el = AppCore.el;

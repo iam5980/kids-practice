@@ -1493,7 +1493,7 @@ var KidKit = (function () {
 
 /* ===== Audrey · Science Final · A Closer Look 2 — scope from the lesson recordings  ===== */
 var APP = {key: "au-science-1151-final", title: "🔬 Audrey's Science Final", sub: "A Closer Look · 5 lessons · defeat every boss, then beat the Final Boss!",
-  scope: "Ch1 L3 Animals and Their Parts; Ch1 L4 Classifying Animals; Ch2 L1 Plant Life Cycles; Ch2 L2 Animal Life Cycles; Ch2 L3 From Parents to Young (from the lesson recordings)."};
+  scope: "Ch1 L3 Animals and Their Parts; Ch1 L4 Classifying Animals; Ch2 L1 Plant Life Cycles; Ch2 L2 Animal Life Cycles. Final scope: L3 p.42–49, L4 p.52–61, L1 p.68–77, L2 p.82–87 (from the lesson recordings)."};
 var LESSONS = [
   {id: "AP", name: "Animals and Their Parts", icon: "🦁", boss: "Claw Critter"},
   {id: "CA", name: "Classifying Animals", icon: "🐢", boss: "Backbone Beast"},
@@ -2028,6 +2028,15 @@ var ORAL = [
 /* ===== App code ===== */
 AppCore.injectCSS(); KidKit.injectCSS();
 (function () { var st = document.createElement("style"); st.textContent = ".hs-word{padding:12px 14px;margin:8px 0}.hs-wtop{font-size:1.15em}.hs-zh{color:#fbbf24;font-weight:700;margin-left:4px}.hs-word .explain{margin:6px 0;opacity:.95}.hs-sent{font-style:italic;opacity:.9}.hs-sent u{text-decoration-thickness:2px}"; document.head.appendChild(st); })();
+/* Final scope (2026 Fall Final Review Outline): drop lessons outside the teacher's scope */
+(function (OUT) {
+  function keep(x) { return OUT.indexOf(x.L || x.id) < 0; }
+  LESSONS = LESSONS.filter(keep); BANK = BANK.filter(keep); ORAL = ORAL.filter(keep);
+  if (typeof HARD !== "undefined" && HARD.filter) HARD = HARD.filter(keep);
+  OUT.forEach(function (k) { delete VOCAB[k];
+    if (typeof TVOCAB !== "undefined") delete TVOCAB[k];
+    if (typeof SORTS !== "undefined") delete SORTS[k]; });
+})(["PY"]);
 var KEY = APP.key, MAPKEY = KEY + "-map";
 var root = document.getElementById("app");
 var esc = AppCore.esc, el = AppCore.el;
