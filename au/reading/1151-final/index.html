@@ -1493,7 +1493,7 @@ var KidKit = (function () {
 
 /* ===== Audrey · Reading Final (Reading 3.1) — scope from the Final Vocabulary booklet (Weeks 9–16) ===== */
 var APP = {key: "au-reading-1151-final", title: "📖 Audrey's Reading Final", sub: "Reading 3.1 · 3 stories + word work · defeat every boss, then beat the Final Boss!",
-  scope: "When Charlie McButton Lost Power (p.28–45); Prudy's Problem and How She Solved It (p.275–289) + its worksheets (compound words, irregular plurals, final -le, draw conclusions). Email words kept only because they are on the teacher's W9–W16 Reading vocabulary list. Includes genre questions (Final Review Outline: vocabulary, story content, genre).",
+  scope: "When Charlie McButton Lost Power (p.28–45); Prudy's Problem and How She Solved It (p.275–289) + its worksheets (compound words, irregular plurals, final -le, draw conclusions). Email words kept only because they are on the teacher's W9–W16 Reading vocabulary list. Includes genre questions (Charlie McButton: narrative poem; Prudy: fantasy, textbook p.274) (Final Review Outline: vocabulary, story content, genre).",
   flipHint: "Match each word with its meaning. Flip two cards at a time!", mockEvid: 2, mockScramble: 2};
 var LESSONS = [
   {id: "CB", name: "When Charlie McButton Lost Power", icon: "⚡", boss: "Blackout Beast"},
@@ -1586,6 +1586,15 @@ var BANK = [
   {L:"CB",ty:"scramble",q:"Build the sentence from the story.",a:"His whole world lost power.",extra:["plug"]},
   {L:"CB",ty:"scramble",q:"Build the sentence from the story.",a:"Charlie McButton forgot to be bored.",extra:["happy"]},
   /* ---------- Prudy's Problem ---------- */
+  {L:"PP",ty:"mc",q:"What genre is Prudy's Problem and How She Solved It?",a:"fantasy",w:["realistic fiction","a narrative poem"],exp:"Genre box (p.274): A fantasy includes make-believe events. Look for situations that could not happen."},
+  {L:"PP",ty:"mc",q:"A fantasy includes…",a:"make-believe events",w:["only true facts","rhyming lines in every sentence"],exp:"A fantasy includes make-believe events."},
+  {L:"PP",ty:"mc",q:"Which event in Prudy's Problem could NOT happen in real life?",a:"Her room exploded with an enormous BANG because it was too full.",w:["She visited a rock collection.","Her dad tried to mow the lawn."],exp:"A room exploding from too much stuff is make-believe, so the story is a fantasy."},
+  {L:"PP",ty:"mc",q:"When you read a fantasy, what should you look for?",a:"situations that could not happen",w:["dates and numbers","words that rhyme"]},
+  {L:"PP",ty:"tf",q:"Prudy's Problem is a fantasy because some events could not really happen.",a:true},
+  {L:"PP",ty:"tf",q:"Prudy's Problem and When Charlie McButton Lost Power are the same genre.",a:false,exp:"Prudy's Problem is a fantasy. When Charlie McButton Lost Power is a narrative poem."},
+  {L:"PP",ty:"mc",q:"Question of the Week: When is it time to find a solution?",a:"when a problem starts to cause trouble for you and others",w:["when everything is neat and tidy","when you start a new collection"],exp:"Prudy found a solution after her room exploded and everyone had trouble with her stuff."},
+  {L:"PP",ty:"mc",q:"Think Critically: This author seems to like lists. Why do you think the author uses lists?",a:"to show how many things Prudy collected",w:["to teach how to write a shopping list","to show the days of the week"],exp:"The long lists (ribbons, shoelaces, postcards…) show that Prudy collected everything."},
+  {L:"PP",ty:"mc",q:"Think Critically (p.280): Why did Prudy's mom tell her she had to face her problem?",a:"Her mom could no longer get through the living room because of all the stuff.",w:["Her mom wanted to start a collection too.","Prudy forgot to feed her mice."],exp:"It got to be too much for her mom, who could no longer navigate the living room."},
   {L:"PP",ty:"mc",q:"Who wrote and illustrated Prudy's Problem and How She Solved It?",a:"Carey Armstrong-Ellis",w:["Suzanne Collins","Mike Lester"]},
   {L:"PP",ty:"mc",q:"What is the big idea of the story?",a:"You have to be creative to solve problems.",w:["Never collect anything.","Museums are boring."]},
   {L:"PP",ty:"mc",q:"Why did Prudy seem like a normal little girl?",a:"She had a sister, a dog, two white mice, a mom and dad and her own room.",w:["She never collected anything.","She lived in a museum."]},
