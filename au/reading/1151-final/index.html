@@ -16,6 +16,7 @@ body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,sans-serif;font-size:1
 .hs-opts{display:flex;flex-direction:column;gap:8px}.hs-tf{flex-direction:row}.hs-tf .hs-opt{flex:1;text-align:center;font-weight:800}
 .hs-opt{font:inherit;text-align:left;min-height:54px;padding:10px 14px;border-radius:12px;border:2px solid #38bdf8;background:rgba(56,189,248,.08);color:inherit;cursor:pointer;touch-action:manipulation}
 .hs-ctx{margin:6px 0 10px;padding:10px;border-radius:12px;background:rgba(56,189,248,.10);font-size:.95rem;overflow-x:auto}.hs-ctx table{border-collapse:collapse;width:100%}.hs-ctx td,.hs-ctx th{border:1px solid rgba(148,163,184,.6);padding:3px 4px;text-align:center;font-size:.78rem;line-height:1.25}.hs-ctx p{margin:4px 0}.hs-opt.hs-sel{background:#0ea5e9;border-color:#0ea5e9;color:#fff}.hs-words{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.hs-words .hs-opt{min-height:48px}
+.hs-path{margin:8px 0 12px;padding:12px 14px;border-radius:14px;background:rgba(250,204,21,.12);border:2px solid rgba(250,204,21,.5);line-height:1.6}.hs-notes ul{margin:0;padding-left:1.2em}.hs-notes li{margin:6px 0;line-height:1.55}
 .hs-opt.hs-ok{background:#16a34a;border-color:#16a34a;color:#fff}.hs-opt.hs-bad{background:#dc2626;border-color:#dc2626;color:#fff}
 .hs-next{margin-top:10px}
 .ac-bar{background:#0b1730!important}
@@ -1921,7 +1922,7 @@ BANK = BANK.concat([
   {L:"CB",src:"ts",ty:"tf",q:"Charlie hated playing games with Isabel Jane.",a:false},
   {L:"CB",src:"ts",ty:"tf",q:"Charlie was sad when the power came back on.",a:false},
   {L:"CB",src:"ts",ty:"tf",q:"They pretended to be a wizard and a troll.",a:true},
-  {L:"CB",src:"ts",ty:"match",title:"D: Name the things in the story.",t:"The thing that lost power (yellow): ___ · The thing Isabel Jane hid in (green): ___ · The thing Charlie and Isabel Jane used for a fort (purple): ___",a:["house","tub","quilt"],bank:["house","tub","quilt","bed","box"]},
+  {L:"CB",src:"ts",ty:"match",title:"D: Name the things in the story.",t:"The thing that lost power: ___ · The thing Isabel Jane hid in: ___ · The thing they used for a fort: ___",a:["🏠 house","🛁 tub","🧺 quilt"],bank:["🏠 house","🛁 tub","🧺 quilt","🛏️ bed","📦 box"]},
   {L:"CB",src:"ts",ty:"mc",q:"When did the power come back on at Charlie's house?",a:"at night",w:["in the morning","in the afternoon"]},
   {L:"CB",src:"ts",ty:"open",q:"What did Charlie learn at the end of the story? Answer with a complete sentence.",a:"Charlie learned he can play with Isabel Jane and have fun without power.",points:[["isabel","sister"],["play","fun"],["without power","no power","without electricity"]],need:2},
   {L:"CB",src:"ts",ty:"match",title:"G: Rhyming words are words with the same ending sound (cat: bat, feet: eat). Find the rhyming words on pages 44 and 45.",t:"candlelight: ___ · grin: ___ · hour: ___ · explain: ___",a:["night","in","power","Jane"],bank:["night","in","power","Jane","dark","plug"]},
@@ -1958,7 +1959,7 @@ BANK = BANK.concat([
   {L:"PP",src:"ts",ty:"mc",q:"There weren't any road signs to help us (___) through the maze of one-way streets.",a:"navigate",w:["distraction"]},
   {L:"PP",src:"ts",ty:"mc",q:"He (___) having a picnic on the lawn.",a:"suggested",w:["mowed"]},
   {L:"PP",src:"ts",ty:"open",q:"Why did Prudy keep so many things? Answer with a complete sentence.",a:"Prudy kept so many things because she could not throw anything away.",points:[["because"],["throw","away","everything","anything","interesting","collect"]],need:2},
-  {L:"PP",src:"ts",ty:"match",title:"C: Match the characters to the items.",t:"Dad → ___ · Belinda → ___ · Egbert → ___ · Mom → ___",a:["lawnmower","stamps","butterflies","mushroom"],bank:["lawnmower","stamps","butterflies","mushroom"]},
+  {L:"PP",src:"ts",ty:"match",title:"C: Match the characters to the items.",t:"👨 Dad → ___ · 👧 Belinda → ___ · 👦 Egbert → ___ · 👩 Mom → ___",a:["🚜 lawnmower","📮 stamps","🦋 butterflies","🍄 mushroom"],bank:["🚜 lawnmower","📮 stamps","🦋 butterflies","🍄 mushroom","🪨 rocks"]},
   {L:"PP",src:"ts",ty:"open",q:"What do you collect? If nothing, what would you like to collect? Write a sentence.",a:"I collect Pokémon cards.",points:[["collect","i like","i would like","i want"]],need:1},
   /* ---------- Prudy: Week 14 NOTES ---------- */
   {L:"PP",src:"ts",ty:"open",q:"Why did Prudy's room explode? Answer with a sentence.",a:"Prudy's room exploded because it was too full of things and she tried to put a silver gum wrapper in it.",points:[["full","too much","too many","wrapper","stuff","things"]],need:1},
@@ -2025,6 +2026,40 @@ BANK = BANK.concat([
     if (typeof TVOCAB !== "undefined") delete TVOCAB[k];
     if (typeof SORTS !== "undefined") delete SORTS[k]; });
 })([]);
+BANK = BANK.concat([
+  {L:"CB",ty:"match",title:"Look at the pictures. Name the things from the story.",t:"⚡ ___ · 🔋 ___ · 🎮 ___ · 🧙 ___",a:["lightning bolt","battery","handheld gadget","wizard"],bank:["lightning bolt","battery","handheld gadget","wizard","troll"]},
+  {L:"PP",ty:"match",title:"Look at the pictures. What did Prudy collect or find?",t:"🍄 ___ · 🐭 ___ · 🧸 ___ · 🦋 ___",a:["fungi","white mice","stuffed animals","butterflies"],bank:["fungi","white mice","stuffed animals","butterflies","stamps"]}
+]);
+/* Key-point cards shown before each lesson */
+var NOTES = {
+  CB: [
+    "<b>Story:</b> When Charlie McButton Lost Power (Reading Street 3.1, p.28–45). <b>Author:</b> Suzanne Collins. <b>Genre:</b> narrative poem — it tells a story in rhyming lines.",
+    "<b>Characters:</b> Charlie McButton, who loves computer games, and his little sister Isabel Jane.",
+    "<b>Problem:</b> A thunderstorm came. A lightning bolt struck an electrical tower, and Charlie's house lost power. All his devices were dead. 停電了！",
+    "Charlie's backup device needed a <b>AAA (triple-A) battery</b>. He took the battery out of Isabel Jane's doll, then he snapped (shouted) at her. She cried and hid in the tub, and Charlie felt rotten.",
+    "<b>Solution:</b> Charlie said sorry. They built a blanket fort with a quilt, played hide-and-go-seek, and pretended to be a wizard (the great wizard McSmells) and a troll.",
+    "<b>Lesson:</b> Charlie learned he can play with Isabel Jane and have fun without power. The power came back on at night.",
+    "<b>Rhyming words:</b> candlelight–night, grin–in, hour–power, explain–Jane."
+  ],
+  PP: [
+    "<b>Story:</b> Prudy's Problem and How She Solved It (p.274–289). <b>Author:</b> Corey Armstrong-Ellis. <b>Genre:</b> fantasy — make-believe events that could not really happen (her room exploded!).",
+    "<b>Characters:</b> Prudy; her friends Egbert (butterflies), Belinda (stamps), Harold (tin foil); Mom, Dad, little sister Evie; two white mice.",
+    "<b>Problem:</b> Prudy collected EVERYTHING (fungi in her drawer, 614 stuffed animals…). Her room was full of clutter. Mom suggested the thrift shop, Egbert suggested Neptune, Dad said unpleasant things when he mowed the lawn.",
+    "Her room bulged, the door strained at the hinges, and when she squeezed in a silver gum wrapper — BANG! — the room exploded.",
+    "<b>Solution:</b> Prudy came up with a brilliant plan. Family and friends built the Prudy Museum of Indescribable Wonderment, a tourist attraction. Prudy did NOT stop collecting.",
+    "<b>Word work:</b> -tion words (action, station…) and aught words (caught, taught, daughter…)."
+  ],
+  SK: [
+    "<b>Compound words:</b> two small words make one new word. sun + glasses = sunglasses, lawn + mower = lawnmower, snow + storm = snowstorm.",
+    "Read each part, then put them together: tooth + brush = toothbrush."
+  ],
+  EM: [
+    "<b>Writing an Email</b> (p.260–263) — words from the W16 vocabulary list.",
+    "<b>to</b>: who you will send the email to · <b>CC</b>: people who get a copy · <b>BCC</b>: a hidden copy · <b>subject</b>: the topic · <b>attachment</b>: a file sent with the email.",
+    "<b>formal</b> = official and polite · <b>informal</b> = relaxed and friendly · <b>format</b> = the way information is arranged."
+  ]
+};
+
 var KEY = APP.key, MAPKEY = KEY + "-map";
 var root = document.getElementById("app");
 var esc = AppCore.esc, el = AppCore.el;
@@ -2082,53 +2117,143 @@ function matchItems(L) {
   var out = [], v = AppCore.shuffle(VOCAB[L]);
   for (var k = 0; k + 4 <= v.length && out.length < 2; k += 4) {
     var set = v.slice(k, k + 4), extra = v[(k + 4) % v.length][0];
-    out.push({L: L, ty: "match", title: "Match each word with its meaning.", t: set.map(function (x, i) { return (i + 1) + ". ___ — " + x[1]; }).join("\n"),
+    out.push({L: L, ty: "match", gen: true, title: "Match each word with its meaning.", t: set.map(function (x, i) { return (i + 1) + ". ___ — " + x[1]; }).join("\n"),
       a: set.map(function (x) { return x[0]; }), bank: set.map(function (x) { return x[0]; }).concat([extra])});
   }
   return out;
 }
 function pool(L) { return BANK.filter(function (q) { return q.L === L; }).concat(vocabItems(L), matchItems(L), tvItems(L), listenItems(L), spellItems(L)); }
-function isWordy(q) { return q.vocab || q.tv || q.ty === "listen" || q.ty === "spell" || q.ty === "match"; }
+function isWordy(q) { return q.vocab || q.tv || q.gen || q.ty === "listen" || q.ty === "spell"; }
 
-/* ---------- Home ---------- */
+/* ---------- Home (learning path) ---------- */
+function vocabOf(L) {
+  if (HAS_TV && TVOCAB[L]) return TVOCAB[L].map(function (t) { return {w: t[0], zh: t[1], pos: t[2], def: t[3], s: esc(t[4]).replace("___", "<u>" + esc(t[5]) + "</u>")}; });
+  return (VOCAB[L] || []).map(function (v) { return {w: v[0], zh: ZH[String(v[0]).toLowerCase()] || "", def: v[1]}; });
+}
+function hasWords(L) { return vocabOf(L).length >= 4; }
+var FINALS = [{id: "FA", name: "Final Review A", icon: "📘"}, {id: "FB", name: "Final Review B", icon: "📗"}, {id: "FC", name: "Final Review C", icon: "📙"}, {id: "FR", name: "Final Review · Random", icon: "🎲"}];
 function home() {
   AppCore.stopSpeech(); window.scrollTo(0, 0);
   root.innerHTML = "";
   root.appendChild(el("div", "hs-hero", "<h1>" + APP.title + "</h1><p>" + APP.sub + "</p>"));
+  root.appendChild(el("div", "hs-path", "<b>How to study</b><br>① 📒 Learn the words → ② 📖 Read the key points and practise each lesson → ③ 📘📗📙 Final Review A, B, C → ④ 🎲 Random Final Review until you get 3 stars!"));
   var map = el("div"); root.appendChild(map);
-  var lv = LESSONS.map(function (l) { return {id: l.id, name: l.name, icon: l.icon}; });
-  lv.push({id: "MOCK", name: "Mock Exam — Final Boss", icon: "👑"});
-  KidKit.levelMap(map, {key: MAPKEY, lang: "en-US", levels: lv, onPlay: function (id) { id === "MOCK" ? mock() : drill(id); }});
-  root.appendChild(el("h2", "hs-h2", "🎮 Games"));
+  var lv = [];
+  LESSONS.forEach(function (l) {
+    if (hasWords(l.id)) lv.push({id: "V_" + l.id, name: l.name + " · Words", icon: "📒"});
+    lv.push({id: l.id, name: l.name, icon: l.icon});
+  });
+  if (typeof SETS !== "undefined") lv.push({id: "LIT", name: "Reading Sets", icon: "🧩"});
+  FINALS.forEach(function (f) { lv.push(f); });
+  KidKit.levelMap(map, {key: MAPKEY, lang: "en-US", levels: lv, onPlay: function (id) {
+    if (id.indexOf("V_") === 0) return wordsLevel(id.slice(2));
+    if (id.charAt(0) === "F" && id.length === 2) return finalMenu(id);
+    if (id === "LIT") return setsMenu();
+    unitIntro(id);
+  }});
+  root.appendChild(el("h2", "hs-h2", "⭐ Bonus practice"));
   var g = el("div", "hs-games");
   g.appendChild(AppCore.btn("🃏 Word Flip", "ac-primary", function () { pickLesson("🃏 Word Flip — which lesson?", flip, true); }));
-  if (typeof SORTS !== "undefined") g.appendChild(AppCore.btn("🧺 Sort It", "ac-primary", function () { pickLesson("🧺 Sort It — which lesson?", sortIt, false, false, function (id) { return !!SORTS[id]; }); }));
-  if (APP.race) g.appendChild(AppCore.btn("⏱ Sentence Race", "ac-primary", function () {
+  if (typeof SORTS !== "undefined" && Object.keys(SORTS).length) g.appendChild(AppCore.btn("🧺 Sort It", "ac-primary", function () { pickLesson("🧺 Sort It — which lesson?", sortIt, false, false, function (id) { return !!SORTS[id]; }); }));
+  if (APP.race || BANK.some(function (q) { return q.ty === "scramble"; })) g.appendChild(AppCore.btn("⏱ Sentence Race", "ac-primary", function () {
     window.scrollTo(0, 0); root.innerHTML = "";
     var it = BANK.filter(function (q) { return q.ty === "scramble"; }).map(function (q) { return {answer: q.a, extra: q.extra, hint: q.q, exp: q.exp}; });
     AppCore.sentenceRace(root, {key: KEY + "-race", seconds: 90, items: it, onHome: home});
   }));
   if (BANK.some(function (q) { return q.ty === "evid"; })) g.appendChild(AppCore.btn("🔎 Find the Proof", "ac-primary", function () { pickLesson("🔎 Find the Proof — which story?", proof, true, false, function (id) { return BANK.some(function (q) { return q.L === id && q.ty === "evid"; }); }); }));
+  if (HAS_ORAL) g.appendChild(AppCore.btn("🎤 Oral Practice", "ac-primary", function () { pickLesson("🎤 Oral Practice — which lesson?", oral, true); }));
+  g.appendChild(AppCore.btn("🎧 Listening", "ac-primary", function () { pickLesson("🎧 Listening — which lesson?", listening, true); }));
+  g.appendChild(AppCore.btn("🔤 Spelling", "ac-primary", function () { pickLesson("🔤 Spelling — which lesson?", spelling, true, false, function (id) { return spellItems(id).length > 0; }); }));
   root.appendChild(g);
-  if (BANK.some(function (q) { return q.src === "ts"; })) {
-    root.appendChild(el("h2", "hs-h2", "📝 Teacher's Review Sheets"));
-    var g3 = el("div", "hs-games");
-    var tsRun = function () {
-      var it = AppCore.shuffle(BANK.filter(function (q) { return q.src === "ts" && LESSONS.some(function (l) { return l.id === q.L; }); }));
-      run(it, {title: "📝 Review sheets", gameKey: KEY + "-ts", boss: AppCore.bossFor(it.length, "Review Boss"), again: tsRun});
-    };
-    g3.appendChild(AppCore.btn("📝 All review-sheet questions", "ac-primary", tsRun));
-    root.appendChild(g3);
-  }
-  root.appendChild(el("h2", "hs-h2", "🎤 Speak · 🎧 Listen · 🔤 Spell"));
-  var g2 = el("div", "hs-games");
-  if (HAS_ORAL) g2.appendChild(AppCore.btn("🎤 Oral Practice", "ac-primary", function () { pickLesson("🎤 Oral Practice — which lesson?", oral, true); }));
-  g2.appendChild(AppCore.btn("🎧 Listening", "ac-primary", function () { pickLesson("🎧 Listening — which lesson?", listening, true); }));
-  g2.appendChild(AppCore.btn("🔤 Spelling", "ac-primary", function () { pickLesson("🔤 Spelling — which lesson?", spelling, true); }));
-  if (HAS_TV) g2.appendChild(AppCore.btn("📒 Teacher's Word List", "ac-primary", function () { pickLesson("📒 Teacher's Word List — which lesson?", wordList, false, true); }));
-  root.appendChild(g2);
   var n = 0; LESSONS.forEach(function (l) { n += pool(l.id).length; });
-  root.appendChild(el("p", "hs-note", "Question bank: " + n + " questions" + (HAS_ORAL ? " + " + ORAL.length + " oral questions" : "") + (typeof SORTS !== "undefined" ? " + " + Object.keys(SORTS).length + " sort games" : "") + ". Scope: " + APP.scope));
+  root.appendChild(el("p", "hs-note", "Question bank: " + n + " questions" + (HAS_ORAL ? " + " + ORAL.length + " oral questions" : "") + ". Scope: " + APP.scope));
+}
+function unitIntro(L) {
+  window.scrollTo(0, 0); root.innerHTML = "";
+  var l = lessonById(L);
+  root.appendChild(AppCore.btn("⬅ Back", "ac-ghost", home));
+  root.appendChild(el("h2", "hs-h2", l.icon + " " + esc(l.name) + " — Key points"));
+  var pts = (typeof NOTES !== "undefined" && NOTES[L]) || [];
+  if (pts.length) {
+    var c = el("div", "hs-card hs-notes");
+    c.innerHTML = "<ul>" + pts.map(function (x) { return '<li class="explain">' + x + "</li>"; }).join("") + "</ul>";
+    root.appendChild(c);
+  }
+  root.appendChild(AppCore.btn("▶ Start practice (20 questions)", "ac-primary hs-wide", function () { drill(L); }));
+  if (hasWords(L)) root.appendChild(AppCore.btn("📒 Review the words first", "ac-ghost hs-wide", function () { wordsLevel(L); }));
+}
+function wordsLevel(L) {
+  window.scrollTo(0, 0); root.innerHTML = "";
+  var l = lessonById(L);
+  root.appendChild(AppCore.btn("⬅ Back", "ac-ghost", home));
+  root.appendChild(el("h2", "hs-h2", "📒 " + esc(l.name) + " — Words"));
+  root.appendChild(el("p", "ac-hint", "Read each card and tap 🔊 to hear it. Then press ▶ to practise."));
+  root.appendChild(AppCore.btn("▶ Practise these words", "ac-primary hs-wide", function () { wordDrill(L); }));
+  vocabOf(L).forEach(function (t, i) {
+    var c = el("div", "hs-card hs-word");
+    c.innerHTML = '<div class="hs-wtop"><b>' + (i + 1) + ". " + esc(t.w) + "</b> " + KidKit.sayBtn(t.w, "Hear", {lang: "en-US"}) +
+      (t.zh ? ' <span class="hs-zh">' + esc(t.zh) + (t.pos ? " (" + esc(t.pos) + ")" : "") + "</span>" : "") + "</div>" +
+      '<div class="explain">' + esc(t.def) + "</div>" + (t.s ? '<div class="sp-read hs-sent">' + t.s + "</div>" : "");
+    root.appendChild(c);
+  });
+  root.appendChild(AppCore.btn("▶ Practise these words", "ac-primary hs-wide", function () { wordDrill(L); }));
+}
+function wordDrill(L) {
+  var l = lessonById(L);
+  function take(a, n) { return AppCore.shuffle(a).slice(0, n); }
+  var listenW = listenItems(L).filter(function (q) { return !q.tf; });
+  var it = [].concat(take(vocabItems(L), 7), take(tvItems(L), 4), take(matchItems(L), 2), take(listenW, 4), take(spellItems(L), 3));
+  if (it.length < 20) it = it.concat(take(vocabItems(L).filter(function (q) { return it.indexOf(q) < 0; }), 20 - it.length));
+  it = AppCore.shuffle(it).slice(0, 20);
+  run(it, {title: "📒 " + l.name + " · Words", gameKey: KEY + "-w-" + L, boss: AppCore.bossFor(it.length, "Word Wizard"), mapId: "V_" + L, again: function () { wordDrill(L); }});
+}
+/* seeded shuffle so Final Review A/B/C stay the same every visit */
+function seeded(str) { var h = 1779033703 ^ str.length; for (var i = 0; i < str.length; i++) { h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; } return function () { h = Math.imul(h ^ h >>> 16, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); h ^= h >>> 16; return (h >>> 0) / 4294967296; }; }
+function sShuffle(a, rnd) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+var SECTIONS = [
+  {sec: "A. Vocabulary", n: 8, f: function (q) { return q.vocab || q.tv || q.gen; }},
+  {sec: "B. Multiple choice", n: 12, f: function (q) { return q.ty === "mc" && !q.vocab; }},
+  {sec: "C. True or False", n: 6, f: function (q) { return q.ty === "tf"; }},
+  {sec: "D. Fill in the blanks", n: 7, f: function (q) { return (q.ty === "fill" && !q.tv) || q.ty === "cloze" || q.ty === "label"; }},
+  {sec: "E. Matching", n: 4, f: function (q) { return (q.ty === "match" && !q.gen) || q.ty === "multi"; }},
+  {sec: "F. Sentences", n: 5, f: function (q) { return q.ty === "fix" || q.ty === "scramble" || q.ty === "order"; }},
+  {sec: "G. Listening & Spelling", n: 4, f: function (q) { return q.ty === "listen" || q.ty === "spell"; }},
+  {sec: "H. Answer the questions", n: 4, f: function (q) { return q.ty === "open" || q.ty === "evid"; }}
+];
+function finalItems(setId) {
+  var fixed = setId !== "FR", k = {FA: 0, FB: 1, FC: 2}[setId] || 0;
+  var all = []; LESSONS.forEach(function (l) { all = all.concat(pool(l.id)); });
+  var used = [], out = [], short = 0;
+  SECTIONS.forEach(function (S, si) {
+    var cand = all.filter(function (q) { return S.f(q) && used.indexOf(q) < 0 && !(fixed && q.gen); });
+    var rnd = fixed ? seeded(KEY + "|" + S.sec) : Math.random;
+    var groups = {}; cand.forEach(function (q) { (groups[q.L] = groups[q.L] || []).push(q); });
+    var ls = sShuffle(Object.keys(groups).sort(), rnd), mixed = [];
+    ls.forEach(function (L) { groups[L] = sShuffle(groups[L], rnd); });
+    for (var r = 0, more = true; more; r++) { more = false; ls.forEach(function (L) { if (groups[L][r]) { mixed.push(groups[L][r]); more = true; } }); }
+    var want = S.n + (si === 1 || si === 3 ? Math.floor(short / 2) : 0), pick = [];
+    if (fixed) { for (var x = k; x < mixed.length && pick.length < want; x += 3) pick.push(mixed[x]); if (pick.length < want) for (var y = 0; y < mixed.length && pick.length < want; y++) if (pick.indexOf(mixed[y]) < 0) pick.push(mixed[y]); }
+    else pick = mixed.slice(0, want);
+    if (pick.length < S.n) short += S.n - pick.length;
+    pick.forEach(function (q) { used.push(q); out.push(Object.assign({}, q, {sec: S.sec})); });
+  });
+  if (out.length < 50) { var rest = sShuffle(all.filter(function (q) { return used.indexOf(q) < 0 && q.ty !== "oral"; }), fixed ? seeded(KEY + "|rest") : Math.random); rest.slice(0, 50 - out.length).forEach(function (q) { out.push(Object.assign({}, q, {sec: "I. More practice"})); }); }
+  return out.slice(0, 50);
+}
+function finalMenu(id) {
+  window.scrollTo(0, 0); root.innerHTML = "";
+  var f = FINALS.filter(function (x) { return x.id === id; })[0];
+  root.appendChild(AppCore.btn("⬅ Back", "ac-ghost", home));
+  root.appendChild(el("h2", "hs-h2", f.icon + " " + f.name));
+  root.appendChild(el("p", "ac-hint", id === "FR" ? "New questions every time, from all lessons — 50 questions in the same order as the real exam." : "All lessons, 50 questions in the same order as the real exam. The questions stay the same each time, so you can see yourself improve."));
+  function go(part) {
+    var items = finalItems(id), title = f.icon + " " + f.name;
+    if (part === 1) { items = items.slice(0, 25); title += " · Part 1"; } else if (part === 2) { items = items.slice(25); title += " · Part 2"; }
+    run(items, {title: title, gameKey: KEY + "-" + id + "-" + part, boss: AppCore.bossFor(items.length, "Final Boss"), mapId: id, mock: true, again: function () { go(part); }});
+  }
+  root.appendChild(AppCore.btn("▶ Part 1 (questions 1–25)", "ac-primary hs-wide", function () { go(1); }));
+  root.appendChild(AppCore.btn("▶ Part 2 (questions 26–50)", "ac-primary hs-wide", function () { go(2); }));
+  root.appendChild(AppCore.btn("🏁 All 50 questions", "ac-finish hs-wide", function () { go(0); }));
 }
 function pickLesson(title, fn, withAll, tvOnly, keep) {
   root.innerHTML = "";
@@ -2193,30 +2318,11 @@ function wordList(L) {
 /* ---------- Drills ---------- */
 function drill(L) {
   var l = lessonById(L), P = pool(L);
-  var a = AppCore.shuffle(P.filter(function (q) { return !isWordy(q); })).slice(0, 12);
+  var a = AppCore.shuffle(P.filter(function (q) { return !isWordy(q); })).slice(0, 16);
   var b = AppCore.shuffle(P.filter(isWordy)).slice(0, 20 - a.length);
-  run(AppCore.shuffle(a.concat(b)), {title: l.icon + " " + l.name, gameKey: KEY + "-" + L, boss: AppCore.bossFor(Math.min(20, pool(L).length), l.boss), mapId: L, limit: 20});
+  run(AppCore.shuffle(a.concat(b)), {title: l.icon + " " + l.name, gameKey: KEY + "-" + L, boss: AppCore.bossFor(Math.min(20, P.length), l.boss), mapId: L, limit: 20});
 }
-function mock() {
-  function pick(f, n) { var all = []; LESSONS.forEach(function (l) { all = all.concat(pool(l.id).filter(f)); }); return AppCore.shuffle(all).slice(0, n); }
-  var items = [].concat(
-    pick(function (q) { return q.ty === "match"; }, 2),
-    pick(function (q) { return q.ty === "cloze"; }, 3),
-    pick(function (q) { return q.ty === "label"; }, 1),
-    pick(function (q) { return q.ty === "fill" && !q.tv; }, 5),
-    pick(function (q) { return q.tv; }, 3),
-    pick(function (q) { return q.ty === "listen"; }, 4),
-    pick(function (q) { return q.ty === "spell"; }, 2),
-    pick(function (q) { return q.ty === "evid"; }, APP.mockEvid || 0),
-    pick(function (q) { return q.ty === "scramble"; }, APP.mockScramble || 0),
-    pick(function (q) { return q.ty === "order"; }, 2),
-    pick(function (q) { return (q.ty === "mc" || q.ty === "tf") && !q.vocab; }, 9),
-    pick(function (q) { return q.vocab; }, 3),
-    pick(function (q) { return q.ty === "open"; }, 3),
-    pick(function (q) { return q.ty === "multi"; }, 2),
-    pick(function (q) { return q.ty === "fix"; }, 2));
-  run(items, {title: "👑 Mock Exam", gameKey: KEY + "-mock", boss: AppCore.bossFor(items.length, "Final Boss"), mapId: "MOCK", mock: true});
-}
+function mock() { finalMenu("FR"); }
 function run(items, o) {
   if (o.limit) items = items.slice(0, o.limit);
   var D = AppCore.dealer(), G = AppCore.game(o.gameKey, {boss: o.boss}), log = [], i = 0, live = null;
@@ -2229,7 +2335,7 @@ function run(items, o) {
     root.appendChild(AppCore.drillBar({title: o.title + " · " + (i + 1) + " / " + items.length, onBack: home, onFinish: end, game: G}));
     var card = el("div", "hs-card"); root.appendChild(card);
     var tag = q.vocab ? "Vocabulary" : q.tv ? "Teacher's word list" : q.ty === "oral" ? "Oral" + (typeof ORAL_EST !== "undefined" && ORAL_EST ? " · Estimated — confirm with teacher" : "") : {listen: "Listening", spell: "Spelling", evid: "Find the evidence", scramble: "Build the sentence", mc: "Multiple choice", tf: "True or False", fill: Array.isArray(q.a) ? "Outline" : "Fill in the blank", order: "Put in order", open: "Critical thinking", multi: "Choose all that apply", fix: "Find the mistake and fix it", cloze: "Cloze Activity", match: "Vocabulary matching", label: "Label the diagram"}[q.ty];
-    if (q.src === "ts") tag = "📝 Review sheet · " + tag; else if (q.src === "wb") tag = "📘 Workbook · " + tag; else if (q.src === "tb") tag = "📗 Textbook · " + tag;
+    if (q.sec) tag = q.sec + " · " + tag;
     card.appendChild(el("div", "hs-tag", lessonById(q.L).icon + " " + esc(lessonById(q.L).name) + " · " + tag));
     if (q.ctx) card.appendChild(el("div", "hs-ctx", q.ctx));
     var area = el("div"); card.appendChild(area);
