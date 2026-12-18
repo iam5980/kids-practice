@@ -15,6 +15,7 @@ body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,sans-serif;font-size:1
 .hs-q{font-size:1.15rem;font-weight:600;margin:4px 0 10px}
 .hs-opts{display:flex;flex-direction:column;gap:8px}.hs-tf{flex-direction:row}.hs-tf .hs-opt{flex:1;text-align:center;font-weight:800}
 .hs-opt{font:inherit;text-align:left;min-height:54px;padding:10px 14px;border-radius:12px;border:2px solid #38bdf8;background:rgba(56,189,248,.08);color:inherit;cursor:pointer;touch-action:manipulation}
+.hs-ctx{margin:6px 0 10px;padding:10px;border-radius:12px;background:rgba(56,189,248,.10);font-size:.95rem;overflow-x:auto}.hs-ctx table{border-collapse:collapse;width:100%}.hs-ctx td,.hs-ctx th{border:1px solid rgba(148,163,184,.6);padding:3px 4px;text-align:center;font-size:.78rem;line-height:1.25}.hs-ctx p{margin:4px 0}.hs-opt.hs-sel{background:#0ea5e9;border-color:#0ea5e9;color:#fff}.hs-words{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.hs-words .hs-opt{min-height:48px}
 .hs-opt.hs-ok{background:#16a34a;border-color:#16a34a;color:#fff}.hs-opt.hs-bad{background:#dc2626;border-color:#dc2626;color:#fff}
 .hs-next{margin-top:10px}
 .ac-bar{background:#0b1730!important}
@@ -1870,6 +1871,151 @@ var ORAL = [
 /* ===== App code ===== */
 AppCore.injectCSS(); KidKit.injectCSS();
 (function () { var st = document.createElement("style"); st.textContent = ".hs-word{padding:12px 14px;margin:8px 0}.hs-wtop{font-size:1.15em}.hs-zh{color:#fbbf24;font-weight:700;margin-left:4px}.hs-word .explain{margin:6px 0;opacity:.95}.hs-sent{font-style:italic;opacity:.9}.hs-sent u{text-decoration-thickness:2px}"; document.head.appendChild(st); })();
+/* ===== Teacher's review sheets (1151-Beethoven-Reading-Final.pdf, 21 pages): Weekly NOTES W9–W15 + worksheets W9–W15 ===== */
+var GOOD_ISABEL = ["She'd secretly eat up his peas.", "She took batteries out of his toys.", "She didn't have fleas.", "She broke all of his dolls.", "She put her foot on his knee.", "She painted his toys pink."];
+BANK = BANK.concat([
+  /* ---------- Charlie: Week 9 NOTES ---------- */
+  {L:"CB",src:"ts",ty:"open",q:"What brought Charlie's empire tumbling down? Answer with a sentence.",a:"A lightning bolt struck an electrical tower.",points:[["lightning"],["tower","power"]],need:2},
+  {L:"CB",src:"ts",ty:"mc",q:"Who is the author of the story?",a:"Suzanne Collins",w:["Karen Kaufman Orloff","Tr. Scott"]},
+  {L:"CB",src:"ts",ty:"mc",q:"What is one thing that was NOT dead after the power went out?",a:"modeling clay",w:["phone","TV"]},
+  {L:"CB",src:"ts",ty:"mc",q:"Name what was missing from Charlie's handheld gadget.",a:"a AAA (triple-A) battery",w:["a plug","a lightning bolt"]},
+  /* ---------- Charlie: Week 9 worksheet (p.28–34) ---------- */
+  {L:"CB",src:"ts",ty:"match",title:"A: Match the words with the correct definitions.",t:"blew → ___ · electrical tower → ___ · battled → ___ · battery → ___ · handheld → ___",a:["The past tense of the word 'blow'.","These towers hold giant electric wires.","Had a big and hard fight with something.","It can go into handsets, to give them power.","An electrical device that can fit in your hand."],bank:["The past tense of the word 'blow'.","These towers hold giant electric wires.","Had a big and hard fight with something.","It can go into handsets, to give them power.","An electrical device that can fit in your hand."]},
+  {L:"CB",src:"ts",ty:"open",q:"What kind of things do YOU like and not like? Write two sentences.",a:"I like Pokémon. I don't like durian.",points:[["i like","i love"],["i don't like","i do not like","i dont like","i hate"]],need:2},
+  {L:"CB",src:"ts",ty:"open",q:"How did Charlie's house lose power? What happened? (p.31)",a:"A lightning bolt struck an electrical tower.",points:[["lightning"],["tower"]],need:2},
+  {L:"CB",src:"ts",ty:"mc",q:"Charlie liked computerized games where he battled bad (___).",a:"creatures",w:["cats"]},
+  {L:"CB",src:"ts",ty:"mc",q:"One day, a strong (___) blew into town.",a:"thunderstorm",w:["typhoon"]},
+  {L:"CB",src:"ts",ty:"mc",q:"A lightning bolt struck a tower and Charlie lost (___).",a:"power",w:["flower"]},
+  {L:"CB",src:"ts",ty:"mc",q:"All his electrical devices had no power, they were (___).",a:"dead",w:["read"]},
+  {L:"CB",src:"ts",ty:"mc",ctx:"<p>Picture: 🪫 LOW BATTERY</p>",q:"Charlie saw this on his backup device. How did he feel?",a:"He felt a little scared and worried.",w:["He felt very excited and happy.","He didn't care about it."]},
+  {L:"CB",src:"ts",ty:"multi",q:"So, Charlie had nothing to do. What did his mother suggest that he do? (p.33) Tap ALL the right answers.",choices:["watch TV","go outside","read a book","sing a song","model clay","bake cookies","clean his room"],correct:["read a book","sing a song","model clay","clean his room"]},
+  {L:"CB",src:"ts",ty:"open",q:"Did Charlie like to model clay? Copy the sentence from page 33 that shows how he felt.",a:"No. He could only make snowmen and snails, and it got under his nails.",points:[["nails"],["snails","snowmen","clay"]],need:2},
+  {L:"CB",src:"ts",ty:"open",q:"What was wrong with Charlie's backup device?",a:"The battery was gone from his backup device.",points:[["battery","batteries"],["gone","dead","missing","no","needed"]],need:2},
+  /* ---------- Charlie: Week 10 NOTES ---------- */
+  {L:"CB",src:"ts",ty:"open",q:"What was it that Charlie couldn't help thinking about after he snapped at Isabel?",a:"Charlie couldn't help thinking about some things he'd forgotten.",points:[["forgotten","forgot"]],need:1},
+  {L:"CB",src:"ts",ty:"mc",q:"What did Charlie do to Isabel's doll?",a:"He pounced on it.",w:["He hugged it.","He kicked it."]},
+  {L:"CB",src:"ts",ty:"mc",q:"What did Isabel have that Charlie wanted?",a:"More triple-A's than he'd ever seen.",w:["More double-A's than he'd ever seen.","More shoes than he'd ever seen."]},
+  {L:"CB",src:"ts",ty:"multi",q:"Color the things Charlie thinks are GOOD about Isabel. Tap ALL the good things.",choices:GOOD_ISABEL,correct:["She'd secretly eat up his peas.","She didn't have fleas."]},
+  /* ---------- Charlie: Week 10 worksheet (p.35–39) ---------- */
+  {L:"CB",src:"ts",ty:"mc",q:"Write down the definition from your vocab booklet: rescue",a:"to save someone or something from a dangerous situation",w:["very stupid, crazy or dangerous","a feeling of extreme worry, sadness, or pain"]},
+  {L:"CB",src:"ts",ty:"mc",q:"Write down the definition from your vocab booklet: insane",a:"very stupid, crazy or dangerous",w:["the ability to think about or plan the future","to save someone or something from a dangerous situation"]},
+  {L:"CB",src:"ts",ty:"mc",q:"Write down the definition from your vocab booklet: vision",a:"the ability to think about or plan the future",w:["a feeling of extreme worry, sadness, or pain","very stupid, crazy or dangerous"]},
+  {L:"CB",src:"ts",ty:"mc",q:"Write down the definition from your vocab booklet: distress",a:"a feeling of extreme worry, sadness, or pain",w:["to save someone or something from a dangerous situation","the ability to think about or plan the future"]},
+  {L:"CB",src:"ts",ty:"mc",q:"What kind of battery did Charlie need for his backup device? (circle one)",a:"AAA",w:["AA","D"]},
+  {L:"CB",src:"ts",ty:"mc",q:"\"Isabel Jane made a sound of distress.\" What sound did she make?",a:"AAAHHH!",w:["HAHAHA!","MEOW!"]},
+  {L:"CB",src:"ts",ty:"multi",q:"What did Isabel Jane do after Charlie told her, \"…just leave me alone!\"? (circle two)",choices:["She cried.","She got angry with him.","She didn't care.","She ran and hid in the tub.","She hid under her bed."],correct:["She cried.","She ran and hid in the tub."]},
+  {L:"CB",src:"ts",ty:"open",q:"What did Charlie do to Isabel Jane's doll? Answer with a complete sentence.",a:"Charlie took the battery out of Isabel Jane's doll.",points:[["took"],["battery","batteries"],["doll"]],need:3,exp:"Use the past tense: took (not take)."},
+  {L:"CB",src:"ts",ty:"open",q:"Why did Charlie feel rotten? Answer with a complete sentence.",a:"He snapped at his little sister Isabel Jane.",points:[["snapped","shouted","yelled"],["isabel","sister"]],need:2},
+  {L:"CB",src:"ts",ty:"mc",q:"What does \"assaulted by nonstop mechanical chatter\" mean in the story?",a:"Isabel Jane's toys were making too much noise.",w:["Isabel Jane was talking too much.","The computer was talking too much."],exp:"mechanical = made by machines, so the noise came from her talking toys."},
+  {L:"CB",src:"ts",ty:"match",title:"E: Look on these pages and write the words that have the same meanings.",t:"Did not remember (p.39): ___ · Talking a lot (p.38): ___ · Feel really terrible (p.39): ___ · Attacked (p.38): ___",a:["forgotten","chatter","rotten","assaulted"],bank:["forgotten","chatter","rotten","assaulted","rescue","dead"]},
+  /* ---------- Charlie: Week 11 NOTES ---------- */
+  {L:"CB",src:"ts",ty:"open",q:"What was the thought that Charlie couldn't explain?",a:"Charlie thought he might also find dragons with Isabel Jane.",points:[["dragon","dragons"],["isabel","sister"]],need:2},
+  {L:"CB",src:"ts",ty:"mc",q:"What did Charlie and Isabel build?",a:"They built a big blanket fort.",w:["They built a stronger friendship.","They built a small rubber boat."]},
+  {L:"CB",src:"ts",ty:"mc",q:"What was Isabel Jane's favorite game?",a:"hide-and-go-seek",w:["rock-paper-scissors","tag"]},
+  {L:"CB",src:"ts",ty:"fill",t:"What did Charlie become on p.42? Charlie became the great ___ McSmells.",a:"wizard",w:["troll","dragon","king"]},
+  /* ---------- Charlie: Week 11 worksheet (p.40–45) ---------- */
+  {L:"CB",src:"ts",ty:"mc",q:"Why was Isabel Jane hiding in the bathroom tub?",a:"She was sad and Charlie scared her.",w:["She was taking a bath.","She was in time-out."]},
+  {L:"CB",src:"ts",ty:"open",q:"What was Isabel Jane's favorite game? Write a complete sentence.",a:"Isabel Jane's favorite game was hide-and-go-seek.",points:[["favorite game"],["hide-and-go-seek","hide and go seek","hide-and-seek","hide and seek"]],need:2},
+  {L:"CB",src:"ts",ty:"tf",q:"Charlie felt sorry about shouting at his sister.",a:true},
+  {L:"CB",src:"ts",ty:"tf",q:"Charlie and Isabel played hide-and-go-seek together.",a:true},
+  {L:"CB",src:"ts",ty:"tf",q:"Charlie hated playing games with Isabel Jane.",a:false},
+  {L:"CB",src:"ts",ty:"tf",q:"Charlie was sad when the power came back on.",a:false},
+  {L:"CB",src:"ts",ty:"tf",q:"They pretended to be a wizard and a troll.",a:true},
+  {L:"CB",src:"ts",ty:"match",title:"D: Name the things in the story.",t:"The thing that lost power (yellow): ___ · The thing Isabel Jane hid in (green): ___ · The thing Charlie and Isabel Jane used for a fort (purple): ___",a:["house","tub","quilt"],bank:["house","tub","quilt","bed","box"]},
+  {L:"CB",src:"ts",ty:"mc",q:"When did the power come back on at Charlie's house?",a:"at night",w:["in the morning","in the afternoon"]},
+  {L:"CB",src:"ts",ty:"open",q:"What did Charlie learn at the end of the story? Answer with a complete sentence.",a:"Charlie learned he can play with Isabel Jane and have fun without power.",points:[["isabel","sister"],["play","fun"],["without power","no power","without electricity"]],need:2},
+  {L:"CB",src:"ts",ty:"match",title:"G: Rhyming words are words with the same ending sound (cat: bat, feet: eat). Find the rhyming words on pages 44 and 45.",t:"candlelight: ___ · grin: ___ · hour: ___ · explain: ___",a:["night","in","power","Jane"],bank:["night","in","power","Jane","dark","plug"]},
+  /* ---------- Prudy: Week 12 NOTES ---------- */
+  {L:"PP",src:"ts",ty:"open",q:"What were two things Prudy collected just like her friends?",a:"Prudy collected tin foil and butterflies, just like Harold and Egbert.",points:[["tin foil","butterflies","butterfly","stamps"],["and"]],need:2},
+  {L:"PP",src:"ts",ty:"mc",q:"Who is the author of the story?",a:"Corey Armstrong-Ellis",w:["Tr. Eoin","Suzanne Collins"]},
+  {L:"PP",src:"ts",ty:"mc",q:"What is the genre of the story?",a:"fantasy",w:["narrative poem","biography"]},
+  {L:"PP",src:"ts",ty:"mc",q:"What did Prudy keep in her bottom drawer?",a:"fungi",w:["vegetables","candy"]},
+  {L:"PP",src:"ts",ty:"mc",q:"What are the two animals Prudy has as pets?",a:"two white mice",w:["two white cats","two rabbits"]},
+  /* ---------- Prudy: Week 12 worksheet (p.274–277) ---------- */
+  {L:"PP",src:"ts",ty:"match",title:"A: Target words — write the correct vocabulary word.",t:"___: A toy made from cloth and filled with a soft material. · ___: A group of objects of one type that have been collected. · ___: shiny, metal material, as thin as paper, used for wrapping food. · ___: not natural; not found in nature; artificial.",a:["stuffed animal","collection","tin foil","unnatural"],bank:["stuffed animal","collection","tin foil","unnatural","normal"]},
+  {L:"PP",src:"ts",ty:"match",title:"A: Target words — write the correct vocabulary word.",t:"___: a card given to the person you love. · ___: something that keeps your attention; NOT boring at all. · ___: plural of fungus; get their food from decaying material. · ___: ordinary; what you usually expect.",a:["valentine","interesting","fungi","normal"],bank:["valentine","interesting","fungi","normal","collection"]},
+  {L:"PP",src:"ts",ty:"match",title:"A: Words missing from the definitions.",t:"stuffed animal: filled with a ___ material · collection: objects that have been ___ · tin foil: used to store food or ___ it · unnatural: not found in ___",a:["soft","collected","cook","nature"],bank:["soft","collected","cook","nature","love"]},
+  {L:"PP",src:"ts",ty:"match",title:"A: Words missing from the definitions.",t:"valentine: a card given to the person you ___ · interesting: is NOT ___ at all · fungi: get their food from ___ material · normal: what you ___ expect",a:["love","boring","decaying","usually"],bank:["love","boring","decaying","usually","soft"]},
+  {L:"PP",src:"ts",ty:"cloze",title:"B: Read the passage. Fill in the blanks. (p.276–277)",t:"Prudy looked like a ___ girl. She had the usual collections that other children ___, but she saved many other things too. In other words, she kept ___! Prudy's room was very messy because she saved many things, like ___ in the bottom drawer of her dresser. She even had six hundred and fourteen ___ in different ___ colors!",a:["normal","collected","everything","interesting fungi","stuffed animals","unnatural"],bank:["normal","collected","everything","interesting fungi","stuffed animals","unnatural"]},
+  {L:"PP",src:"ts",ty:"match",title:"C: What do Prudy's friends collect? (p.276)",t:"Egbert collects ___. · Belinda collects ___. · Harold collects ___.",a:["butterflies","stamps","tin foil"],bank:["butterflies","stamps","tin foil","rocks"]},
+  {L:"PP",src:"ts",ty:"open",q:"List three of the things Prudy collects. Write one sentence. (p.277)",a:"Prudy collects rocks, feathers, and leaves.",points:[["collect","collects","collected"],["rocks","feathers","leaves","stamps","butterflies","tin foil","fungi","stuffed animals","ribbons","shoelaces","souvenirs","valentines","bugs"]],need:2},
+  /* ---------- Prudy: Week 13 NOTES ---------- */
+  {L:"PP",src:"ts",ty:"open",q:"How are Prudy's mom and dad different?",a:"Prudy's mom does not mind clutter, but her dad is a tidy person.",points:[["mom","mother"],["dad","father"],["clutter","messy","mess","tidy","neat"]],need:3},
+  {L:"PP",src:"ts",ty:"mc",q:"Prudy's dad was mowing the lawn when he ___.",a:"said unpleasant things",w:["said happy things","danced to the Blue Danube"]},
+  {L:"PP",src:"ts",ty:"mc",q:"Where does Prudy's mom suggest she take her things?",a:"She suggests she take them to the thrift shop.",w:["She suggests she take them to the dump.","She suggests she take them to the school."]},
+  {L:"PP",src:"ts",ty:"mc",q:"What did Prudy's mom find in her room?",a:"a mushroom",w:["a mouse","a gum wrapper"]},
+  /* ---------- Prudy: Week 13 worksheet (p.278–280) ---------- */
+  {L:"PP",src:"ts",ty:"mc",q:"When we complained, the teacher got very (___) with us.",a:"unpleasant",w:["navigate"]},
+  {L:"PP",src:"ts",ty:"mc",q:"What's your favorite (___) of dog?",a:"breed",w:["suggest"]},
+  {L:"PP",src:"ts",ty:"mc",q:"We brought back a few (___) from our holiday in Mexico.",a:"souvenirs",w:["shoelaces"]},
+  {L:"PP",src:"ts",ty:"mc",q:"He tied up the present with a (___).",a:"ribbon",w:["clutter"]},
+  {L:"PP",src:"ts",ty:"mc",q:"The sailors (___) the boat out of the water.",a:"hauled",w:["baffled"]},
+  {L:"PP",src:"ts",ty:"mc",q:"She is wearing a pink dress with white (___).",a:"polka dots",w:["thrift shop"]},
+  {L:"PP",src:"ts",ty:"mc",q:"Do you have some flowered fabric (___) that I could use to decorate my room?",a:"scraps",w:["dumps"]},
+  {L:"PP",src:"ts",ty:"mc",q:"That noise is driving me to (___).",a:"distraction",w:["hopefully"]},
+  {L:"PP",src:"ts",ty:"mc",q:"Sorry about the (___) in the kitchen. I will clean it up after work.",a:"clutter",w:["unpleasant"]},
+  {L:"PP",src:"ts",ty:"mc",q:"She was (___) by his strange questions.",a:"baffled",w:["ribbon"]},
+  {L:"PP",src:"ts",ty:"mc",q:"There weren't any road signs to help us (___) through the maze of one-way streets.",a:"navigate",w:["distraction"]},
+  {L:"PP",src:"ts",ty:"mc",q:"He (___) having a picnic on the lawn.",a:"suggested",w:["mowed"]},
+  {L:"PP",src:"ts",ty:"open",q:"Why did Prudy keep so many things? Answer with a complete sentence.",a:"Prudy kept so many things because she could not throw anything away.",points:[["because"],["throw","away","everything","anything","interesting","collect"]],need:2},
+  {L:"PP",src:"ts",ty:"match",title:"C: Match the characters to the items.",t:"Dad → ___ · Belinda → ___ · Egbert → ___ · Mom → ___",a:["lawnmower","stamps","butterflies","mushroom"],bank:["lawnmower","stamps","butterflies","mushroom"]},
+  {L:"PP",src:"ts",ty:"open",q:"What do you collect? If nothing, what would you like to collect? Write a sentence.",a:"I collect Pokémon cards.",points:[["collect","i like","i would like","i want"]],need:1},
+  /* ---------- Prudy: Week 14 NOTES ---------- */
+  {L:"PP",src:"ts",ty:"open",q:"Why did Prudy's room explode? Answer with a sentence.",a:"Prudy's room exploded because it was too full of things and she tried to put a silver gum wrapper in it.",points:[["full","too much","too many","wrapper","stuff","things"]],need:1},
+  {L:"PP",src:"ts",ty:"mc",q:"Where did Egbert suggest Prudy send her things?",a:"He suggested she send it all to Neptune.",w:["He suggested she send it all to Taiwan.","He suggested she send it all to Tr. Jen's class."]},
+  {L:"PP",src:"ts",ty:"mc",q:"Where did Prudy want to put the silver gum wrapper?",a:"In her shiny things collection.",w:["In her pointy things collection.","In her dull things collection."]},
+  {L:"PP",src:"ts",ty:"spell",a:"naughty",def:"aught word",hint:"Write and say: n _ _ _ _ _ y (aught word)"},
+  {L:"PP",src:"ts",ty:"spell",a:"daughter",def:"aught word",hint:"Write and say: d _ _ _ _ _ er (aught word)"},
+  {L:"PP",src:"ts",ty:"spell",a:"taught",def:"aught word",hint:"Write and say: t _ _ _ _ _ (aught word)"},
+  {L:"PP",src:"ts",ty:"spell",a:"fraught",def:"aught word",hint:"Write and say: fr _ _ _ _ _ (aught word)"},
+  {L:"PP",src:"ts",ty:"spell",a:"caught",def:"aught word",hint:"Write and say: c _ _ _ _ _ (aught word)"},
+  {L:"PP",src:"ts",ty:"spell",a:"haughty",def:"aught word",hint:"Write and say: h _ _ _ _ _ y (aught word)"},
+  /* ---------- Prudy: Week 14 worksheet (p.281–285) ---------- */
+  {L:"PP",src:"ts",ty:"fill",t:"I need everyone to ___ and help out with this work so we can get it finished quickly.",a:"pitch in",w:["stacks of","barely","bulged"]},
+  {L:"PP",src:"ts",ty:"fill",t:"There are big ___ Reading Street books in each classroom.",a:"stacks of",w:["pitch in","hinges","avalanche"]},
+  {L:"PP",src:"ts",ty:"fill",t:"There was a big ___, and all of the people who had been skiing were buried in snow!",a:"avalanche",w:["inspiration","hinges","scattered"]},
+  {L:"PP",src:"ts",ty:"fill",t:"I read my favorite book, trying to get ___ for my own story.",a:"inspiration",w:["avalanche","stacks of","strained"]},
+  {L:"PP",src:"ts",ty:"fill",t:"He ___ his back when he tried to lift the sofa, and now he is injured.",a:"strained",w:["bulged","scrutinize","barely"]},
+  {L:"PP",src:"ts",ty:"fill",t:"We ___ have enough time to read the story! There is no way we will be able to answer all the questions.",a:"barely",w:["scattered","pitch in","bulged"]},
+  {L:"PP",src:"ts",ty:"fill",t:"The teacher's eyes ___ as he stared angrily at the silly students.",a:"bulged",w:["strained","barely","scattered"]},
+  {L:"PP",src:"ts",ty:"fill",t:"I stepped on one of the ___ Legos – ouch!",a:"scattered",w:["bulged","hinges","inspiration"]},
+  {L:"PP",src:"ts",ty:"fill",t:"My mom heard me sneaking out because my bedroom door's ___ squeak.",a:"hinges",w:["avalanche","stacks of","scrutinize"]},
+  {L:"PP",src:"ts",ty:"fill",t:"The police ___ the crime scene carefully for clues.",a:"scrutinize",w:["strained","pitch in","barely"]},
+  {L:"PP",src:"ts",ty:"open",q:"What did Prudy's little sister Evie start doing?",a:"Prudy's little sister started putting together collections of her own.",points:[["collection","collections","collecting","collect"]],need:1},
+  {L:"PP",src:"ts",ty:"open",q:"What could Prudy barely do?",a:"She could barely get to her desk to feed her mice.",points:[["desk"],["mice","feed"]],need:2},
+  {L:"PP",src:"ts",ty:"open",q:"What was the last thing Prudy tried to do before her room exploded?",a:"She tried to squeeze a silver gum wrapper into her room.",points:[["wrapper","gum"],["squeeze","put","into"]],need:2,exp:"Say WHAT she squeezed in: a silver gum wrapper."},
+  {L:"PP",src:"ts",ty:"order",q:"Comic strip: Prudy's Problem. Put the captions in order.",items:["The walls in Prudy's room started to bulge.","The door started to strain at the hinges.","BANG! The room exploded! Bits and pieces of stuff flew everywhere."]},
+  /* ---------- Prudy: Week 15 NOTES ---------- */
+  {L:"PP",src:"ts",ty:"open",q:"How did Prudy solve her problem of organizing her collection?",a:"Prudy's family and friends built the Prudy Museum of Indescribable Wonderment.",points:[["museum"]],need:1},
+  {L:"PP",src:"ts",ty:"mc",q:"What kind of tourist attraction did Prudy's family and friends make?",a:"They made a museum.",w:["They made a roller coaster.","They made a tall radio tower."]},
+  {L:"PP",src:"ts",ty:"tf",q:"Prudy stopped collecting.",a:false},
+  {L:"PP",src:"ts",ty:"spell",a:"action",def:"-tion word",hint:"Write and say: ac _ _ _ _ (-tion word)"},
+  {L:"PP",src:"ts",ty:"spell",a:"education",def:"-tion word",hint:"Write and say: educa _ _ _ _ (-tion word)"},
+  {L:"PP",src:"ts",ty:"spell",a:"information",def:"-tion word",hint:"Write and say: informa _ _ _ _ (-tion word)"},
+  {L:"PP",src:"ts",ty:"spell",a:"celebration",def:"-tion word",hint:"Write and say: celebra _ _ _ _ (-tion word)"},
+  {L:"PP",src:"ts",ty:"spell",a:"station",def:"-tion word",hint:"Write and say: sta _ _ _ _ (-tion word)"},
+  {L:"PP",src:"ts",ty:"spell",a:"option",def:"-tion word",hint:"Write and say: op _ _ _ _ (-tion word)"},
+  /* ---------- Prudy: Week 15 worksheet (p.286–289) ---------- */
+  {L:"PP",src:"ts",ty:"fill",t:"I could hear the machine ___ in the next room.",a:"whirring",w:["realize","appreciate","cheese rind"]},
+  {L:"PP",src:"ts",ty:"fill",t:"\"Do you ___ this is the third time you've forgotten?\" she asked.",a:"realize",w:["whirring","appreciate","tourist attraction"]},
+  {L:"PP",src:"ts",ty:"fill",t:"The Grand Canyon is Arizona's biggest ___.",a:"tourist attraction",w:["cheese rind","whirring","realize"]},
+  {L:"PP",src:"ts",ty:"fill",t:"I prefer cutting the ___ off before I eat it.",a:"cheese rind",w:["tourist attraction","appreciate","whirring"]},
+  {L:"PP",src:"ts",ty:"fill",t:"I really ___ her talent. She is a one-of-a-kind musician.",a:"appreciate",w:["realize","cheese rind","whirring"]},
+  {L:"PP",src:"ts",ty:"mc",q:"The memory hurt, but the pain was (___).",a:"indescribable",w:["appreciate"]},
+  {L:"PP",src:"ts",ty:"mc",q:"As the fireworks exploded, people looked on in (___).",a:"wonderment",w:["realize"]},
+  {L:"PP",src:"ts",ty:"mc",q:"I felt my heart (___) as I went on stage to collect the prize.",a:"pounding",w:["behold"]},
+  {L:"PP",src:"ts",ty:"mc",q:"The new bridge is an incredible sight to (___).",a:"behold",w:["whir"]},
+  {L:"PP",src:"ts",ty:"mc",q:"I found the movie (___). I want to see it again.",a:"fascinating",w:["tourist attraction"]},
+  {L:"PP",src:"ts",ty:"open",q:"What brilliant plan did Prudy come up with? Answer with a complete sentence.",a:"Prudy came up with a brilliant plan to put all of her collections in the Prudy Museum of Indescribable Wonderment.",points:[["museum"],["collection","collections","things","stuff","everything"]],need:2,exp:"The plan was the museum for her collections, not the places she visited."},
+  {L:"PP",src:"ts",ty:"mc",q:"Where does MOST of the story take place?",a:"Prudy's house",w:["Egbert's house","Harold's house","Belinda's house"]},
+  {L:"PP",src:"ts",ty:"mc",q:"What was Prudy's problem?",a:"She collected everything.",w:["Her room was too clean.","She didn't like to collect things.","She liked museums."]},
+  {L:"PP",src:"ts",ty:"mc",q:"Why did Prudy's dad say unpleasant things when he mowed the lawn?",a:"She collected everything.",w:["Her room was too clean.","She didn't like to collect things.","She liked museums."],exp:"Her collections were all over the lawn too."},
+  {L:"PP",src:"ts",ty:"mc",q:"What happened every time Prudy left her bedroom?",a:"She set off an avalanche.",w:["She took things to the dump.","The wall started to bulge.","The door popped open."]},
+  {L:"PP",src:"ts",ty:"mc",q:"How did Prudy's family and friends finally help her solve her problem?",a:"They helped her build a museum.",w:["They got her a job at a thrift shop.","They brought her library books.","They sent her to another planet."]},
+  {L:"PP",src:"ts",ty:"mc",q:"Which of these events from the story could NOT really happen?",a:"Prudy's room exploded all over the place.",w:["Prudy gathered information at the library.","Prudy's friends collected things.","Prudy saved pretty paper napkins."],exp:"That is why the story is a fantasy."},
+  {L:"PP",src:"ts",ty:"mc",q:"What would be another good title for this story?",a:"How Prudy's Collections Became a Museum",w:["How Prudy Cares For Her White Mice","Prudy Discovers a Silver Gum Wrapper","Prudy's Family Rides a Rocket to Neptune"]}
+]);
+
 /* Final scope (2026 Fall Final Review Outline): drop lessons outside the teacher's scope */
 (function (OUT) {
   function keep(x) { return OUT.indexOf(x.L || x.id) < 0; }
@@ -1964,6 +2110,16 @@ function home() {
   }));
   if (BANK.some(function (q) { return q.ty === "evid"; })) g.appendChild(AppCore.btn("🔎 Find the Proof", "ac-primary", function () { pickLesson("🔎 Find the Proof — which story?", proof, true, false, function (id) { return BANK.some(function (q) { return q.L === id && q.ty === "evid"; }); }); }));
   root.appendChild(g);
+  if (BANK.some(function (q) { return q.src === "ts"; })) {
+    root.appendChild(el("h2", "hs-h2", "📝 Teacher's Review Sheets"));
+    var g3 = el("div", "hs-games");
+    var tsRun = function () {
+      var it = AppCore.shuffle(BANK.filter(function (q) { return q.src === "ts" && LESSONS.some(function (l) { return l.id === q.L; }); }));
+      run(it, {title: "📝 Review sheets", gameKey: KEY + "-ts", boss: AppCore.bossFor(it.length, "Review Boss"), again: tsRun});
+    };
+    g3.appendChild(AppCore.btn("📝 All review-sheet questions", "ac-primary", tsRun));
+    root.appendChild(g3);
+  }
   root.appendChild(el("h2", "hs-h2", "🎤 Speak · 🎧 Listen · 🔤 Spell"));
   var g2 = el("div", "hs-games");
   if (HAS_ORAL) g2.appendChild(AppCore.btn("🎤 Oral Practice", "ac-primary", function () { pickLesson("🎤 Oral Practice — which lesson?", oral, true); }));
@@ -2056,7 +2212,9 @@ function mock() {
     pick(function (q) { return q.ty === "order"; }, 2),
     pick(function (q) { return (q.ty === "mc" || q.ty === "tf") && !q.vocab; }, 9),
     pick(function (q) { return q.vocab; }, 3),
-    pick(function (q) { return q.ty === "open"; }, 3));
+    pick(function (q) { return q.ty === "open"; }, 3),
+    pick(function (q) { return q.ty === "multi"; }, 2),
+    pick(function (q) { return q.ty === "fix"; }, 2));
   run(items, {title: "👑 Mock Exam", gameKey: KEY + "-mock", boss: AppCore.bossFor(items.length, "Final Boss"), mapId: "MOCK", mock: true});
 }
 function run(items, o) {
@@ -2070,9 +2228,10 @@ function run(items, o) {
     root.innerHTML = "";
     root.appendChild(AppCore.drillBar({title: o.title + " · " + (i + 1) + " / " + items.length, onBack: home, onFinish: end, game: G}));
     var card = el("div", "hs-card"); root.appendChild(card);
-    var tag = q.vocab ? "Vocabulary" : q.tv ? "Teacher's word list" : q.ty === "oral" ? "Oral" + (typeof ORAL_EST !== "undefined" && ORAL_EST ? " · Estimated — confirm with teacher" : "") : {listen: "Listening", spell: "Spelling", evid: "Find the evidence", scramble: "Build the sentence", mc: "Multiple choice", tf: "True or False", fill: Array.isArray(q.a) ? "Outline" : "Fill in the blank", order: "Put in order", open: "Critical thinking", cloze: "Cloze Activity", match: "Vocabulary matching", label: "Label the diagram"}[q.ty];
-    if (q.src === "wb") tag = "📘 Workbook · " + tag; else if (q.src === "tb") tag = "📗 Textbook · " + tag;
+    var tag = q.vocab ? "Vocabulary" : q.tv ? "Teacher's word list" : q.ty === "oral" ? "Oral" + (typeof ORAL_EST !== "undefined" && ORAL_EST ? " · Estimated — confirm with teacher" : "") : {listen: "Listening", spell: "Spelling", evid: "Find the evidence", scramble: "Build the sentence", mc: "Multiple choice", tf: "True or False", fill: Array.isArray(q.a) ? "Outline" : "Fill in the blank", order: "Put in order", open: "Critical thinking", multi: "Choose all that apply", fix: "Find the mistake and fix it", cloze: "Cloze Activity", match: "Vocabulary matching", label: "Label the diagram"}[q.ty];
+    if (q.src === "ts") tag = "📝 Review sheet · " + tag; else if (q.src === "wb") tag = "📘 Workbook · " + tag; else if (q.src === "tb") tag = "📗 Textbook · " + tag;
     card.appendChild(el("div", "hs-tag", lessonById(q.L).icon + " " + esc(lessonById(q.L).name) + " · " + tag));
+    if (q.ctx) card.appendChild(el("div", "hs-ctx", q.ctx));
     var area = el("div"); card.appendChild(area);
     var next = el("div", "hs-next"); card.appendChild(next);
     function done(ok, given, correct, extra) {
@@ -2088,7 +2247,7 @@ function run(items, o) {
       var r = q.ty === "tf" ? {choices: ["TRUE", "FALSE"], answer: q.a ? 0 : 1} : D.place(q.a, q.w);
       var opts = el("div", "hs-opts" + (q.ty === "tf" ? " hs-tf" : "")); area.appendChild(opts);
       var fb = el("div"); area.appendChild(fb);
-      var letters = "ABC";
+      var letters = "ABCD";
       r.choices.forEach(function (c, k) {
         var b = AppCore.btn((q.ty === "tf" ? "" : "<b>" + letters[k] + "</b> ") + esc(c), "hs-opt", function () {
           var ok = k === r.answer;
@@ -2110,7 +2269,7 @@ function run(items, o) {
       var lo = el("div", "hs-opts" + (q.tf ? " hs-tf" : "")); area.appendChild(lo);
       var lfb = el("div"); area.appendChild(lfb);
       lr.choices.forEach(function (c, k) {
-        var b = AppCore.btn((q.tf ? "" : "<b>" + "ABC"[k] + "</b> ") + esc(c), "hs-opt", function () {
+        var b = AppCore.btn((q.tf ? "" : "<b>" + "ABCD"[k] + "</b> ") + esc(c), "hs-opt", function () {
           var ok = k === lr.answer;
           Array.prototype.forEach.call(lo.children, function (x, j) { x.disabled = true; if (j === lr.answer) x.classList.add("hs-ok"); else if (x === b) x.classList.add("hs-bad"); });
           lfb.innerHTML = '<div class="ac-fb ' + (ok ? "ok" : "bad") + '">' + (ok ? "✓ " + AppCore.praise() : "Not quite — the answer is:<div class=\"ac-ans\"><b>" + esc(lr.choices[lr.answer]) + "</b></div>") +
@@ -2126,7 +2285,7 @@ function run(items, o) {
       sr.appendChild(AppCore.btn("🐢 Slow", "ac-ghost", function () { AppCore.speak(q.a, {rate: 0.6}); }));
       try { AppCore.speak(q.a); } catch (e) {}
       var sb = el("div"); area.appendChild(sb);
-      AppCore.tiles(sb, {answer: q.a, unit: "letter", hint: "Meaning: " + q.def, exp: q.exp}, {onResult: function (ok, given) { done(ok, given, q.a); }});
+      AppCore.tiles(sb, {answer: q.a, unit: "letter", hint: q.hint || "Meaning: " + q.def, exp: q.exp}, {onResult: function (ok, given) { done(ok, given, q.a); }});
     } else if (q.ty === "evid") {
       var eb = el("div"); area.appendChild(eb);
       AppCore.evidence(eb, {passage: q.passage, q: q.q, answer: q.answer, correct: q.correct, exp: q.exp, onResult: function (ok) {
@@ -2151,6 +2310,55 @@ function run(items, o) {
     } else if (q.ty === "fill") {
       var others = q.w ? q.w.slice() : AppCore.shuffle(VOCAB[q.L].map(function (v) { return v[0]; }).filter(function (w) { return w.toLowerCase() !== q.a.toLowerCase() && w !== q.base; })).slice(0, 3);
       AppCore.wordBank(area, {text: q.t, bank: AppCore.shuffle([q.a].concat(others)), answers: [q.a], exp: q.exp}, {onResult: function (ok, given) { done(ok, given, q.a); }});
+    } else if (q.ty === "multi") {
+      area.appendChild(el("p", "hs-q", esc(q.q) + " " + KidKit.sayBtn(q.q, "Hear", {lang: "en-US"})));
+      var mo = el("div", "hs-opts"); area.appendChild(mo);
+      var mfb = el("div"); area.appendChild(mfb);
+      var picked = {};
+      AppCore.shuffle(q.choices).forEach(function (c) {
+        var b = AppCore.btn(esc(c), "hs-opt", function () { picked[c] = !picked[c]; b.classList.toggle("hs-sel", !!picked[c]); });
+        b.setAttribute("data-c", c); mo.appendChild(b);
+      });
+      var mchk = AppCore.btn("✔ Check", "ac-primary ac-check", function () {
+        var given = q.choices.filter(function (c) { return picked[c]; });
+        if (!given.length) return;
+        var ok = given.length === q.correct.length && q.correct.every(function (c) { return picked[c]; });
+        mchk.disabled = true;
+        Array.prototype.forEach.call(mo.children, function (x) { x.disabled = true; var c = x.getAttribute("data-c"); x.classList.remove("hs-sel"); if (q.correct.indexOf(c) >= 0) x.classList.add("hs-ok"); else if (picked[c]) x.classList.add("hs-bad"); });
+        mfb.innerHTML = '<div class="ac-fb ' + (ok ? "ok" : "bad") + '">' + (ok ? "✓ " + AppCore.praise() : "Not quite — the answers are:<div class=\"ac-ans\"><b>" + esc(q.correct.join(" · ")) + "</b></div>") + (q.exp ? '<div class="ac-exp">' + esc(q.exp) + "</div>" : "") + "</div>";
+        done(ok, given.join(" · "), q.correct.join(" · "));
+      });
+      area.appendChild(mchk);
+    } else if (q.ty === "fix") {
+      area.appendChild(el("p", "hs-q", esc(q.q || "Tap the mistake, then choose the correct word.")));
+      area.appendChild(el("p", "", "<i>Step 1: tap the wrong word.</i>"));
+      var fw = el("div", "hs-words"); area.appendChild(fw);
+      var fc = el("div"); area.appendChild(fc);
+      var ffb = el("div"); area.appendChild(ffb);
+      var right = q.s.replace(q.wrong, q.a);
+      function fin(ok, given) {
+        ffb.innerHTML = '<div class="ac-fb ' + (ok ? "ok" : "bad") + '">' + (ok ? "✓ " + AppCore.praise() : "Not quite — the correct sentence is:<div class=\"ac-ans\"><b>" + esc(right) + "</b></div>") + '<div class="ac-exp">' + esc(q.wrong + " → " + q.a + (q.exp ? ". " + q.exp : "")) + "</div></div>";
+        done(ok, given, q.wrong + " → " + q.a);
+      }
+      q.s.split(" ").forEach(function (w) {
+        var clean = w.replace(/[.,?!]+$/, "");
+        var b = AppCore.btn(esc(w), "hs-opt", function () {
+          Array.prototype.forEach.call(fw.children, function (x) { x.disabled = true; });
+          if (clean !== q.wrong) { b.classList.add("hs-bad"); Array.prototype.forEach.call(fw.children, function (x) { if (x.textContent.replace(/[.,?!]+$/, "") === q.wrong) x.classList.add("hs-ok"); }); fin(false, "tapped “" + clean + "”"); return; }
+          b.classList.add("hs-sel");
+          fc.appendChild(el("p", "", "<i>Step 2: choose the correct word.</i>"));
+          var fr = D.place(q.a, q.w), fo = el("div", "hs-opts"); fc.appendChild(fo);
+          fr.choices.forEach(function (c, k) {
+            var cb = AppCore.btn("<b>" + "ABCD"[k] + "</b> " + esc(c), "hs-opt", function () {
+              var ok = k === fr.answer;
+              Array.prototype.forEach.call(fo.children, function (x, j) { x.disabled = true; if (j === fr.answer) x.classList.add("hs-ok"); else if (x === cb) x.classList.add("hs-bad"); });
+              fin(ok, q.wrong + " → " + c);
+            });
+            fo.appendChild(cb);
+          });
+        });
+        fw.appendChild(b);
+      });
     } else if (q.ty === "order") {
       AppCore.tiles(area, {unit: "item", items: q.items, hint: q.q, exp: q.exp}, {onResult: function (ok, given) { done(ok, given, q.items.join(" → ")); }});
     } else if (q.ty === "open") {

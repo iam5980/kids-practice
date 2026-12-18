@@ -15,6 +15,7 @@ body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,sans-serif;font-size:1
 .hs-q{font-size:1.15rem;font-weight:600;margin:4px 0 10px}
 .hs-opts{display:flex;flex-direction:column;gap:8px}.hs-tf{flex-direction:row}.hs-tf .hs-opt{flex:1;text-align:center;font-weight:800}
 .hs-opt{font:inherit;text-align:left;min-height:54px;padding:10px 14px;border-radius:12px;border:2px solid #38bdf8;background:rgba(56,189,248,.08);color:inherit;cursor:pointer;touch-action:manipulation}
+.hs-ctx{margin:6px 0 10px;padding:10px;border-radius:12px;background:rgba(56,189,248,.10);font-size:.95rem;overflow-x:auto}.hs-ctx table{border-collapse:collapse;width:100%}.hs-ctx td,.hs-ctx th{border:1px solid rgba(148,163,184,.6);padding:3px 4px;text-align:center;font-size:.78rem;line-height:1.25}.hs-ctx p{margin:4px 0}.hs-opt.hs-sel{background:#0ea5e9;border-color:#0ea5e9;color:#fff}.hs-words{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.hs-words .hs-opt{min-height:48px}
 .hs-opt.hs-ok{background:#16a34a;border-color:#16a34a;color:#fff}.hs-opt.hs-bad{background:#dc2626;border-color:#dc2626;color:#fff}
 .hs-next{margin-top:10px}
 .ac-bar{background:#0b1730!important}
@@ -1847,6 +1848,101 @@ var ORAL = [
 /* ===== App code ===== */
 AppCore.injectCSS(); KidKit.injectCSS();
 (function () { var st = document.createElement("style"); st.textContent = ".hs-word{padding:12px 14px;margin:8px 0}.hs-wtop{font-size:1.15em}.hs-zh{color:#fbbf24;font-weight:700;margin-left:4px}.hs-word .explain{margin:6px 0;opacity:.95}.hs-sent{font-style:italic;opacity:.9}.hs-sent u{text-decoration-thickness:2px}"; document.head.appendChild(st); })();
+/* ===== Teacher's review sheets (1151-Beethoven-Grammar-Final.pdf, 6 pages): Unit 4 Pop Quiz p.2–3, workbook p.68–69 (Unit 20), School Review Sheet A–G ===== */
+var PLAN_DAN = '<p><b>Dan\'s weekly planner</b></p><table><tr><th></th><th>a.m.</th><th>p.m.</th></tr><tr><th>Monday</th><td>English quiz</td><td>play video games</td></tr><tr><th>Tuesday</th><td>Science presentation</td><td>have a karate lesson</td></tr><tr><th>Wednesday</th><td>History project</td><td>shopping for clothes</td></tr><tr><th>Thursday</th><td>play soccer</td><td>to the movies with Rick!</td></tr><tr><th>Friday</th><td>ecology festival</td><td>Jane\'s birthday party!</td></tr></table>';
+var PLAN_MY = '<p><b>My Weekly Plan</b></p><table><tr><th>Mon</th><td>play soccer</td></tr><tr><th>Tue</th><td>read a book</td></tr><tr><th>Wed</th><td>go swimming</td></tr><tr><th>Thu</th><td>visit a museum</td></tr><tr><th>Fri</th><td>play video games</td></tr><tr><th>Every day</th><td>go to bed at 9:00</td></tr><tr><th>Every weekend</th><td>shop with Dad</td></tr></table>';
+var MATCH_E = '<p><b>Answers</b></p><p>A. He usually eats lunch at home, but today he is eating at school.</p><p>B. She usually plays the piano after school, but today she is practicing the guitar.</p><p>C. They usually play basketball on Saturdays, but this week they are playing on Friday.</p><p>D. He usually goes to school by bike, but today his dad is driving him.</p><p>E. She usually visits her cousin twice a month, but this month she is visiting him every weekend.</p>';
+BANK = BANK.concat([
+  /* --- Pop Quiz page 2: Complete the sentences using "be going to" --- */
+  {L:"PQ",src:"ts",ty:"fill",t:"I ___ ___ ___ basketball. (play)",a:["am","going to","play"],bank:["am","going to","play","is","plays"],exp:"I am going to play basketball."},
+  {L:"PQ",src:"ts",ty:"fill",t:"My sisters ___ not ___ ___ tomorrow. (not swim)",a:["are","going to","swim"],bank:["are","going to","swim","is","swimming"],exp:"My sisters are not going to swim tomorrow. Don't forget the verb after going to!"},
+  {L:"PQ",src:"ts",ty:"fill",t:"Lily ___ ___ ___ the house. (clean)",a:["is","going to","clean"],bank:["is","going to","clean","are","cleans"],exp:"Lily is going to clean the house."},
+  {L:"PQ",src:"ts",ty:"fill",t:"We ___ ___ ___ a meeting tonight. (have)",a:["are","going to","have"],bank:["are","going to","have","am","has"],exp:"We are going to have a meeting tonight."},
+  {L:"PQ",src:"ts",ty:"fill",t:"I ___ not ___ ___ in the evening. (not read)",a:["am","going to","read"],bank:["am","going to","read","is","reads"],exp:"I am not going to read in the evening. Don't forget the verb!"},
+  /* Make questions and answer them with short answers */
+  {L:"PQ",src:"ts",ty:"scramble",q:"Make the question: you / travel in Japan next year",a:"Are you going to travel in Japan next year?",extra:["Do"]},
+  {L:"PQ",src:"ts",ty:"mc",q:"Are you going to travel in Japan next year? (Yes)",a:"Yes, I am.",w:["Yes, I do.","Yes, you are."]},
+  {L:"PQ",src:"ts",ty:"mc",q:"it / rain later — Is it going to rain later? (Yes)",a:"Yes, it is.",w:["Yes, it does.","Yes, it rains."]},
+  {L:"PQ",src:"ts",ty:"scramble",q:"Make the question: Ben and Ian / dance with each other",a:"Are Ben and Ian going to dance with each other?",extra:["Is"]},
+  {L:"PQ",src:"ts",ty:"mc",q:"Are Ben and Ian going to dance with each other? (No)",a:"No, they aren't.",w:["No, they don't.","No, he isn't."]},
+  /* --- Pop Quiz page 3: Dan's weekly planner --- */
+  {L:"GQ",src:"ts",ty:"mc",ctx:PLAN_DAN,q:"What lesson is Dan going to have on Tuesday afternoon?",a:"He is going to have a karate lesson.",w:["He going to have a karate lesson.","He is going to have a Science lesson."],exp:"Don't forget is: Dan is going to have a karate lesson on Tuesday afternoon."},
+  {L:"GQ",src:"ts",ty:"scramble",ctx:PLAN_DAN,q:"What lesson is Dan going to have on Tuesday afternoon? Build the answer.",a:"Dan is going to have a karate lesson on Tuesday afternoon.",extra:["are"]},
+  {L:"GQ",src:"ts",ty:"mc",ctx:PLAN_DAN,q:"Is he going to take an English quiz on Monday morning?",a:"Yes, he is.",w:["Yes, he does.","No, he isn't."]},
+  {L:"GQ",src:"ts",ty:"mc",ctx:PLAN_DAN,q:"When is he going to play soccer?",a:"He is going to play soccer on Thursday morning.",w:["He is going to play soccer on Monday afternoon.","He is going to play soccer on Friday morning."]},
+  {L:"GQ",src:"ts",ty:"mc",ctx:PLAN_DAN,q:"Who is going to celebrate her birthday this week?",a:"Jane is going to celebrate her birthday this week.",w:["Dan is going to celebrate her birthday this week.","Rick is going to celebrate her birthday this week."]},
+  {L:"GQ",src:"ts",ty:"mc",ctx:PLAN_DAN,q:"What is Dan going to do on Wednesday afternoon?",a:"He is going to go shopping for clothes.",w:["He is going to play video games.","He is going to go to the movies."]},
+  {L:"GQ",src:"ts",ty:"tf",ctx:PLAN_DAN,q:"Dan is going to go to the movies with Rick on Thursday afternoon.",a:true},
+  {L:"GQ",src:"ts",ty:"tf",ctx:PLAN_DAN,q:"Dan is going to play soccer on Friday morning.",a:false,exp:"He is going to play soccer on Thursday morning. On Friday morning there is an ecology festival."},
+  /* --- Workbook p.68 Stage 1: Underline the most suitable words --- */
+  {L:"GT",src:"ts",ty:"mc",q:"Mr Chen is going to (___) his car.",a:"lock",w:["locks","locking"],exp:"going to + base verb."},
+  {L:"GT",src:"ts",ty:"mc",q:"I am going to (___) on the television.",a:"turn",w:["turns","turned"],exp:"going to + base verb: turn (not turned)."},
+  {L:"GT",src:"ts",ty:"mc",q:"He is going to (___) a friend.",a:"telephone",w:["telephones","telephoned"],exp:"going to + base verb: telephone (no -s, no -ed)."},
+  {L:"GT",src:"ts",ty:"mc",q:"They are going to (___) some food.",a:"buy",w:["buys","buying"]},
+  {L:"GT",src:"ts",ty:"mc",q:"She is going to (___) flowers.",a:"pick",w:["picked","picks"],exp:"going to + base verb: pick (no -s even with she)."},
+  {L:"GT",src:"ts",ty:"mc",q:"The gardener is going to (___) the plants.",a:"water",w:["watered","watering"],exp:"going to + base verb: water."},
+  {L:"GT",src:"ts",ty:"mc",q:"You are going to (___) your homework.",a:"do",w:["does","did"]},
+  {L:"GT",src:"ts",ty:"mc",q:"Anne is going to (___) the newspaper.",a:"read",w:["reads","reading"]},
+  {L:"GT",src:"ts",ty:"mc",q:"The baby is going to (___) its milk.",a:"drink",w:["drank","drinks"]},
+  {L:"GT",src:"ts",ty:"mc",q:"The hen is going to (___) an egg.",a:"lay",w:["lays","laying"]},
+  /* --- Workbook p.68–69 Stage 2: Answer each question. Use the words in the parentheses. --- */
+  {L:"GT",src:"ts",ty:"scramble",q:"What is Mrs Chen going to do? (cook dinner)",a:"She is going to cook dinner.",extra:["cooks"]},
+  {L:"GT",src:"ts",ty:"scramble",q:"What is Mary going to do? (wash her hair)",a:"Mary is going to wash her hair.",extra:["are"]},
+  {L:"GT",src:"ts",ty:"scramble",q:"What are the pupils going to do? (make a puppet)",a:"The pupils are going to make a puppet.",extra:["is"]},
+  {L:"GT",src:"ts",ty:"scramble",q:"What is the teacher going to do? (mark books)",a:"The teacher is going to mark books.",extra:["are"]},
+  {L:"GT",src:"ts",ty:"scramble",q:"What is the old man going to do? (scold Mingfa)",a:"The old man is going to scold Mingfa.",extra:["are"]},
+  {L:"GT",src:"ts",ty:"scramble",q:"What are the workers going to do? (dig the road)",a:"The workers are going to dig the road.",extra:["is"]},
+  {L:"GT",src:"ts",ty:"scramble",q:"What are the girls going to do? (dance and sing)",a:"The girls are going to dance and sing.",extra:["is"],exp:"The girls (more than one) → are. Don't leave out are!"},
+  {L:"GT",src:"ts",ty:"scramble",q:"What is the thief going to do? (steal the money)",a:"The thief is going to steal the money.",extra:["are"]},
+  {L:"GT",src:"ts",ty:"scramble",q:"What are the firemen going to do? (put out the fire)",a:"The firemen are going to put out the fire.",extra:["is"],exp:"The firemen → are going to. Don't leave out are!"},
+  {L:"GT",src:"ts",ty:"scramble",q:"What are you going to do? (rest for a while)",a:"I am going to rest for a while.",extra:["are"]},
+  {L:"GT",src:"ts",ty:"scramble",q:"What is Tom going to do? (tidy his room)",a:"Tom is going to tidy his room.",extra:["tidies"]},
+  {L:"GT",src:"ts",ty:"scramble",q:"What is Siti going to do? (make a skirt)",a:"Siti is going to make a skirt.",extra:["makes"]},
+  {L:"GT",src:"ts",ty:"mc",q:"What are the girls going to do? (dance and sing)",a:"The girls are going to dance and sing.",w:["The girls going to dance and sing.","The girls is going to dance and sing."],exp:"Audrey's review sheet: remember are after the girls."},
+  {L:"GT",src:"ts",ty:"mc",q:"What are the firemen going to do? (put out the fire)",a:"The firemen are going to put out the fire.",w:["The firemen going to put out the fire.","The firemen is going to put out the fire."],exp:"More than one fireman → are."},
+  /* --- School Review Sheet A: Choose the best answer --- */
+  {L:"JB",src:"ts",ty:"mc",q:"What does your uncle do?",a:"He is a doctor.",w:["He goes to work by bus.","He works in a hospital."],exp:"What does … do? asks about a job."},
+  {L:"SP",src:"ts",ty:"mc",q:"Lisa usually ___ TV after dinner, but tonight she is ___ a book.",a:"watches / reading",w:["watch / reads","watching / read"],exp:"usually → watches (simple present); tonight she is → reading (present continuous)."},
+  {L:"JB",src:"ts",ty:"mc",q:"Where ___ your parents usually buy vegetables?",a:"do",w:["does","are"],exp:"your parents = they → do."},
+  {L:"GQ",src:"ts",ty:"mc",q:"Is your sister going to visit the zoo tomorrow?",a:"Yes, she is.",w:["Yes, she does.","Yes, she isn't."]},
+  {L:"WY",src:"ts",ty:"mc",q:"___ does Peter play tennis? He plays it twice a week.",a:"How often",w:["Where","How many"],exp:"twice a week answers How often."},
+  /* B: Fill in the blanks with What, When, Who, Where, How */
+  {L:"WY",src:"ts",ty:"fill",t:"___ is it? It is a famous museum.",a:"What",w:["When","Who","Where","How"]},
+  {L:"WY",src:"ts",ty:"fill",t:"___ is your English teacher? She is Mrs. Brown.",a:"Who",w:["What","When","Where","How"]},
+  {L:"WY",src:"ts",ty:"fill",t:"___ do you have lunch? I have lunch at twelve o'clock.",a:"When",w:["What","Who","Where","How"]},
+  {L:"WY",src:"ts",ty:"fill",t:"___ do you go to the park? I go there by bike.",a:"How",w:["What","When","Who","Where"]},
+  {L:"WY",src:"ts",ty:"fill",t:"___ is your schoolbag? It is under the desk.",a:"Where",w:["What","When","Who","How"]},
+  /* C: Read the sentences. Underline the mistakes and correct them. */
+  {L:"SP",src:"ts",ty:"fix",s:"Misa is sit on the sofa now.",wrong:"sit",a:"sitting",w:["sits","sat"],exp:"is + verb-ing (now)."},
+  {L:"GQ",src:"ts",ty:"fix",s:"Is the children going to visit the farm next week?",wrong:"Is",a:"Are",w:["Am","Do"],exp:"the children = they → Are."},
+  {L:"SP",src:"ts",ty:"fix",s:"Kevin study English every evening.",wrong:"study",a:"studies",w:["studying","studys"],exp:"Kevin (he) + every evening → studies."},
+  {L:"JB",src:"ts",ty:"fix",s:"What does your parents do?",wrong:"does",a:"do",w:["is","are"],exp:"your parents = they → do."},
+  {L:"SP",src:"ts",ty:"fix",s:"My sister don't like playing basketball.",wrong:"don't",a:"doesn't",w:["isn't","aren't"],exp:"My sister = she → doesn't."},
+  {L:"GT",src:"ts",ty:"fix",s:"Is your brother going to watches a movie tonight?",wrong:"watches",a:"watch",w:["watching","watched"],exp:"going to + base verb."},
+  /* D: Answer the questions (look at the pictures) */
+  {L:"JB",src:"ts",ty:"mc",ctx:"<p>Picture: 🏥 a hospital</p>",q:"Where does Mr. Brown work?",a:"He works in a hospital.",w:["He works in a restaurant.","He work in a hospital."]},
+  {L:"JB",src:"ts",ty:"mc",ctx:"<p>Picture: 👮‍♀️ a police officer</p>",q:"Is your aunt a nurse?",a:"No, she isn't. She is a police officer.",w:["Yes, she is.","No, she doesn't. She is a police officer."],exp:"Look at the picture! She is a police officer, not a nurse."},
+  {L:"JB",src:"ts",ty:"mc",ctx:"<p>Picture: 🧑‍🚒 a firefighter</p>",q:"What does Kevin do?",a:"He is a firefighter.",w:["He is firefighter.","He does a firefighter."]},
+  {L:"JB",src:"ts",ty:"mc",ctx:"<p>Picture: 🍽️ a restaurant</p>",q:"Where does Jack work?",a:"He works in a restaurant.",w:["He work in a restaurant.","He works in a hospital."]},
+  {L:"JB",src:"ts",ty:"mc",q:"What do you do? (a student)",a:"I am a student.",w:["I am student.","I do a student."]},
+  /* E: Match — write down the letter */
+  {L:"SP",src:"ts",ty:"match",ctx:MATCH_E,t:"1. How often does Tina visit her cousin? ___ 2. What does Emma usually do after school? ___ 3. How does Ben go to school? ___ 4. Where does Jack usually eat lunch? ___ 5. When do the boys usually play basketball? ___",a:["E","B","D","A","C"],bank:["A","B","C","D","E"]},
+  /* F: Answer the questions */
+  {L:"JB",src:"ts",ty:"scramble",q:"Where does Mr. Chen work? (a hospital)",a:"He works in a hospital.",extra:["work"]},
+  {L:"GQ",src:"ts",ty:"scramble",q:"What is Shelly going to do tomorrow? (visit her grandma)",a:"She is going to visit her grandma tomorrow.",extra:["visits"]},
+  {L:"GQ",src:"ts",ty:"mc",q:"Are the girls going to have a picnic this Sunday? (O) (short answer)",a:"Yes, they are.",w:["Yes, they do.","No, they aren't."]},
+  {L:"SP",src:"ts",ty:"open",q:"How does your father go to work? (your own answer — write a full sentence)",a:"He goes to work by car.",points:[["he goes","she goes","he walks","he rides","he drives"],["work"]],need:2},
+  {L:"GQ",src:"ts",ty:"scramble",q:"When are they going to visit the museum? (next Saturday)",a:"They are going to visit the museum next Saturday.",extra:["is"]},
+  /* G: Look at the table and answer the questions */
+  {L:"SP",src:"ts",ty:"mc",ctx:PLAN_MY,q:"What does he usually do on Tuesdays?",a:"He usually reads a book on Tuesdays.",w:["He usually read a book on Tuesdays.","He usually goes swimming on Tuesdays."],exp:"usually + he → reads."},
+  {L:"SP",src:"ts",ty:"mc",ctx:PLAN_MY,q:"What time does he go to bed every night?",a:"He goes to bed at 9:00 every night.",w:["He go to bed at 9:00 every night.","He goes to bed at 10:00 every night."]},
+  {L:"GQ",src:"ts",ty:"mc",ctx:PLAN_MY,q:"What is he going to do on Monday?",a:"He is going to play soccer on Monday.",w:["He going to play soccer on Monday.","He is going to go swimming on Monday."]},
+  {L:"GQ",src:"ts",ty:"mc",ctx:PLAN_MY,q:"What is he going to do on Thursday?",a:"He is going to visit a museum on Thursday.",w:["He is going to visits a museum on Thursday.","He is going to play video games on Thursday."]},
+  {L:"SP",src:"ts",ty:"mc",ctx:PLAN_MY,q:"What does he do every weekend?",a:"He shops with his dad every weekend.",w:["He shop with his dad every weekend.","He is going to bed every weekend."]},
+  {L:"GQ",src:"ts",ty:"scramble",ctx:PLAN_MY,q:"What is he going to do on Wednesday? Build the answer.",a:"He is going to go swimming on Wednesday.",extra:["goes"]},
+  {L:"SP",src:"ts",ty:"scramble",ctx:PLAN_MY,q:"What does he usually do on Fridays? Build the answer.",a:"He usually plays video games on Fridays.",extra:["play"]}
+]);
+
 /* Final scope (2026 Fall Final Review Outline): Unit 2 p.14–23, Unit 4 p.37–43. "What's the weather like?" is on p.35–36, so that level is dropped. */
 (function (OUT) {
   function keep(x) { return OUT.indexOf(x.L || x.id) < 0; }
@@ -1940,6 +2036,16 @@ function home() {
   }));
   if (BANK.some(function (q) { return q.ty === "evid"; })) g.appendChild(AppCore.btn("🔎 Find the Proof", "ac-primary", function () { pickLesson("🔎 Find the Proof — which story?", proof, true, false, function (id) { return BANK.some(function (q) { return q.L === id && q.ty === "evid"; }); }); }));
   root.appendChild(g);
+  if (BANK.some(function (q) { return q.src === "ts"; })) {
+    root.appendChild(el("h2", "hs-h2", "📝 Teacher's Review Sheets"));
+    var g3 = el("div", "hs-games");
+    var tsRun = function () {
+      var it = AppCore.shuffle(BANK.filter(function (q) { return q.src === "ts" && LESSONS.some(function (l) { return l.id === q.L; }); }));
+      run(it, {title: "📝 Review sheets", gameKey: KEY + "-ts", boss: AppCore.bossFor(it.length, "Review Boss"), again: tsRun});
+    };
+    g3.appendChild(AppCore.btn("📝 All review-sheet questions", "ac-primary", tsRun));
+    root.appendChild(g3);
+  }
   root.appendChild(el("h2", "hs-h2", "🎤 Speak · 🎧 Listen · 🔤 Spell"));
   var g2 = el("div", "hs-games");
   if (HAS_ORAL) g2.appendChild(AppCore.btn("🎤 Oral Practice", "ac-primary", function () { pickLesson("🎤 Oral Practice — which lesson?", oral, true); }));
@@ -2032,7 +2138,9 @@ function mock() {
     pick(function (q) { return q.ty === "order"; }, 2),
     pick(function (q) { return (q.ty === "mc" || q.ty === "tf") && !q.vocab; }, 9),
     pick(function (q) { return q.vocab; }, 3),
-    pick(function (q) { return q.ty === "open"; }, 3));
+    pick(function (q) { return q.ty === "open"; }, 3),
+    pick(function (q) { return q.ty === "multi"; }, 2),
+    pick(function (q) { return q.ty === "fix"; }, 2));
   run(items, {title: "👑 Mock Exam", gameKey: KEY + "-mock", boss: AppCore.bossFor(items.length, "Final Boss"), mapId: "MOCK", mock: true});
 }
 function run(items, o) {
@@ -2046,9 +2154,10 @@ function run(items, o) {
     root.innerHTML = "";
     root.appendChild(AppCore.drillBar({title: o.title + " · " + (i + 1) + " / " + items.length, onBack: home, onFinish: end, game: G}));
     var card = el("div", "hs-card"); root.appendChild(card);
-    var tag = q.vocab ? "Vocabulary" : q.tv ? "Teacher's word list" : q.ty === "oral" ? "Oral" + (typeof ORAL_EST !== "undefined" && ORAL_EST ? " · Estimated — confirm with teacher" : "") : {listen: "Listening", spell: "Spelling", evid: "Find the evidence", scramble: "Build the sentence", mc: "Multiple choice", tf: "True or False", fill: Array.isArray(q.a) ? "Outline" : "Fill in the blank", order: "Put in order", open: "Critical thinking", cloze: "Cloze Activity", match: "Vocabulary matching", label: "Label the diagram"}[q.ty];
-    if (q.src === "pq") tag = "📝 Pop Quiz · " + tag; else if (q.src === "wb") tag = "📘 Workbook · " + tag; else if (q.src === "tb") tag = "📗 Textbook · " + tag;
+    var tag = q.vocab ? "Vocabulary" : q.tv ? "Teacher's word list" : q.ty === "oral" ? "Oral" + (typeof ORAL_EST !== "undefined" && ORAL_EST ? " · Estimated — confirm with teacher" : "") : {listen: "Listening", spell: "Spelling", evid: "Find the evidence", scramble: "Build the sentence", mc: "Multiple choice", tf: "True or False", fill: Array.isArray(q.a) ? "Outline" : "Fill in the blank", order: "Put in order", open: "Critical thinking", multi: "Choose all that apply", fix: "Find the mistake and fix it", cloze: "Cloze Activity", match: "Vocabulary matching", label: "Label the diagram"}[q.ty];
+    if (q.src === "pq") tag = "📝 Pop Quiz · " + tag; else if (q.src === "ts") tag = "📝 Review sheet · " + tag; else if (q.src === "wb") tag = "📘 Workbook · " + tag; else if (q.src === "tb") tag = "📗 Textbook · " + tag;
     card.appendChild(el("div", "hs-tag", lessonById(q.L).icon + " " + esc(lessonById(q.L).name) + " · " + tag));
+    if (q.ctx) card.appendChild(el("div", "hs-ctx", q.ctx));
     var area = el("div"); card.appendChild(area);
     var next = el("div", "hs-next"); card.appendChild(next);
     function done(ok, given, correct, extra) {
@@ -2064,7 +2173,7 @@ function run(items, o) {
       var r = q.ty === "tf" ? {choices: ["TRUE", "FALSE"], answer: q.a ? 0 : 1} : D.place(q.a, q.w);
       var opts = el("div", "hs-opts" + (q.ty === "tf" ? " hs-tf" : "")); area.appendChild(opts);
       var fb = el("div"); area.appendChild(fb);
-      var letters = "ABC";
+      var letters = "ABCD";
       r.choices.forEach(function (c, k) {
         var b = AppCore.btn((q.ty === "tf" ? "" : "<b>" + letters[k] + "</b> ") + esc(c), "hs-opt", function () {
           var ok = k === r.answer;
@@ -2086,7 +2195,7 @@ function run(items, o) {
       var lo = el("div", "hs-opts" + (q.tf ? " hs-tf" : "")); area.appendChild(lo);
       var lfb = el("div"); area.appendChild(lfb);
       lr.choices.forEach(function (c, k) {
-        var b = AppCore.btn((q.tf ? "" : "<b>" + "ABC"[k] + "</b> ") + esc(c), "hs-opt", function () {
+        var b = AppCore.btn((q.tf ? "" : "<b>" + "ABCD"[k] + "</b> ") + esc(c), "hs-opt", function () {
           var ok = k === lr.answer;
           Array.prototype.forEach.call(lo.children, function (x, j) { x.disabled = true; if (j === lr.answer) x.classList.add("hs-ok"); else if (x === b) x.classList.add("hs-bad"); });
           lfb.innerHTML = '<div class="ac-fb ' + (ok ? "ok" : "bad") + '">' + (ok ? "✓ " + AppCore.praise() : "Not quite — the answer is:<div class=\"ac-ans\"><b>" + esc(lr.choices[lr.answer]) + "</b></div>") +
@@ -2102,7 +2211,7 @@ function run(items, o) {
       sr.appendChild(AppCore.btn("🐢 Slow", "ac-ghost", function () { AppCore.speak(q.a, {rate: 0.6}); }));
       try { AppCore.speak(q.a); } catch (e) {}
       var sb = el("div"); area.appendChild(sb);
-      AppCore.tiles(sb, {answer: q.a, unit: "letter", hint: "Meaning: " + q.def, exp: q.exp}, {onResult: function (ok, given) { done(ok, given, q.a); }});
+      AppCore.tiles(sb, {answer: q.a, unit: "letter", hint: q.hint || "Meaning: " + q.def, exp: q.exp}, {onResult: function (ok, given) { done(ok, given, q.a); }});
     } else if (q.ty === "evid") {
       var eb = el("div"); area.appendChild(eb);
       AppCore.evidence(eb, {passage: q.passage, q: q.q, answer: q.answer, correct: q.correct, exp: q.exp, onResult: function (ok) {
@@ -2127,6 +2236,55 @@ function run(items, o) {
     } else if (q.ty === "fill") {
       var others = q.w ? q.w.slice() : AppCore.shuffle(VOCAB[q.L].map(function (v) { return v[0]; }).filter(function (w) { return w.toLowerCase() !== q.a.toLowerCase() && w !== q.base; })).slice(0, 3);
       AppCore.wordBank(area, {text: q.t, bank: AppCore.shuffle([q.a].concat(others)), answers: [q.a], exp: q.exp}, {onResult: function (ok, given) { done(ok, given, q.a); }});
+    } else if (q.ty === "multi") {
+      area.appendChild(el("p", "hs-q", esc(q.q) + " " + KidKit.sayBtn(q.q, "Hear", {lang: "en-US"})));
+      var mo = el("div", "hs-opts"); area.appendChild(mo);
+      var mfb = el("div"); area.appendChild(mfb);
+      var picked = {};
+      AppCore.shuffle(q.choices).forEach(function (c) {
+        var b = AppCore.btn(esc(c), "hs-opt", function () { picked[c] = !picked[c]; b.classList.toggle("hs-sel", !!picked[c]); });
+        b.setAttribute("data-c", c); mo.appendChild(b);
+      });
+      var mchk = AppCore.btn("✔ Check", "ac-primary ac-check", function () {
+        var given = q.choices.filter(function (c) { return picked[c]; });
+        if (!given.length) return;
+        var ok = given.length === q.correct.length && q.correct.every(function (c) { return picked[c]; });
+        mchk.disabled = true;
+        Array.prototype.forEach.call(mo.children, function (x) { x.disabled = true; var c = x.getAttribute("data-c"); x.classList.remove("hs-sel"); if (q.correct.indexOf(c) >= 0) x.classList.add("hs-ok"); else if (picked[c]) x.classList.add("hs-bad"); });
+        mfb.innerHTML = '<div class="ac-fb ' + (ok ? "ok" : "bad") + '">' + (ok ? "✓ " + AppCore.praise() : "Not quite — the answers are:<div class=\"ac-ans\"><b>" + esc(q.correct.join(" · ")) + "</b></div>") + (q.exp ? '<div class="ac-exp">' + esc(q.exp) + "</div>" : "") + "</div>";
+        done(ok, given.join(" · "), q.correct.join(" · "));
+      });
+      area.appendChild(mchk);
+    } else if (q.ty === "fix") {
+      area.appendChild(el("p", "hs-q", esc(q.q || "Tap the mistake, then choose the correct word.")));
+      area.appendChild(el("p", "", "<i>Step 1: tap the wrong word.</i>"));
+      var fw = el("div", "hs-words"); area.appendChild(fw);
+      var fc = el("div"); area.appendChild(fc);
+      var ffb = el("div"); area.appendChild(ffb);
+      var right = q.s.replace(q.wrong, q.a);
+      function fin(ok, given) {
+        ffb.innerHTML = '<div class="ac-fb ' + (ok ? "ok" : "bad") + '">' + (ok ? "✓ " + AppCore.praise() : "Not quite — the correct sentence is:<div class=\"ac-ans\"><b>" + esc(right) + "</b></div>") + '<div class="ac-exp">' + esc(q.wrong + " → " + q.a + (q.exp ? ". " + q.exp : "")) + "</div></div>";
+        done(ok, given, q.wrong + " → " + q.a);
+      }
+      q.s.split(" ").forEach(function (w) {
+        var clean = w.replace(/[.,?!]+$/, "");
+        var b = AppCore.btn(esc(w), "hs-opt", function () {
+          Array.prototype.forEach.call(fw.children, function (x) { x.disabled = true; });
+          if (clean !== q.wrong) { b.classList.add("hs-bad"); Array.prototype.forEach.call(fw.children, function (x) { if (x.textContent.replace(/[.,?!]+$/, "") === q.wrong) x.classList.add("hs-ok"); }); fin(false, "tapped “" + clean + "”"); return; }
+          b.classList.add("hs-sel");
+          fc.appendChild(el("p", "", "<i>Step 2: choose the correct word.</i>"));
+          var fr = D.place(q.a, q.w), fo = el("div", "hs-opts"); fc.appendChild(fo);
+          fr.choices.forEach(function (c, k) {
+            var cb = AppCore.btn("<b>" + "ABCD"[k] + "</b> " + esc(c), "hs-opt", function () {
+              var ok = k === fr.answer;
+              Array.prototype.forEach.call(fo.children, function (x, j) { x.disabled = true; if (j === fr.answer) x.classList.add("hs-ok"); else if (x === cb) x.classList.add("hs-bad"); });
+              fin(ok, q.wrong + " → " + c);
+            });
+            fo.appendChild(cb);
+          });
+        });
+        fw.appendChild(b);
+      });
     } else if (q.ty === "order") {
       AppCore.tiles(area, {unit: "item", items: q.items, hint: q.q, exp: q.exp}, {onResult: function (ok, given) { done(ok, given, q.items.join(" → ")); }});
     } else if (q.ty === "open") {
