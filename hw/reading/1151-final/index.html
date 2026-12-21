@@ -1817,6 +1817,102 @@ function saveStars(id, pct) {
   try { d = JSON.parse(localStorage.getItem("kk-lv-" + MAPKEY) || "{}"); } catch (e) {}
   if (!d[id] || s > d[id]) { d[id] = s; try { localStorage.setItem("kk-lv-" + MAPKEY, JSON.stringify(d)); } catch (e) {} }
 }
+// Teacher W9-W16 vocabulary list (1151-Orchid-Vocabulary-Final)
+var TVOCAB = {
+  JV: [
+    ["royal", "皇家的", "adj.", "belonging or connected to a king or queen or a member of their family", "The ___ family waved to the crowd during the parade.", "royal"],
+    ["flourish", "繁盛；茁壯", "v.", "to thrive, to grow well", "The flowers began to ___ when the gardener watered them every day.", "flourish"],
+    ["foreman", "工頭", "n.", "the leader of a work crew", "The ___ made sure all the workers were doing their jobs safely.", "foremen"],
+    ["ripening", "正在成熟的", "adj.", "to (cause to) become ripe", "The farmer checked the ___ apples before picking them.", "ripening"],
+    ["tend", "照顧", "v.", "to care for something or someone", "The nurse will ___ to the injured boy until he feels better.", "tend"],
+    ["faith", "信心；信任", "n.", "great trust or confidence in something or someone", "Even when things are hard, it's important to keep your ___ strong.", "faith"],
+    ["employee", "員工", "n.", "a worker who is hired to perform a job", "Every ___ at the store must wear a name tag.", "employee"],
+    ["proud", "驕傲的；自豪的", "adj.", "pleased with yourself or someone else", "Maria felt ___ when she finished her science project by herself.", "proud"],
+    ["witness", "目擊者", "n.", "someone who sees an event and reports what happened", "The police asked the ___ to describe what she saw.", "witness"],
+    ["confidently", "有自信地", "adv.", "sure about what you are doing", "He walked ___ onto the stage and began his speech.", "confidently"],
+    ["convenient", "方便的", "adj.", "near or easy to get to or use", "It's ___ to have a bus stop right in front of our house.", "convenient"],
+    ["dawn", "黎明", "n.", "the first light of day", "We woke up at ___ to watch the beautiful sunrise.", "dawn"],
+    ["tortillas", "墨西哥薄餅", "n.", "flat bread made from wheat or corn", "My mom used warm ___ to make delicious tacos for dinner.", "tortillas"],
+    ["politely", "有禮貌地", "adv.", "in a polite way", "The audience clapped ___.", "politely"],
+    ["honor", "尊敬；紀念", "v.", "to respect", "This monument ___ all the people who died during the war.", "honors"],
+    ["company", "陪伴", "n.", "being with a person or people", "I enjoy my grandmother's ___ when we bake cookies together.", "company"],
+    ["distressed", "苦惱的；憂慮的", "adj.", "upset or worried", "The lost puppy looked ___ until its owner found it.", "distressed"],
+    ["fulfill", "實現；滿足", "v.", "accomplish, satisfy, meet, suit", "She worked hard to ___ her dream of becoming a doctor.", "fulfill"],
+    ["permission", "許可", "n.", "approval to do something", "We need the teacher's ___ to go outside during class.", "permission"],
+    ["exchange", "交換", "v.", "people giving up something in order to receive something else they would rather have", "Let's ___ phone numbers so we can talk after school.", "exchange"],
+    ["pasture", "牧場", "n.", "grass or other plants grown for feeding grazing animals", "The cows were eating grass in the wide, green ___.", "pasture"],
+    ["sip", "啜飲", "v.", "to drink, taking only a very small amount at a time", "She took a small ___ of her hot chocolate so she wouldn't burn her tongue.", "sip"],
+    ["repay", "償還", "v.", "to pay back", "I will ___ you for the lunch money tomorrow.", "repay"],
+    ["hopelessly", "絕望地", "adv.", "in a way showing lack of hope or of a reason to hope", "He looked around ___ after realizing he had lost his wallet.", "hopelessly"],
+    ["hitch", "拴住；套上", "v.", "connect to a vehicle; to fasten something to another thing by tying it with a rope", "They stopped to ___ the horse to the wagon before continuing their trip.", "hitch"],
+    ["dismount", "下（馬、車）", "v.", "got off something, such as a horse or bicycle", "The rider carefully ___ from the bicycle after reaching the park.", "dismounted"],
+    ["separate", "分開", "v.", "to set or keep apart", "We had to ___ the red blocks from the blue ones for the project.", "separate"],
+    ["hurry", "趕快", "v.", "did something quickly", "___, or we'll miss the beginning of the movie!", "Hurry"],
+    ["pretend", "假裝", "v.", "to act as if something is true when it is not true", "The children ___ to be pirates searching for treasure in the yard.", "pretended"],
+    ["gleefully", "歡喜地", "adv.", "happily and with excitement or pleasure", "Mia talks ___ about her adventures.", "gleefully"],
+    ["gloat", "幸災樂禍；沾沾自喜", "v.", "to show much pleasure because of your own success or good luck", "It's not nice to ___ when you win; you should be humble instead.", "gloat"],
+    ["nervously", "緊張地", "adv.", "feeling or showing that you are worried and anxious", "Zach looked ___ over his shoulder, making sure no one else was listening.", "nervously"],
+    ["anxiously", "焦慮地", "adv.", "in a way that shows you are worried or nervous", "We waited ___ by the phone.", "anxiously"],
+    ["vigorously", "強烈地；用力地", "adv.", "in a way that is very forceful or energetic", "He ___ denied the accusations.", "vigorously"],
+    ["relative", "親戚", "n.", "a member of your family", "My ___ from Canada is coming to visit us during the summer holiday.", "relative"],
+    ["honest", "誠實的", "adj.", "telling the truth", "It's important to be ___, even when telling the truth is difficult.", "honest"],
+    ["beckon", "招手示意", "v.", "to signal to come by nodding or waving", "The teacher ___ me to come closer so she could ask me a question.", "beckoned"],
+    ["toast", "舉杯祝酒", "v.", "to hold up your glass and then drink as an expression of good wishes or respect", "At the wedding, the bride's father gave a ___ to wish the couple happiness.", "toast"]
+  ],
+  HA: [
+    ["fatal", "致命的", "adj.", "resulting in death", "The car crash was ___, and sadly one person did not survive.", "fatal"],
+    ["wilderness", "荒野", "n.", "a wild region with few or no people living in it", "The campers got lost in the ___ and had to find their way home.", "wilderness"],
+    ["hatchet", "短柄小斧", "n.", "a small ax with a short handle", "He used a ___ to cut small branches for the campfire.", "hatchet"],
+    ["survive", "存活", "v.", "to stay alive", "The plants could not ___ without sunlight and water.", "survive"],
+    ["rot", "腐爛", "n.", "decay", "___ has got into the furniture.", "Rot"],
+    ["nostril", "鼻孔", "n.", "either of the two openings in the nose through which air moves when you breathe", "The horses came to a halt, steam streaming from their ___.", "nostrils"],
+    ["slither", "滑行；蜿蜒爬行", "v.", "to move easily and quickly across a surface while twisting or curving, as a snake does", "She watched the snake ___ away.", "slither"],
+    ["shelter", "遮蔽處；庇護所", "n.", "a place that provides protection from weather, such as a house", "The hikers built a ___ from sticks and leaves to stay dry in the rain.", "shelter"],
+    ["apparent", "明顯的", "adj.", "clearly visible or understood; obvious", "It became ___ that the storm was getting stronger.", "apparent"],
+    ["porcupine", "豪豬", "n.", "small animal that has very stiff, sharp parts (called quills) all over its body", "We saw a ___ near the trail, and it looked very cute but dangerous.", "porcupine"],
+    ["quill", "（豪豬的）刺", "n.", "a stiff, sharp hair or spine like the pointed end of a feather", "The ___ of the porcupine can hurt if you touch it.", "quill"],
+    ["smear", "塗抹", "v.", "spread or cover with a sticky substance; mark made by smearing", "He used his finger to ___ mud on the wall of the shelter to keep bugs out.", "smear"],
+    ["jerk", "猛然一動", "v.", "to make a short sudden movement", "\"What's wrong?\" she asked, ___ her head up.", "jerking"],
+    ["pity", "憐憫；同情", "n.", "a feeling of sadness or sympathy for someone else's unhappiness or difficult situation", "These people don't want ___, they want practical help.", "pity"],
+    ["survival", "生存", "n.", "the process of staying alive", "___ in the wild depends on having food, water, and warmth.", "Survival"],
+    ["accomplish", "完成；達成", "v.", "to do something by making an effort; to complete successfully", "If you work hard and stay focused, you can ___ all your goals.", "accomplish"],
+    ["doze", "打瞌睡；小睡", "n.", "a short, light sleep from which you can easily wake up", "At eight-thirty, she awoke from a ___.", "doze"],
+    ["initial", "最初的", "adj.", "first", "My ___ reaction to the surprise was pure excitement.", "initial"],
+    ["fade", "褪色；變弱", "v.", "to lose color, brightness, or strength gradually", "If you hang your clothes out in the bright sun, they will ___.", "fade"],
+    ["fog", "霧", "n.", "a weather condition in which very small drops of water come together to form a thick cloud close to the land or sea, making it difficult to see", "Thick ___ has made driving conditions dangerous.", "fog"],
+    ["barbecue", "烤肉", "n.", "to roast slowly on a rack or spit over hot coals", "We had a big ___ in the backyard to celebrate my dad's birthday.", "barbecue"],
+    ["charcoal", "木炭", "n.", "a stick of black carbon material used for drawing", "The chef used ___ to grill the meat and give it a smoky flavor.", "charcoal"],
+    ["lighter", "打火機", "n.", "a small device for providing a flame for a cigarette", "Uncle Ben used a ___ to start the campfire before it got dark.", "lighter"],
+    ["frustration", "挫折感", "n.", "a negative emotional state that occurs when one is prevented from reaching a goal", "She felt great ___ when her computer froze during her project.", "frustration"],
+    ["stiffen", "變僵硬", "v.", "to make or become stiff or rigid", "His fingers began to ___ from the cold as he built the snowman.", "stiffen"],
+    ["spoil", "腐壞", "v.", "to become bad or not fit to eat or use", "Leaving milk out in the heat will ___ it quickly.", "spoil"],
+    ["wince", "（因痛）皺眉；縮一下", "v.", "to tighten the muscles of the face briefly and suddenly in a show of pain", "He began ___ as the nurse cleaned the cut on his knee.", "wincing"],
+    ["muscle", "肌肉", "n.", "muscular system", "You need to stretch your ___ before running to avoid injury.", "muscles"],
+    ["spark", "火花", "n.", "a very small piece of fire that flies out from something that is burning", "___ were flying out of the bonfire and blowing everywhere.", "Sparks"],
+    ["imbed", "嵌入", "v.", "inserting and forcing things into other things", "The artist decided to ___ tiny pieces of glass into the clay to make it sparkle.", "imbed"],
+    ["glancing", "擦過的；斜擊的", "adj.", "hitting quickly and lightly at an angle", "Mia kept ___ at the clock, hoping the class would end soon.", "glancing"],
+    ["explode", "爆炸", "v.", "to blow up", "The fireworks will ___ in the sky, filling it with bright colors and loud sounds.", "explode"],
+    ["ignite", "點燃", "v.", "to set on fire", "A small spark can ___ a fire if the wood is dry enough.", "ignite"],
+    ["tinder", "火種；引火物", "n.", "small pieces of something dry that burns easily, used for lighting fires", "We used some dry grass as ___ to light the campfire.", "tinder"],
+    ["kindling", "引火柴", "n.", "small dry sticks or other materials used to start a fire", "___ helps a fire get going because it's small and dry, easily flammable.", "Kindling"],
+    ["on one's haunches", "蹲著", "phr.", "balanced in a position with your feet on the ground, your legs bent and your bottom close to the ground", "She was sitting ___.", "on her haunches"],
+    ["exasperation", "惱怒", "n.", "the feeling of being annoyed, especially because you can do nothing to solve a problem", "In ___, the teacher sighed when the students wouldn't stop talking.", "exasperation"],
+    ["limp", "跛行", "v.", "to walk slowly and with difficulty because of having an injured or painful leg or foot", "After twisting his ankle, Ben had to ___ all the way home.", "limp"],
+    ["register", "意識到", "v.", "if something registers, someone realizes it; if someone registers something, they realize it", "I scarcely ___ the fact that he was there.", "registered"],
+    ["bark", "樹皮", "n.", "the hard outer covering of a tree", "Tree ___ is the collective outer tissue of a tree's trunk, branches, and roots.", "bark"],
+    ["speckled", "有斑點的", "adj.", "spotted; freckled; dotted", "The bird's eggs were ___ with brown and white spots.", "speckled"],
+    ["flammable", "易燃的", "adj.", "able to catch fire easily", "Gasoline is very ___, so it must be kept away from fire.", "flammable"],
+    ["painstaking", "費盡心思的；仔細的", "adj.", "very thorough; careful", "She did a ___ job cleaning the old library, making sure every book was in order.", "painstaking"],
+    ["depression", "沮喪", "n.", "the state of feeling very unhappy and without hope for the future", "After losing his favorite toy, Tim felt a little ___ for the rest of the day.", "depression"],
+    ["smolder", "悶燒", "v.", "to burn slowly without bursting into flames", "The campfire continued to ___ even after the flames went out.", "smolder"],
+    ["starve", "挨餓", "v.", "to be very hungry or to suffer because of not eating any food", "The stray kitten began to ___ because it could not find any food.", "starve"],
+    ["oxygen", "氧氣", "n.", "gas that is needed by animals and plants to live", "Plants release ___ into the air, which we need to breathe.", "oxygen"],
+    ["breath", "呼吸；氣息", "n.", "to breathe", "After running up the hill, she needed a few minutes to catch her ___.", "breath"],
+    ["gasoline", "汽油", "n.", "petrol", "Dad filled the car with ___ before our long trip.", "gasoline"],
+    ["limb", "四肢；大樹枝", "n.", "arms and legs", "The tree's broken ___ fell during the storm.", "limbs"],
+    ["flue", "煙道", "n.", "a pipe that takes smoke, gases, or hot air away", "Smoke went up the ___ of the chimney and out of the house.", "flue"]
+  ]
+};
 var ZH = {};
 var HAS_TV = typeof TVOCAB !== "undefined", HAS_ORAL = typeof ORAL !== "undefined";
 if (HAS_TV) Object.keys(TVOCAB).forEach(function (L) {
@@ -1985,7 +2081,7 @@ function finalItems(setId) {
     if (pick.length < S.n) short += S.n - pick.length;
     pick.forEach(function (q) { used.push(q); out.push(Object.assign({}, q, {sec: S.sec})); });
   });
-  if (out.length < 50) { var rest = sShuffle(all.filter(function (q) { return used.indexOf(q) < 0 && q.ty !== "oral"; }), fixed ? seeded(KEY + "|rest") : Math.random); rest.slice(0, 50 - out.length).forEach(function (q) { out.push(Object.assign({}, q, {sec: "I. More practice"})); }); }
+  if (out.length < 50) { var rest = sShuffle(all.filter(function (q) { return used.indexOf(q) < 0 && q.ty !== "oral" && !(fixed && q.gen); }), fixed ? seeded(KEY + "|rest") : Math.random); rest.slice(0, 50 - out.length).forEach(function (q) { out.push(Object.assign({}, q, {sec: "I. More practice"})); }); }
   return out.slice(0, 50);
 }
 function finalMenu(id) {

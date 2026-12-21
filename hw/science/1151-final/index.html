@@ -1855,6 +1855,97 @@ function saveStars(id, pct) {
   try { d = JSON.parse(localStorage.getItem("kk-lv-" + MAPKEY) || "{}"); } catch (e) {}
   if (!d[id] || s > d[id]) { d[id] = s; try { localStorage.setItem("kk-lv-" + MAPKEY, JSON.stringify(d)); } catch (e) {} }
 }
+// Teacher W9-W16 vocabulary list (1151-Orchid-Vocabulary-Final)
+var TVOCAB = {
+  W: [
+    ["soak", "浸濕；浸泡", "v.", "to make something very wet, or having absorbed large amounts of liquid", "Wipe up that wine before it ___ into the carpet.", "soaks"],
+    ["bank", "河岸", "n.", "sloping raised land, especially along the sides of a river", "We pushed the boat away from the river ___.", "bank"],
+    ["flood", "洪水", "n.", "a large amount of water covering an area that is usually dry", "The recent ___ has swept away the footbridge.", "flood"],
+    ["drain", "排水溝", "n.", "an opening where rain water can flow down or away", "There was an unpleasant smell coming from the ___.", "drains"],
+    ["lightning", "閃電", "n.", "a flash of bright light in the sky that is produced by electricity", "The computer failure was due to a glitch caused by ___.", "lightning"],
+    ["charred", "燒焦的", "adj.", "burned and blackened", "The police found a ___ car not very far from the scene.", "charred"],
+    ["careless", "粗心的", "adj.", "not taking or showing enough care and attention", "His work is full of ___ mistakes.", "careless"],
+    ["prevent", "預防；阻止", "v.", "to stop something from happening", "The law has done little to ___ inequality.", "prevent"],
+    ["campfire", "營火", "n.", "an outside fire, made and used by people who are staying outside", "A group of teenagers told ghost stories around a ___.", "campfire"],
+    ["puddle", "水坑", "n.", "a small pool of liquid on the ground, especially from rain", "A light shower might form a few ___.", "puddles"],
+    ["tornado", "龍捲風", "n.", "a strong, dangerous wind that forms itself into an upside-down spinning cone", "We must not assume that ___ will not hit this country.", "tornadoes"],
+    ["hurricane", "颶風", "n.", "a violent wind that has a circular movement, especially in the West Atlantic Ocean", "The ___ is predicted to reach the coast tomorrow morning.", "hurricane"],
+    ["eye", "颶風眼", "n.", "a roughly circular area of comparatively light winds and fair weather found at the center of a hurricane", "The hurricane ___ is calm and clear, even though strong winds swirl all around it.", "eye"],
+    ["equator", "赤道", "n.", "an imaginary line drawn around the middle of the earth", "The ___ is an imaginary line which goes from east to west on the globe.", "equator"],
+    ["slope", "斜坡；山坡", "n.", "(part of) the side of a hill or mountain", "Seeing the view on the mountain top, they did not regret climbing the steep ___.", "slope"],
+    ["landslide", "山崩；土石流", "n.", "a mass of rock and earth moving suddenly and quickly down a steep slope", "The ___ caused by the earthquake swept away hundreds of lives.", "landslides"],
+    ["avalanche", "雪崩", "n.", "a large amount of ice, snow, and rock falling quickly down the side of a mountain", "Mountain climbers should always be prepared for landslides or ___.", "avalanches"],
+    ["loose", "鬆動的", "adj.", "not firmly held or fastened in place", "It's no wonder your shaver isn't working. There's a ___ connection in the plug.", "loose"],
+    ["predict", "預測", "v.", "to say that an event or action will happen in the future", "Heavy snowfalls are ___ for tonight and tomorrow.", "predicted"],
+    ["landscape", "地形；景觀", "n.", "a large area of countryside, especially in relation to its appearance", "As we journeyed south, the ___ became drier and rockier.", "landscape"]
+  ],
+  R: [
+    ["quartz", "石英", "n.", "a hard, transparent mineral substance, used in making electronic equipment, accurate watches, or clocks", "___ can be many different colors.", "Quartz"],
+    ["mineral", "礦物", "n.", "a valuable or useful chemical substance that is formed naturally in the ground", "The formation of the clay ___ can be divided into three different stages.", "minerals"],
+    ["building block", "基本組成要素", "n.", "the basic things that are put together to make something exist", "The ___ of a new vaccine have been identified.", "building blocks"],
+    ["property", "性質；特性", "n.", "a quality in a substance or material", "One of the ___ of copper is that it conducts heat and electricity very well.", "properties"],
+    ["talc", "滑石", "n.", "a soft white mineral", "___ can be used to make talcum powder.", "Talc"],
+    ["hardness", "硬度", "n.", "the quality of being difficult to bend, cut, or break", "Most international golf players own 40 or 50 different balls of varying ___, weight, and bounciness.", "hardness"],
+    ["resist", "抵抗", "v.", "to refuse to accept or be changed by something", "The new hybrid crops are much better at ___ disease.", "resisting"],
+    ["luster", "光澤", "n.", "the brightness that a shiny surface has", "___ refers to the way light bounces off the surface of a mineral.", "Luster"],
+    ["sedimentary rock", "沉積岩", "n.", "rocks that are formed from pre-existing rocks or pieces of once-living organisms", "___ form from sediments that are cemented or pressed together.", "Sedimentary rocks"],
+    ["sediment", "沉積物", "n.", "sand, stones, etc. that slowly form a layer of rock", "Sometimes dissolved minerals will cement the ___ together.", "sediments"],
+    ["relative age", "相對年代", "n.", "the age of a rock layer, fossil, or geologic event compared to other surrounding layers or events", "___ is the age of one thing compared to another.", "Relative age"],
+    ["Mohs scale", "莫氏硬度表", "n.", "The Mohs scale helps to identify how durable a gem is.", "The ___ is used as a convenient way to help identify minerals.", "Mohs Hardness Scale"],
+    ["metallic", "金屬的", "adj.", "the sound, appearance, or taste like metal", "Some minerals have a ___, or shiny luster.", "metallic"],
+    ["shiny", "閃亮的", "adj.", "bright because it reflects light", "The marble has a smooth, ___ surface.", "shiny"],
+    ["fossil", "化石", "n.", "the shape of a bone, a shell, a plant, or an animal that has been preserved in rock for a very long period", "A ___ is a trace of something that was once alive.", "fossil"],
+    ["igneous rock", "火成岩", "n.", "rocks formed by solidification of a molten magma", "When magma cools and hardens, ___ form.", "igneous rocks"],
+    ["basalt", "玄武岩", "n.", "a type of black, porous rock that comes from a volcano", "___ is a type of igneous rocks.", "Basalt"],
+    ["obsidian", "黑曜石", "n.", "a type of smooth, black rock that is like glass", "Both ___ and basalt are igneous rocks.", "obsidian"],
+    ["gneiss", "片麻岩", "n.", "a type of metamorphic rock that contains light and dark layers formed of minerals such as quartz and mica", "___ is a common and widely distributed type of metamorphic rock.", "Gneiss"],
+    ["metamorphic rock", "變質岩", "n.", "rocks formed when existing rock is transformed physically or chemically", "The properties of ___ depend on the amounts of heat and pressure.", "metamorphic rocks"],
+    ["resource", "資源", "n.", "something that can be used to help you", "The library was a valuable ___, and he frequently made use of it.", "resource"]
+  ],
+  S: [
+    ["vineyard", "葡萄園", "n.", "a piece of land on which grapes are grown", "The land included both a ___ and numerous pieces of worked land sown with grain.", "vineyard"],
+    ["hand lens", "放大鏡", "n.", "a device that makes objects, text, etc. look larger", "The professor asked the students to observe with the ___.", "hand lenses"],
+    ["humus", "腐植質", "n.", "dark earth made of organic material such as decayed leaves and plants", "___ is nonliving plant or animal matter.", "Humus"],
+    ["renew", "更新；恢復", "v.", "to replace something old", "Green plants help to ___ the earth's oxygen supply.", "renew"],
+    ["horizon", "土層", "n.", "a layer parallel to the soil surface, e.g. A Horizon: topsoil", "Each ___ has a different amount of sediment, rock, and humus.", "horizon"],
+    ["soil profile", "土壤剖面", "n.", "a vertical section of the soil that depicts all of its horizons", "A ___ shows different horizons of soil.", "soil profile"],
+    ["subsoil", "底土", "n.", "the layer of soil that is under the surface level", "___ is often lighter and harder than topsoil.", "Subsoil"],
+    ["bedrock", "基岩", "n.", "the hard area of rock in the ground that holds up the loose soil above", "An outcrop of layered ___ is exposed on the crater wall.", "bedrock"],
+    ["porous", "多孔的", "adj.", "having many small holes, so liquid or air can pass through", "___ soil acts like filters that remove certain substances from water.", "Porous"],
+    ["permeability", "滲透性", "n.", "the ability of a substance to allow gases or liquids to go through it", "The sizes and numbers of pore spaces affect a soil's ___.", "permeability"],
+    ["steepness", "陡峭", "n.", "a surface that rises or falls at a sharp angle", "The sheer ___ of the stone stairs surprises first-time visitors.", "steepness"],
+    ["transported soil", "搬運土", "n.", "weathered soil deposits that are moved due to natural agents like wind, water, and glaciers", "___ make the best soil for farming in the catchment.", "Transported soils"],
+    ["farmer", "農夫", "n.", "someone who owns or takes care of a farm", "The ___ called the vet out to treat a sick sheep.", "farmer"],
+    ["sandy soil", "沙質土", "n.", "soils that are light, warm, dry and tend to be acidic and low in nutrients", "Desert plants are adapted to grow in ___.", "sandy soils"],
+    ["medium soil", "壤土（中等土）", "n.", "soils that have a good balance of sand, silt, and clay", "Farmers choose to grow crops in ___ for the nutrients.", "medium soils"],
+    ["clay soil", "黏土", "n.", "old, tightly packed soils that formed and condensed over long periods of time", "___ comprises very fine particles, mostly clay minerals.", "Clay soil"],
+    ["fine soil", "細質土", "n.", "soils that have a small particle size and a smooth, fine texture", "___ is porous, but it has low permeability.", "Fine soil"],
+    ["lifeless", "無生命的", "adj.", "having no living things", "Sandy deserts are not ___.", "lifeless"]
+  ],
+  F: [
+    ["creature", "生物", "n.", "any living thing that can move independently", "Blue whales are the largest ___ ever to have lived.", "creatures"],
+    ["dinosaur", "恐龍", "n.", "a type of reptile that became extinct about 65 million years ago", "His son was at the age of having a huge interest in ___.", "dinosaurs"],
+    ["evidence", "證據", "n.", "one or more reasons for believing that something is or is not true", "Fresh ___ suggests that the statement had been fabricated.", "evidence"],
+    ["ancient", "古老的", "adj.", "of or from a long time ago, having lasted for a very long time", "The family had no other way but resort to some ___ remedies.", "ancient"],
+    ["clue", "線索", "n.", "a sign or some information that helps you to find the answer", "The book provides plenty of ___ to solve the mystery.", "clues"],
+    ["amber", "琥珀", "n.", "a hard, transparent, yellowish-brown resin that was formed from tree sap", "When ___ is rubbed against cloth, lightweight objects will stick to it.", "amber"],
+    ["tree sap", "樹液", "n.", "the liquid that carries food to all parts of a tree", "Insects and spiders can become trapped in sticky ___.", "tree sap"],
+    ["preserve", "保存", "v.", "to keep something as it is", "Putting varnish on wood is a way of ___ it.", "preserving"],
+    ["mold", "鑄模；印模化石", "n.", "a hollow container used to shape objects", "She made some chocolate with ___ of animal shapes.", "molds"],
+    ["cast", "鑄型化石", "n.", "an object made by pouring hot liquid into a container and leaving it to become solid", "A ___ is a fossil that is formed or shaped in a mold.", "cast"],
+    ["gelatin", "明膠；吉利丁", "n.", "a clear substance made from animal bones and used especially to make jelly", "___ is a common ingredient for making jelly.", "Gelatin"],
+    ["petrified", "石化的", "adj.", "having changed to a substance like stone", "___ wood can also be called fossilized wood.", "Petrified"],
+    ["seep", "滲出；滲入", "v.", "to move or spread slowly out of a hole or through something", "The chemicals ___ into the ground.", "seeped"],
+    ["microscope", "顯微鏡", "n.", "a device that uses lenses to make very small objects look larger, so that they can be scientifically examined and studied", "They give ___ away to their universities and other institutions.", "microscopes"],
+    ["wind farm", "風力發電場", "n.", "a group of wind turbines that are used for producing electricity", "According to the article, several ___ are being constructed along the coastline.", "wind farms"],
+    ["geologic time", "地質年代", "n.", "the long period of time occupied by the earth's geologic history", "When scientists study fossils, they are also studying ___.", "geologic time"],
+    ["ammonite", "菊石", "n.", "an extinct sea creature often found as a fossil, with a flat, spiral shell", "___ were actually sea creatures though the fossils were found on land.", "Ammonites"],
+    ["fossil fuel", "化石燃料", "n.", "fuels, such as gas, coal, and oil, that were formed over millions of years underground from plant and animal remains", "The impression given is that ___ use will continue to rise, and that coal is the fuel of the future.", "fossil fuel"],
+    ["nonrenewable resource", "不可再生資源", "n.", "type of energy that cannot be replaced after it has been used", "Fossil fuels are ___.", "nonrenewable resources"],
+    ["alternative energy", "替代能源", "n.", "energy from moving water, wind, the Sun, or gases from animal waste", "Sensible energy prices are also the essential background to the development of ___ sources.", "alternative energy"],
+    ["imprint", "印痕", "n.", "an occasion when an object presses on something and leaves a mark", "The button had left an ___ on my arm.", "imprint"]
+  ]
+};
 var ZH = {};
 var HAS_TV = typeof TVOCAB !== "undefined", HAS_ORAL = typeof ORAL !== "undefined";
 if (HAS_TV) Object.keys(TVOCAB).forEach(function (L) {
@@ -2023,7 +2114,7 @@ function finalItems(setId) {
     if (pick.length < S.n) short += S.n - pick.length;
     pick.forEach(function (q) { used.push(q); out.push(Object.assign({}, q, {sec: S.sec})); });
   });
-  if (out.length < 50) { var rest = sShuffle(all.filter(function (q) { return used.indexOf(q) < 0 && q.ty !== "oral"; }), fixed ? seeded(KEY + "|rest") : Math.random); rest.slice(0, 50 - out.length).forEach(function (q) { out.push(Object.assign({}, q, {sec: "I. More practice"})); }); }
+  if (out.length < 50) { var rest = sShuffle(all.filter(function (q) { return used.indexOf(q) < 0 && q.ty !== "oral" && !(fixed && q.gen); }), fixed ? seeded(KEY + "|rest") : Math.random); rest.slice(0, 50 - out.length).forEach(function (q) { out.push(Object.assign({}, q, {sec: "I. More practice"})); }); }
   return out.slice(0, 50);
 }
 function finalMenu(id) {

@@ -2176,7 +2176,7 @@ function finalItems(setId) {
     if (pick.length < S.n) short += S.n - pick.length;
     pick.forEach(function (q) { used.push(q); out.push(Object.assign({}, q, {sec: S.sec})); });
   });
-  if (out.length < 50) { var rest = sShuffle(all.filter(function (q) { return used.indexOf(q) < 0 && q.ty !== "oral"; }), fixed ? seeded(KEY + "|rest") : Math.random); rest.slice(0, 50 - out.length).forEach(function (q) { out.push(Object.assign({}, q, {sec: "I. More practice"})); }); }
+  if (out.length < 50) { var rest = sShuffle(all.filter(function (q) { return used.indexOf(q) < 0 && q.ty !== "oral" && !(fixed && q.gen); }), fixed ? seeded(KEY + "|rest") : Math.random); rest.slice(0, 50 - out.length).forEach(function (q) { out.push(Object.assign({}, q, {sec: "I. More practice"})); }); }
   return out.slice(0, 50);
 }
 function finalMenu(id) {
