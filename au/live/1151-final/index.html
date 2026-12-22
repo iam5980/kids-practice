@@ -1,0 +1,2650 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Audrey · Live English Final</title><style>
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,sans-serif;font-size:1.05rem;line-height:1.5;background:#0b1730;color:#e2e8f0}
+#app{max-width:760px;margin:0 auto;padding:12px 14px 90px}
+.hs-hero{background:linear-gradient(135deg,#0c4a6e,#1e3a8a);border-radius:18px;padding:16px 18px;margin:6px 0 14px}
+.hs-hero h1{margin:0 0 4px;font-size:1.5rem}.hs-hero p{margin:0;opacity:.9}
+.hs-h2{font-size:1.15rem;margin:18px 0 8px}
+.hs-games{display:flex;flex-wrap:wrap;gap:8px}
+.hs-note{opacity:.7;font-size:.9rem;margin-top:18px}
+.hs-wide{display:block;width:100%;text-align:left}
+.hs-card{background:#13254a;border:1px solid #1e3a8a;border-radius:16px;padding:14px 16px;margin-top:6px}
+.hs-tag{font-size:.85rem;color:#7dd3fc;margin-bottom:6px}
+.hs-q{font-size:1.15rem;font-weight:600;margin:4px 0 10px}
+.hs-opts{display:flex;flex-direction:column;gap:8px}.hs-tf{flex-direction:row}.hs-tf .hs-opt{flex:1;text-align:center;font-weight:800}
+.hs-opt{font:inherit;text-align:left;min-height:54px;padding:10px 14px;border-radius:12px;border:2px solid #38bdf8;background:rgba(56,189,248,.08);color:inherit;cursor:pointer;touch-action:manipulation}
+.hs-ctx{margin:6px 0 10px;padding:10px;border-radius:12px;background:rgba(56,189,248,.10);font-size:.95rem;overflow-x:auto}.hs-ctx table{border-collapse:collapse;width:100%}.hs-ctx td,.hs-ctx th{border:1px solid rgba(148,163,184,.6);padding:4px 6px;text-align:center}.hs-ctx p{margin:4px 0}.hs-opt.hs-sel{background:#0ea5e9;border-color:#0ea5e9;color:#fff}.hs-words{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.hs-words .hs-opt{min-height:48px}
+.hs-path{margin:8px 0 12px;padding:12px 14px;border-radius:14px;background:rgba(250,204,21,.12);border:2px solid rgba(250,204,21,.5);line-height:1.6}.hs-notes ul{margin:0;padding-left:1.2em}.hs-notes li{margin:6px 0;line-height:1.55}
+.hs-opt.hs-ok{background:#16a34a;border-color:#16a34a;color:#fff}.hs-opt.hs-bad{background:#dc2626;border-color:#dc2626;color:#fff}
+.hs-next{margin-top:10px}
+.ac-bar{background:#0b1730!important}
+.ac-fb.ok{color:#bbf7d0}.ac-fb.bad{color:#fde68a}.ac-correct{color:#86efac}
+.ac-mc.open,.ac-mc.done{color:#e2e8f0}
+.kk-lv{color:inherit}
+
+
+.hs-card svg{background:#0f1f3d;border-radius:12px}
+
+.ac-sentence{white-space:pre-line}
+.hs-card svg{background:#0f1f3d;border-radius:12px}
+.ac-ans,.ac-fb b{white-space:pre-line}
+</style></head><body><div id="app"></div>
+<script>
+/* =====================================================================
+   app-core.js — shared core for the kids' exam-practice apps
+   Canonical copy: github.com/iam5980/kids-practice/template/app-core.js
+   Version: 2026-11-08 (play layer: boss battle, word flip, sort game,
+            evidence hunt, sentence race; reports to SitePoints)
+
+   HOW TO USE (for the Reading / Science / Grammar skills)
+   - Paste this whole file INSIDE the app's single <script> block, before
+     the app's own code. Do NOT link it with <script src>. Each app stays
+     one self-contained HTML file (offline, Artifact preview, no shared
+     breakage).
+   - Call AppCore.injectCSS() once at start-up.
+   - Use these helpers instead of writing your own versions.
+   - Wire buttons with addEventListener or AppCore.btn(). Do NOT build
+     inline onclick="..." strings with escaped double quotes (iPad Safari
+     fails to parse them).
+
+   WHAT IS IN HERE (each part was fixed after a real bug on iPad)
+     shuffle(arr)              Fisher-Yates, returns a NEW array
+     speak(text, opts)         best English voice, rate .88, onDone callback
+     stopSpeech()              cancel TTS
+     dealer()                  MC answer positions evenly spread A/B/C/D,
+                               never 3 in a row
+     stars(pct) / result(log)  scoring + 1-5 stars
+     drillBar(opts)            sticky bar: Back + Finish & Score
+     resultView(log, opts)     score screen, wrong answers first, Try Again
+     recorder(opts)            iOS-safe recording + playback
+     oralCard(el, q, opts)     record-first, reveal-later oral flow
+     WEBVIEW_NOTICE            "open in Safari/Chrome" notice HTML
+
+   TAP-TO-ANSWER (iPad/phone friendly — avoid the keyboard)
+     wordBank(el, spec, o)     tap a word-bank chip → it fills the blank
+     tiles(el, spec, o)        tap word / letter / step tiles to build the
+                               answer (unscramble, spelling, ordering)
+     openAnswer(el, spec, o)   🎤 speak (speech → text) or type → scored
+                               automatically on key points (short answers)
+     Each draws its own ✔ Check button and calls o.onResult(ok, given).
+
+   GAME LAYER  (each answer and finished round is also reported to the
+               site-wide 集點卡 through SitePoints from site-home.js)
+     game(key)                 points, 🔥 streaks, cheers, confetti,
+                               best score per drill on this device
+     drillBar({game}) shows the HUD; resultView(log, {game, onRetryWrong})
+     shows points, best streak, new-best badge and "Practise my mistakes".
+   ===================================================================== */
+var AppCore = (function () {
+  "use strict";
+
+  /* ---------- small DOM helpers ---------- */
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function el(tag, cls, html) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (html != null) e.innerHTML = html;
+    return e;
+  }
+  function btn(label, cls, onClick) {
+    var b = el("button", "ac-btn " + (cls || ""), label);
+    b.type = "button";
+    if (onClick) b.addEventListener("click", onClick);
+    return b;
+  }
+
+  /* ---------- shuffle: always returns a new array ---------- */
+  function shuffle(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  /* ---------- TTS ----------
+     speak(text)                         default rate 0.88
+     speak(text, {rate: 0.7})
+     speak(text, {onDone: function(){}}) onDone fires on end OR error
+     The 2nd argument is ALWAYS an options object (a past bug passed a
+     callback where a number was expected and the button got stuck). */
+  var _voices = [];
+  function loadVoices() {
+    if (window.speechSynthesis) _voices = window.speechSynthesis.getVoices() || [];
+  }
+  if (window.speechSynthesis) {
+    loadVoices();
+    if (window.speechSynthesis.addEventListener) {
+      window.speechSynthesis.addEventListener("voiceschanged", loadVoices);
+    } else {
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+  }
+  function getBestVoice() {
+    var v = _voices.length ? _voices : (window.speechSynthesis ? window.speechSynthesis.getVoices() : []);
+    var tests = [
+      function (x) { return x.name === "Samantha"; },
+      function (x) { return x.name === "Karen"; },
+      function (x) { return x.name === "Daniel"; },
+      function (x) { return x.name.indexOf("Google US English") >= 0; },
+      function (x) { return x.name.indexOf("Google UK English") >= 0; },
+      function (x) { return x.name.indexOf("Microsoft Aria") >= 0; },
+      function (x) { return x.lang === "en-US" && x.localService; },
+      function (x) { return x.lang === "en-GB" && x.localService; },
+      function (x) { return x.lang.indexOf("en") === 0; }
+    ];
+    for (var t = 0; t < tests.length; t++) {
+      for (var i = 0; i < v.length; i++) if (tests[t](v[i])) return v[i];
+    }
+    return null;
+  }
+  function speak(text, opts) {
+    opts = (opts && typeof opts === "object") ? opts : {};
+    var done = typeof opts.onDone === "function" ? opts.onDone : null;
+    if (!window.speechSynthesis) { if (done) done(); return; }
+    window.speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(String(text));
+    u.lang = "en-US";
+    u.rate = typeof opts.rate === "number" ? opts.rate : 0.88;
+    u.pitch = 1.0;
+    var voice = getBestVoice();
+    if (voice) u.voice = voice;
+    var fired = false;
+    function fin() { if (fired) return; fired = true; if (done) done(); }
+    u.onend = fin; u.onerror = fin;
+    speak._last = u; // keep a reference so Safari does not drop it mid-sentence
+    window.speechSynthesis.speak(u);
+  }
+  function stopSpeech() {
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
+  }
+
+  /* ---------- MC answer positions ----------
+     var D = AppCore.dealer();          // one per drill / mock exam
+     var r = D.place(correctText, [wrong1, wrong2]);
+     r.choices -> array to show as A, B, C ...   r.answer -> correct index
+     var m = D.placeMulti([c1, c2], [w1]);   // "choose two"
+     m.answers -> sorted indexes
+     Positions are dealt from a balanced deck, so A/B/C come up equally
+     often and the same letter never appears 3 times in a row.
+     Store choices in the bank as TEXT, never as a fixed letter. */
+  function dealer() {
+    var decks = {}, last = [], pairs = [];
+    function runOK(deck, prev) {
+      var s = prev.concat(deck);
+      for (var i = 2; i < s.length; i++) if (s[i] === s[i - 1] && s[i] === s[i - 2]) return false;
+      return true;
+    }
+    function build(n) {
+      var base = [], d, k = 0;
+      for (var r = 0; r < 3; r++) for (var i = 0; i < n; i++) base.push(i);
+      do { d = shuffle(base); k++; } while (!runOK(d, last.slice(-2)) && k < 300);
+      return d;
+    }
+    function nextPos(n) {
+      if (!decks[n] || !decks[n].length) decks[n] = build(n);
+      var p = decks[n].shift();
+      if (last.length >= 2 && last[last.length - 1] === p && last[last.length - 2] === p) {
+        // deck boundary produced a triple: swap with the next different one
+        for (var i = 0; i < decks[n].length; i++) if (decks[n][i] !== p) {
+          var q = decks[n][i]; decks[n][i] = p; p = q; break;
+        }
+        if (last[last.length - 1] === p && last[last.length - 2] === p) {
+          // deck was empty: use another position and put p back for later
+          var alt = (p + 1 + Math.floor(Math.random() * (n - 1))) % n;
+          decks[n].push(p); p = alt;
+        }
+      }
+      last.push(p); if (last.length > 4) last.shift();
+      return p;
+    }
+    function fill(out, wrong) {
+      var w = shuffle(wrong);
+      for (var i = 0; i < out.length; i++) if (out[i] === undefined) out[i] = w.shift();
+      return out;
+    }
+    return {
+      place: function (correct, wrong) {
+        var n = wrong.length + 1, pos = nextPos(n), out = new Array(n);
+        out[pos] = correct;
+        return { choices: fill(out, wrong), answer: pos };
+      },
+      placeMulti: function (correct, wrong) {
+        var n = correct.length + wrong.length, out = new Array(n), slots;
+        if (correct.length === 2 && n === 3) {
+          if (!pairs.length) pairs = shuffle([[0, 1], [0, 2], [1, 2], [0, 1], [0, 2], [1, 2]]);
+          slots = pairs.shift();
+        } else {
+          slots = shuffle(Array.apply(null, { length: n }).map(function (_, i) { return i; }))
+            .slice(0, correct.length);
+        }
+        var c = shuffle(correct);
+        slots.forEach(function (s, k) { out[s] = c[k]; });
+        return { choices: fill(out, wrong), answers: slots.slice().sort() };
+      }
+    };
+  }
+
+  /* ---------- scoring ----------
+     log = [{q:"question text", given:"student answer", correct:"answer", ok:true}] */
+  function stars(pct) {
+    return pct >= 90 ? 5 : pct >= 75 ? 4 : pct >= 55 ? 3 : pct >= 40 ? 2 : 1;
+  }
+  function result(log) {
+    var n = log.length, c = 0;
+    for (var i = 0; i < n; i++) if (log[i].ok) c++;
+    var pct = n ? Math.round(100 * c / n) : 0;
+    return { answered: n, correct: c, pct: pct, stars: n ? stars(pct) : 0,
+             wrong: log.filter(function (x) { return !x.ok; }) };
+  }
+
+  /* ---------- sticky Back + Finish & Score bar ----------
+     Put it at the top of EVERY drill (topic, story, mock exam, oral).
+     drillBar({title:"Vocab · 3 / 20", onBack: goHome, onFinish: showResult}) */
+  function drillBar(o) {
+    var bar = el("div", "ac-bar");
+    if (o.onBack) bar.appendChild(btn("⬅ Back", "ac-ghost", o.onBack));
+    bar.appendChild(el("span", "ac-bar-title", esc(o.title || "")));
+    if (o.game) bar.appendChild(o.game.hud());
+    bar.appendChild(btn("🏁 Finish &amp; Score", "ac-finish", function () {
+      stopSpeech(); if (o.onFinish) o.onFinish();
+    }));
+    return bar;
+  }
+
+  /* ---------- result screen ----------
+     resultView(log, {onAgain: restartSameDrill, onHome: goHome}) -> element */
+  var CHEERS = {5: "Perfect! You are a star! 🌟", 4: "Great work — almost perfect! 🎉", 3: "Good job! Keep practising 👍",
+                2: "Nice try! Practise your mistakes and try again 💪", 1: "Every try makes you stronger. Let's practise again! 🌱"};
+  function resultView(log, o) {
+    o = o || {};
+    var r = result(log), box = el("div", "ac-result");
+    if (!r.answered) {
+      box.appendChild(el("h2", null, "You have not answered any questions yet."));
+    } else {
+      box.appendChild(el("div", "ac-stars", new Array(r.stars + 1).join("⭐")));
+      box.appendChild(el("h2", null, "Answered " + r.answered + " question" + (r.answered > 1 ? "s" : "") +
+        " — " + r.correct + " correct (" + r.pct + "%)"));
+      box.appendChild(el("p", "ac-cheerline", CHEERS[r.stars]));
+      if (o.game) {
+        var g = o.game.summary();
+        box.appendChild(el("div", "ac-gamebox",
+          "<span>⭐ <b>" + g.points + "</b> points</span><span>🔥 Best streak <b>" + g.bestStreak + "</b></span>" +
+          "<span>" + (g.newBest ? "🏆 <b>New best score!</b>" : "🏅 Best <b>" + g.best + "</b>") + "</span>"));
+        if (o.game.boss) box.appendChild(el("p", "ac-cheerline", o.game.boss.defeated() ? "👾 Boss defeated! 🏆" : "👾 The boss escaped this time — try again to beat it!"));
+      }
+      if (r.pct === 100 && r.answered >= 3) setTimeout(function () { confetti(80); }, 200);
+      try { if (window.SitePoints && o.game) window.SitePoints.roundEnd(r.pct); } catch (e) {}
+      if (r.wrong.length) {
+        var ul = el("div", "ac-review");
+        ul.appendChild(el("h3", null, "Review these"));
+        r.wrong.forEach(function (w) {
+          ul.appendChild(el("div", "ac-review-item",
+            "<div>" + esc(w.q) + "</div>" +
+            (w.given != null && w.given !== "" ? "<div class='ac-given'>Your answer: " + esc(w.given) + "</div>" : "") +
+            "<div class='ac-correct'>Answer: " + esc(w.correct) + "</div>" +
+            (w.appeal ? "<div><span class='ac-flag'>🙋 Ask a parent to check</span></div>" : "")));
+        });
+        box.appendChild(ul);
+      } else {
+        box.appendChild(el("p", null, "Perfect — no mistakes! 🎉"));
+      }
+    }
+    var row = el("div", "ac-row ac-center");
+    if (o.onRetryWrong && r.wrong.length) row.appendChild(btn("🎯 Practise my " + r.wrong.length + " mistake" + (r.wrong.length > 1 ? "s" : ""), "ac-finish", o.onRetryWrong));
+    if (o.onAgain) row.appendChild(btn("🔄 Try Again", "ac-primary", o.onAgain));
+    if (o.onHome) row.appendChild(btn("🏠 Home", "ac-ghost", o.onHome));
+    box.appendChild(row);
+    return box;
+  }
+
+  /* ---------- recording (iOS Safari safe) ----------
+     var R = AppCore.recorder({maxSecs: 60, onTick, onState, onError});
+     recordBtn.addEventListener("click", function(){ R.toggle(); });  // direct
+     playBtn.addEventListener("click",   function(){ R.play();   });  // direct
+     Rules baked in:
+       - getUserMedia is called synchronously inside start() — so start()
+         / toggle() must be called DIRECTLY from a click handler
+       - MIME type is chosen after permission is granted
+       - play() calls audio.play() synchronously — call it from a click
+       - nothing plays from onstop
+     States: "idle" | "asking" | "recording" | "ready"  */
+  var WEBVIEW_NOTICE =
+    '<div class="ac-notice"><strong>🎙 Recording needs Safari or Chrome</strong><br>' +
+    'Open this page in Safari (iPad/iPhone) or Chrome — not inside another app.<br>' +
+    'iPad: tap ••• or the share button → <b>Open in Safari</b></div>';
+
+  function pickMime() {
+    if (!window.MediaRecorder || !MediaRecorder.isTypeSupported) return "";
+    var t = ["audio/mp4", "audio/aac", "audio/webm;codecs=opus", "audio/webm", "audio/ogg"];
+    for (var i = 0; i < t.length; i++) { try { if (MediaRecorder.isTypeSupported(t[i])) return t[i]; } catch (e) {} }
+    return "";
+  }
+  function recorder(o) {
+    o = o || {};
+    var max = o.maxSecs || 60, rec = null, stream = null, chunks = [], url = null,
+        timer = null, secs = 0, audio = null, state = "idle";
+    function set(s) { state = s; if (o.onState) o.onState(s); }
+    function fail(msg) {
+      cleanup(); set(url ? "ready" : "idle");
+      if (o.onError) o.onError(msg);
+    }
+    function cleanup() {
+      clearInterval(timer); timer = null;
+      if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; }
+    }
+    function supported() {
+      return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+    }
+    function start() {
+      if (state === "recording" || state === "asking") return;
+      if (!supported()) { fail("This browser cannot record here. Open the page in Safari or Chrome."); return; }
+      if (audio) { audio.pause(); audio = null; }
+      stopSpeech();
+      var gum = navigator.mediaDevices.getUserMedia({ audio: true, video: false }); // inside the tap
+      set("asking");
+      var to = setTimeout(function () { if (state === "asking") fail("No microphone permission. Open the page in Safari or Chrome and allow the microphone."); }, 8000);
+      gum.then(function (s) {
+        clearTimeout(to);
+        if (state !== "asking") { s.getTracks().forEach(function (t) { t.stop(); }); return; }
+        stream = s; chunks = [];
+        var mime = pickMime();
+        try { rec = mime ? new MediaRecorder(s, { mimeType: mime }) : new MediaRecorder(s); }
+        catch (e) { rec = new MediaRecorder(s); }
+        rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+        rec.onstop = function () {
+          var b = new Blob(chunks, { type: (rec && rec.mimeType) || mime || "audio/webm" });
+          if (url) URL.revokeObjectURL(url);
+          url = URL.createObjectURL(b);
+          cleanup(); set("ready");           // only store the clip — never auto-play
+        };
+        rec.start(200);
+        secs = 0; set("recording"); if (o.onTick) o.onTick(0, max);
+        timer = setInterval(function () {
+          secs++; if (o.onTick) o.onTick(secs, max);
+          if (secs >= max) stop();
+        }, 1000);
+      }).catch(function (err) {
+        clearTimeout(to);
+        var n = err && err.name;
+        fail(n === "NotAllowedError" ? "Microphone blocked. Allow the microphone in Safari settings, or open the page in Safari/Chrome."
+           : n === "NotFoundError" ? "No microphone found on this device."
+           : "Could not start recording. Open the page in Safari or Chrome.");
+      });
+    }
+    function stop() {
+      clearInterval(timer); timer = null;
+      if (rec && rec.state !== "inactive") { try { rec.stop(); } catch (e) { cleanup(); set(url ? "ready" : "idle"); } }
+    }
+    function play() {                       // call DIRECTLY from the Play button's click
+      if (!url) return;
+      if (audio) audio.pause();
+      audio = new Audio();
+      audio.src = url;
+      var p = audio.play();
+      if (p && p.catch) p.catch(function (e) { if (o.onError) o.onError("Playback failed: " + e.message); });
+    }
+    function reset() {
+      stop(); cleanup();
+      if (audio) { audio.pause(); audio = null; }
+      if (url) { URL.revokeObjectURL(url); url = null; }
+      set("idle");
+    }
+    return {
+      start: start, stop: stop, play: play, reset: reset, supported: supported,
+      toggle: function () { if (state === "recording") stop(); else start(); },
+      hasClip: function () { return !!url; },
+      state: function () { return state; }
+    };
+  }
+
+  /* ---------- oral question card: record first, reveal later ----------
+     AppCore.oralCard(container, {
+        q: "What is a fossil?", a: "A fossil is ...",
+        keywords: ["remains", "rock"],   // shown ONLY after Reveal
+        mustKnow: true                   // red "Exam Must-Know" badge
+     }, {onSelfScore: function(ok){ ... }, maxSecs: 60});
+     Flow: 🔊 Hear Q → 🎙 Record → ⏹ Stop → ▶ My Voice → 👁 Reveal Answer
+           → model answer + 🔊 Hear Model → ✓ Got it / ✗ Still learning.
+     The model answer and keywords are never in the page before Reveal.
+     If recording is impossible, the student taps "I said my answer" to
+     unlock Reveal, so practice can continue. Returns {destroy()}. */
+  function oralCard(container, q, o) {
+    o = o || {};
+    container.innerHTML = "";
+    var card = el("div", "ac-oral");
+    if (q.mustKnow) card.appendChild(el("span", "ac-badge", "⭐ Exam Must-Know"));
+    card.appendChild(el("div", "ac-oral-q", esc(q.q)));
+    var row = el("div", "ac-row"), status = el("div", "ac-status"), out = el("div", "ac-oral-out");
+
+    var hearQ = btn("🔊 Hear Question", "ac-ghost", function () { speak(q.q); });
+    var recB = btn("🎙 Record", "ac-rec");
+    var playB = btn("▶ My Voice", "ac-ghost"); playB.hidden = true;
+    var saidB = btn("I said my answer", "ac-ghost"); saidB.hidden = true;
+    var revealB = btn("👁 Reveal Answer", "ac-primary"); revealB.hidden = true;
+    var revealed = false;
+
+    var R = recorder({
+      maxSecs: o.maxSecs || 60,
+      onTick: function (s, m) { status.textContent = "● Recording " + s + "s / " + m + "s"; },
+      onState: function (s) {
+        card.classList.toggle("ac-recording", s === "recording");
+        if (s === "asking") { status.textContent = "⏳ Asking for the microphone…"; recB.disabled = true; }
+        if (s === "recording") { recB.disabled = false; recB.innerHTML = "⏹ Stop"; }
+        if (s === "ready") {
+          recB.disabled = false; recB.innerHTML = "🎙 Record Again";
+          status.textContent = "✓ Recorded. Listen to yourself, then reveal the answer.";
+          playB.hidden = false; revealB.hidden = revealed;
+        }
+        if (s === "idle") { recB.disabled = false; recB.innerHTML = "🎙 Record"; }
+      },
+      onError: function (msg) {
+        status.textContent = msg;
+        if (!R.hasClip()) saidB.hidden = revealed;
+      }
+    });
+    recB.addEventListener("click", function () { R.toggle(); });     // direct tap → getUserMedia
+    playB.addEventListener("click", function () { R.play(); });      // direct tap → audio.play()
+    saidB.addEventListener("click", function () { saidB.hidden = true; revealB.hidden = false; });
+    revealB.addEventListener("click", function () {
+      revealed = true; revealB.hidden = true; saidB.hidden = true;
+      var m = el("div", "ac-model", "<b>📖 Model Answer</b><div>" + esc(q.a) + "</div>" +
+        (q.keywords && q.keywords.length ? "<div class='ac-kw'>Key words: " + q.keywords.map(esc).join(" · ") + "</div>" : ""));
+      m.appendChild(btn("🔊 Hear Model Answer", "ac-ghost", function () { speak(q.a); }));
+      out.appendChild(m);
+      var self = el("div", "ac-row");
+      function pick(ok) {
+        self.innerHTML = "<div class='ac-fb " + (ok ? "ok" : "bad") + "'>" +
+          (ok ? "Great job! ✓" : "Keep practising — try it again later.") + "</div>";
+        if (o.onSelfScore) o.onSelfScore(ok);
+      }
+      self.appendChild(btn("✓ Got it", "ac-ok", function () { pick(true); }));
+      self.appendChild(btn("✗ Still learning", "ac-ghost", function () { pick(false); }));
+      out.appendChild(self);
+    });
+
+    [hearQ, recB, playB, saidB, revealB].forEach(function (b) { row.appendChild(b); });
+    card.appendChild(row); card.appendChild(status); card.appendChild(out);
+    container.appendChild(card);
+    return { destroy: function () { R.reset(); stopSpeech(); } };
+  }
+
+  /* ---------- answer normalising (for Check) ---------- */
+  function norm(s) {
+    return String(s == null ? "" : s).toLowerCase()
+      .replace(/[’‘`]/g, "'").replace(/[“”]/g, '"')
+      .replace(/[.,!?;:"]/g, " ").replace(/\s+/g, " ").trim();
+  }
+  function matches(given, answers) {
+    var list = Array.isArray(answers) ? answers : [answers];
+    for (var i = 0; i < list.length; i++) if (norm(given) === norm(list[i])) return true;
+    return false;
+  }
+
+  /* ---------- TAP-TO-ANSWER widgets (no keyboard needed on iPad/phone) ----
+     All three share the same contract:
+       AppCore.xxx(container, spec, {onResult: function(ok, given){...}})
+     They draw their own ✔ Check button (Enter also checks when typing),
+     lock after checking, and show green ✓ or the yellow correct-answer box.
+     Every widget has a small "⌨ Type instead" link for older kids.        */
+
+  function checkRow(onCheck) {
+    var row = el("div", "ac-row");
+    var b = btn("✔ Check", "ac-primary ac-check", onCheck);
+    b.disabled = true;
+    row.appendChild(b);
+    return { row: row, btn: b };
+  }
+  function feedback(box, ok, correctText, exp) {
+    var f = el("div", "ac-fb " + (ok ? "ok" : "bad"),
+      ok ? "✓ " + praise() :
+      "✗ Not quite. The answer is:<div class='ac-ans'>" + esc(correctText) + "</div>" +
+      (exp ? "<div class='ac-exp'>" + esc(exp) + "</div>" : ""));
+    box.appendChild(f);
+    return f;
+  }
+  function typeToggle(box, onType) {
+    var t = el("button", "ac-link", "⌨ Type instead");
+    t.type = "button";
+    t.addEventListener("click", function () { t.remove(); onType(); });
+    box.appendChild(t);
+  }
+  function typedInput(box, answers, done, exp, shown) {
+    var inp = el("input", "ac-input"); inp.setAttribute("autocapitalize", "off");
+    inp.setAttribute("autocomplete", "off"); inp.setAttribute("spellcheck", "false");
+    box.appendChild(inp);
+    var c = checkRow(function () { go(); });
+    box.appendChild(c.row);
+    inp.addEventListener("input", function () { c.btn.disabled = !inp.value.trim(); });
+    inp.addEventListener("keydown", function (e) { if (e.key === "Enter" && inp.value.trim()) go(); });
+    var used = false;
+    function go() {
+      if (used) return; used = true; inp.disabled = true; c.row.remove();
+      var ok = matches(inp.value, answers);
+      feedback(box, ok, shown, exp);
+      done(ok, inp.value);
+    }
+    inp.focus();
+  }
+
+  /* 1) Word bank → tap a word to fill the blank(s)
+     AppCore.wordBank(el, {
+        text: "The cat is ___ the box.",      // "___" marks each blank
+        bank: ["in", "on", "under"],          // chips shown under the sentence
+        answers: ["under"],                   // one per blank (string or array of accepted)
+        exp: "optional explanation"
+     }, {onResult})
+     Tap a chip → it goes into the first empty blank. Tap a filled blank → it
+     goes back. Words can be re-used if the bank has duplicates.            */
+  function wordBank(container, spec, o) {
+    o = o || {};
+    container.innerHTML = "";
+    var box = el("div", "ac-q"), parts = String(spec.text).split("___");
+    var n = parts.length - 1, filled = [], used = false;
+    for (var z = 0; z < n; z++) filled.push(null);
+    var line = el("div", "ac-sentence"), chips = el("div", "ac-chips");
+    var pool = spec.bank.map(function (w, i) { return { w: w, id: i, out: false }; });
+    var c = checkRow(check);
+    function render() {
+      line.innerHTML = "";
+      parts.forEach(function (p, i) {
+        line.appendChild(document.createTextNode(p));
+        if (i < n) {
+          var slot = el("button", "ac-slot" + (filled[i] ? " ac-filled" : ""), filled[i] ? esc(filled[i].w) : "&nbsp;");
+          slot.type = "button";
+          slot.addEventListener("click", function () {
+            if (used || !filled[i]) return;
+            filled[i].out = false; filled[i] = null; render();
+          });
+          line.appendChild(slot);
+        }
+      });
+      chips.innerHTML = "";
+      pool.forEach(function (it) {
+        var ch = el("button", "ac-chip" + (it.out ? " ac-used" : ""), esc(it.w));
+        ch.type = "button"; ch.disabled = used || it.out;
+        ch.addEventListener("click", function () {
+          var k = filled.indexOf(null);
+          if (k < 0) return;
+          filled[k] = it; it.out = true; render();
+        });
+        chips.appendChild(ch);
+      });
+      c.btn.disabled = used || filled.filter(Boolean).length < n;
+    }
+    function check() {
+      if (used) return; used = true; c.row.remove(); render();
+      var given = filled.map(function (f) { return f ? f.w : ""; });
+      var ok = given.every(function (g, i) { return matches(g, spec.answers[i]); });
+      var full = parts.map(function (p, i) {
+        var a = spec.answers[i]; return p + (i < n ? (Array.isArray(a) ? a[0] : a) : "");
+      }).join("");
+      feedback(box, ok, full, spec.exp);
+      if (o.onResult) o.onResult(ok, given.join(" / "));
+    }
+    box.appendChild(line); box.appendChild(chips); box.appendChild(c.row);
+    container.appendChild(box);
+    render();
+  }
+
+  /* 2) Build from tiles → unscramble a sentence, spell a word, order steps
+     AppCore.tiles(el, {
+        answer: "She always eats breakfast at seven.",   // or ["acceptable", ...]
+        unit: "word" | "letter" | "item",   // word: split on spaces, letter: per letter
+        items: [...],        // only for unit "item": the pieces in the CORRECT order
+        extra: ["never"],    // optional distractor tiles
+        hint: "optional instruction shown above",
+        exp: "optional explanation"
+     }, {onResult})
+     Tap a tile → it moves to the answer line; tap it there → it moves back.
+     Spelling (unit "letter") also offers "⌨ Type instead".                  */
+  function tiles(container, spec, o) {
+    o = o || {};
+    container.innerHTML = "";
+    var box = el("div", "ac-q"), unit = spec.unit || "word";
+    var first = Array.isArray(spec.answer) ? spec.answer[0] : spec.answer;
+    var pieces = unit === "item" ? spec.items.slice()
+      : unit === "letter" ? String(first).replace(/\s+/g, "").split("")
+      : String(first).replace(/[.!?]$/, "").split(/\s+/);
+    var tail = unit === "word" ? (String(first).match(/[.!?]$/) || [""])[0] : "";
+    var all = pieces.concat(spec.extra || []).map(function (t, i) { return { t: t, id: i }; });
+    var src;
+    do { src = shuffle(all); } while (all.length > 1 && src.map(function (x) { return x.t; }).join("|") === pieces.join("|"));
+    var ans = [], used = false;
+    if (spec.hint) box.appendChild(el("div", "ac-hint", esc(spec.hint)));
+    var line = el("div", "ac-tiles ac-answer-line"), pool = el("div", "ac-tiles");
+    var c = checkRow(check);
+    function joinUp(arr) {
+      var s = arr.map(function (x) { return x.t; });
+      return unit === "letter" ? s.join("") : unit === "item" ? s.join(" → ") : s.join(" ") + tail;
+    }
+    function render() {
+      line.innerHTML = ""; pool.innerHTML = "";
+      if (!ans.length) line.appendChild(el("span", "ac-placeholder", "Tap the tiles below in order"));
+      ans.forEach(function (x, i) {
+        var b = btn(esc(x.t), "ac-tile ac-in", function () { if (used) return; src.push(ans.splice(i, 1)[0]); render(); });
+        line.appendChild(b);
+      });
+      src.forEach(function (x, i) {
+        var b = btn(esc(x.t), "ac-tile", function () { if (used) return; ans.push(src.splice(i, 1)[0]); render(); });
+        pool.appendChild(b);
+      });
+      c.btn.disabled = used || !ans.length;
+    }
+    function check() {
+      if (used) return; used = true; c.row.remove(); render();
+      var given = joinUp(ans);
+      var target = unit === "item" ? [pieces.join(" → ")] : (Array.isArray(spec.answer) ? spec.answer : [spec.answer]);
+      var ok = unit === "letter" ? matches(given, target.map(function (a) { return String(a).replace(/\s+/g, ""); }))
+                                 : matches(given, target);
+      feedback(box, ok, unit === "item" ? pieces.join(" → ") : first, spec.exp);
+      if (o.onResult) o.onResult(ok, given);
+    }
+    box.appendChild(line); box.appendChild(pool); box.appendChild(c.row);
+    if (unit === "letter") typeToggle(box, function () {
+      line.remove(); pool.remove(); c.row.remove();
+      typedInput(box, spec.answer, function (ok, g) { used = true; if (o.onResult) o.onResult(ok, g); }, spec.exp, first);
+    });
+    container.appendChild(box);
+    render();
+  }
+
+  /* 3) Open answer (short answer, "write a sentence", "name 3 things")
+     Speak (🎤 → text) or type, then the answer is scored AUTOMATICALLY on
+     key points, the way a teacher marks a short answer.
+     AppCore.openAnswer(el, {
+        a: "Plants need water, sunlight and air.",          // model answer
+        points: [["water"], ["sunlight", "sun", "sunshine"], ["air"]],
+                     // each key point = accepted words/phrases (first = label)
+                     // or {label: "sunlight", any: ["sun", "sunshine"]}
+        need: 2,     // points needed to count as correct (default: all if
+                     // 1–2 points, otherwise ~70% rounded up)
+        exp: "optional explanation"
+     }, {onResult: function(ok, given, info){}})
+     info = {hits, total, appeal}. Matching ignores case, punctuation,
+     plurals (-s/-es/-ies), -ed/-ing and number words (three = 3).
+     "🙋 I think I'm right" marks the answer for a parent to check
+     (info.appeal = true); it does NOT change the score.               */
+  var NUMS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+              "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"];
+  function stem(w) {
+    var n = NUMS.indexOf(w); if (n >= 0) return String(n);
+    w = w.replace(/'s$/, "");
+    if (w.length > 4 && /ies$/.test(w)) return w.slice(0, -3) + "y";
+    if (w.length > 4 && /(ches|shes|sses|xes)$/.test(w)) return w.slice(0, -2);
+    if (w.length > 5 && /ing$/.test(w)) return w.slice(0, -3);
+    if (w.length > 4 && /ied$/.test(w)) return w.slice(0, -3) + "y";
+    if (w.length > 4 && /ed$/.test(w)) return w.slice(0, -2);
+    if (w.length > 3 && /s$/.test(w) && !/ss$/.test(w)) return w.slice(0, -1);
+    return w;
+  }
+  function stems(s) { return norm(s).split(" ").filter(Boolean).map(stem); }
+  function hasPhrase(words, phrase) {
+    var p = stems(phrase); if (!p.length) return false;
+    for (var i = 0; i + p.length <= words.length; i++) {
+      var ok = true;
+      for (var k = 0; k < p.length; k++) if (words[i + k] !== p[k]) { ok = false; break; }
+      if (ok) return true;
+    }
+    return false;
+  }
+  function keyPoints(spec) {
+    var src = spec.points && spec.points.length ? spec.points : (spec.keywords || []).map(function (k) { return [k]; });
+    return src.map(function (p) {
+      if (Array.isArray(p)) return { label: p[0], any: p };
+      return { label: p.label, any: [p.label].concat(p.any || []) };
+    });
+  }
+  function scorePoints(text, pts) {
+    var w = stems(text);
+    return pts.map(function (p) {
+      for (var i = 0; i < p.any.length; i++) if (hasPhrase(w, p.any[i])) return true;
+      return false;
+    });
+  }
+  function speechSupported() { return !!(window.SpeechRecognition || window.webkitSpeechRecognition); }
+
+  function openAnswer(container, spec, o) {
+    o = o || {};
+    container.innerHTML = "";
+    var pts = keyPoints(spec), total = pts.length;
+    var need = spec.need || (total <= 2 ? total : Math.ceil(total * 0.7));
+    var box = el("div", "ac-q"), done = false, rec = null, listening = false;
+    box.appendChild(el("div", "ac-hint", speechSupported()
+      ? "🎤 Tap the mic and say your answer, or type it. Then tap ✔ Check."
+      : "⌨ Type your answer (tip: the 🎤 key on the iPad keyboard lets you speak it). Then tap ✔ Check."));
+    var inp = el("textarea", "ac-input");
+    inp.setAttribute("autocapitalize", "sentences"); inp.setAttribute("spellcheck", "false");
+    inp.placeholder = "Your answer…";
+    var row = el("div", "ac-row"), status = el("div", "ac-status");
+    var mic = btn("🎤 Speak", "ac-rec");
+    var c = checkRow(check);
+    row.appendChild(mic); row.appendChild(c.btn);
+    if (!speechSupported()) mic.hidden = true;
+    inp.addEventListener("input", function () { c.btn.disabled = done || !inp.value.trim(); });
+    inp.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey && inp.value.trim()) { e.preventDefault(); check(); } });
+
+    mic.addEventListener("click", function () {          // start inside the tap (iOS)
+      if (done) return;
+      if (listening && rec) { rec.stop(); return; }
+      var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      stopSpeech();
+      rec = new SR(); rec.lang = "en-US"; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
+      var base = inp.value.trim() ? inp.value.trim() + " " : "";
+      rec.onresult = function (e) {
+        var t = "";
+        for (var i = 0; i < e.results.length; i++) t += e.results[i][0].transcript;
+        inp.value = base + t; c.btn.disabled = !inp.value.trim();
+      };
+      rec.onerror = function (e) {
+        status.textContent = e.error === "not-allowed" || e.error === "service-not-allowed"
+          ? "Microphone or speech not allowed. Open in Safari/Chrome, allow the mic — or type your answer."
+          : e.error === "no-speech" ? "I didn't hear anything. Tap 🎤 and try again." : "Speech didn't work — please type your answer.";
+      };
+      rec.onend = function () { listening = false; mic.innerHTML = "🎤 Speak"; card(false); if (inp.value.trim()) status.textContent = "✓ Check the words, fix any mistakes, then tap ✔ Check."; };
+      try { rec.start(); listening = true; mic.innerHTML = "⏹ Stop"; card(true); status.textContent = "● Listening…"; }
+      catch (err) { status.textContent = "Speech didn't start — please type your answer."; }
+    });
+    function card(on) { box.classList.toggle("ac-recording", on); }
+
+    function check() {
+      if (done || !inp.value.trim()) return;
+      if (listening && rec) { try { rec.stop(); } catch (e) {} }
+      done = true; inp.disabled = true; row.remove();
+      var hits = scorePoints(inp.value, pts), n = hits.filter(Boolean).length, ok = n >= need;
+      var list = pts.map(function (p, i) {
+        return "<span class='ac-kp " + (hits[i] ? "hit" : "miss") + "'>" + (hits[i] ? "✓ " : "✗ ") + esc(p.label) + "</span>";
+      }).join(" ");
+      var f = el("div", "ac-fb " + (ok ? "ok" : "bad"),
+        (ok ? "✓ " + praise() : "Not quite — keep going! 💪") +
+        "<div class='ac-kps'>" + list + "</div><div class='ac-exp'>Key points: " + n + " / " + total +
+        (ok ? "" : " (need " + need + ")") + "</div>");
+      box.appendChild(f);
+      var m = el("div", "ac-model", "<b>Model answer</b><div>" + esc(spec.a) + "</div>" +
+        (spec.exp ? "<div class='ac-kw'>" + esc(spec.exp) + "</div>" : ""));
+      m.appendChild(btn("🔊 Hear it", "ac-ghost", function () { speak(spec.a); }));
+      box.appendChild(m);
+      var info = { hits: n, total: total, appeal: false };
+      if (!ok) {
+        var ap = btn("🙋 I think I'm right", "ac-ghost", function () {
+          info.appeal = true; ap.remove();
+          box.appendChild(el("div", "ac-exp", "Marked for a parent to check. 👍"));
+          if (o.onAppeal) o.onAppeal(inp.value, info);
+        });
+        box.appendChild(ap);
+      }
+      if (o.onResult) o.onResult(ok, inp.value, info);
+    }
+    box.appendChild(inp); box.appendChild(row); box.appendChild(status);
+    container.appendChild(box);
+  }
+
+  /* ---------- GAME LAYER: points, streaks, praise, confetti, best score ----
+     var G = AppCore.game("audrey-reading-1151-vocab");   // one per drill, key = unique
+     G.hud()                -> element: ⭐ points · 🔥 streak  (put it in the drill bar area)
+     G.record(ok)           -> call after EVERY judged answer (any mode)
+     G.summary()            -> {points, bestStreak, best, newBest}
+     resultView(log, {game: G, onRetryWrong: fn, ...}) shows it all.
+     Scoring: correct +10, streak bonus +2 per answer in a row (max +10).
+     Streak milestones (3, 5, 10, …) pop a cheer; 5+ and 100% fire confetti.
+     The best score per drill is kept on this device (localStorage, safe).  */
+  var PRAISE = ["Great job!", "Awesome!", "You got it!", "Super!", "Well done!", "Nice work!", "Brilliant!", "Fantastic!", "Way to go!", "Excellent!"];
+  function praise() { return PRAISE[Math.floor(Math.random() * PRAISE.length)]; }
+  function cheer(text) {
+    var t = el("div", "ac-cheer", esc(text));
+    document.body.appendChild(t);
+    setTimeout(function () { t.classList.add("ac-out"); }, 1100);
+    setTimeout(function () { t.remove(); }, 1600);
+  }
+  function confetti(n) {
+    var colors = ["#f59e0b", "#0284c7", "#16a34a", "#dc2626", "#a855f7", "#ec4899"];
+    var layer = el("div", "ac-confetti");
+    for (var i = 0; i < (n || 60); i++) {
+      var p = el("i");
+      p.style.left = Math.random() * 100 + "vw";
+      p.style.background = colors[i % colors.length];
+      p.style.animationDelay = (Math.random() * 0.4) + "s";
+      p.style.animationDuration = (1.2 + Math.random() * 1.2) + "s";
+      p.style.transform = "rotate(" + Math.floor(Math.random() * 360) + "deg)";
+      layer.appendChild(p);
+    }
+    document.body.appendChild(layer);
+    setTimeout(function () { layer.remove(); }, 3000);
+  }
+  function game(key, gopt) {
+    gopt = gopt || {};
+    var boss = gopt.boss ? bossWidget(gopt.boss) : null;
+    var pts = 0, streak = 0, bestStreak = 0, hudEl = null, best = 0, newBest = false;
+    try { best = parseInt(localStorage.getItem("ac-best-" + key) || "0", 10) || 0; } catch (e) { best = 0; }
+    function draw() {
+      if (hudEl) hudEl.innerHTML = "⭐ " + pts + (streak >= 2 ? " &nbsp; 🔥 " + streak + " in a row" : "");
+    }
+    return {
+      hud: function () { hudEl = el("span", "ac-hud"); draw(); if (!boss) return hudEl; var w = el("span", "ac-hudwrap"); w.appendChild(hudEl); w.appendChild(boss.el); return w; },
+      boss: boss,
+      record: function (ok) {
+        try { if (window.SitePoints) window.SitePoints.answer(!!ok); } catch (e) {}
+        if (ok) {
+          streak++; bestStreak = Math.max(bestStreak, streak);
+          pts += 10 + Math.min(10, (streak - 1) * 2);
+          if (streak === 3) cheer("🔥 3 in a row!");
+          else if (streak === 5) { cheer("🚀 5 in a row! Amazing!"); confetti(40); }
+          else if (streak > 5 && streak % 5 === 0) { cheer("🏆 " + streak + " in a row! Unstoppable!"); confetti(60); }
+        } else {
+          if (streak >= 3) cheer("Good try! Start a new streak 💪");
+          streak = 0;
+        }
+        if (boss) boss.hit(!!ok, streak);
+        draw();
+      },
+      summary: function () {
+        if (pts > best) {
+          newBest = best > 0 || pts > 0; best = pts;
+          try { localStorage.setItem("ac-best-" + key, String(pts)); } catch (e) {}
+        }
+        return { points: pts, bestStreak: bestStreak, best: best, newBest: newBest };
+      }
+    };
+  }
+
+  /* =================================================================
+     PLAY LAYER (2026-11-08) — more game-like practice for English apps
+     ----------------------------------------------------------------
+     1) Boss battle      game(key, {boss: {name, hp}})  — every correct
+                          answer hits the boss (streak = bigger hits);
+                          HP bar in the drill bar; defeat → confetti.
+                          bossFor(n, name) gives a fair HP for n questions.
+     2) Word flip        memory(container, {key, pairs:[[word, meaning]],
+                          size: 6|8, speak: true, onDone(pct)})
+     3) Sort game        sortGame(container, {key, bins:["Solid","Liquid"],
+                          items:[{t:"ice", bin:0, exp:"…"}], onDone(log)})
+                          tap an item card, then tap its bin (no dragging)
+     4) Evidence hunt    evidence(container, {passage:["sentence 1", …],
+                          q:"Why did …?", correct:[2], exp:"…", onResult(ok)})
+                          tap the sentence(s) that PROVE the answer
+     5) Sentence race    sentenceRace(container, {key, seconds: 90,
+                          items:[{answer:"She has eaten.", extra:["eat"], hint:"…"}],
+                          onDone(log)}) — build as many sentences as you can
+     All report to SitePoints (points, quests, 🎒 creatures) automatically.
+     ================================================================= */
+  var BOSS_C = ["#7c3aed", "#0891b2", "#be123c", "#15803d", "#c2410c", "#4338ca"];
+  function bossSvg(seed, hurt) {
+    var c = BOSS_C[seed % BOSS_C.length], k = "#111827";
+    return '<svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true">' +
+      '<path d="M22 34 L14 10 L34 26Z M78 34 L86 10 L66 26Z" fill="' + c + '"/>' +
+      '<path d="M16 60 Q16 22 50 22 Q84 22 84 60 Q84 92 50 92 Q16 92 16 60Z" fill="' + c + '"/>' +
+      '<path d="M16 66 Q6 58 8 72 M84 66 Q94 58 92 72" stroke="' + c + '" stroke-width="7" stroke-linecap="round" fill="none"/>' +
+      (hurt ? '<path d="M32 48 L42 56 M42 48 L32 56 M58 48 L68 56 M68 48 L58 56" stroke="#fff" stroke-width="4" stroke-linecap="round"/>'
+            : '<circle cx="37" cy="52" r="8" fill="#fff"/><circle cx="63" cy="52" r="8" fill="#fff"/><circle cx="38" cy="53" r="4" fill="' + k + '"/><circle cx="62" cy="53" r="4" fill="' + k + '"/>' +
+              '<path d="M28 40 L44 46 M72 40 L56 46" stroke="' + k + '" stroke-width="3.5" stroke-linecap="round"/>') +
+      '<path d="M36 72 Q50 ' + (hurt ? "64" : "80") + ' 64 72" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+      '<path d="M40 72 L43 77 L46 73 M54 73 L57 77 L60 72" fill="#fff"/></svg>';
+  }
+  function bossFor(n, name) { return { name: name || "Quiz Monster", hp: Math.max(30, Math.round(n * 10 * 0.75)) }; }
+  function bossWidget(b) {
+    var hp = b.hp, max = b.hp, seed = 0, done = false, w = el("span", "ac-boss");
+    for (var i = 0; i < (b.name || "").length; i++) seed += b.name.charCodeAt(i);
+    function draw(fx) {
+      w.innerHTML = '<span class="ac-boss-pic' + (fx ? " " + fx : "") + '">' + bossSvg(seed, hp <= 0) + '</span>' +
+        '<span class="ac-boss-info"><b>' + esc(b.name) + '</b><span class="ac-hp"><i style="width:' + Math.max(0, hp / max * 100) + '%"></i></span>' +
+        '<small>' + (hp > 0 ? "HP " + hp + " / " + max : "Defeated! 🏆") + '</small></span>';
+    }
+    draw();
+    return {
+      el: w,
+      hit: function (ok, streak) {
+        if (done) return;
+        if (ok) {
+          var dmg = 10 + Math.min(10, (streak - 1) * 2);
+          hp = Math.max(0, hp - dmg); draw("ac-hit");
+          if (hp <= 0) { done = true; setTimeout(function () { cheer("🏆 You defeated " + b.name + "!"); confetti(90); }, 300); }
+        } else draw("ac-laugh");
+      },
+      defeated: function () { return done; }
+    };
+  }
+
+  /* ---------- 2) word flip memory ---------- */
+  function memory(container, o) {
+    var size = o.size || 6, key = "ac-mem-" + (o.key || "x") + "-" + size;
+    var pool = shuffle(o.pairs).slice(0, size), cards = [];
+    pool.forEach(function (p, i) { cards.push({ id: i, side: 0, t: p[0] }, { id: i, side: 1, t: p[1] }); });
+    cards = shuffle(cards);
+    var open = [], matched = 0, moves = 0, combo = 0, lock = false, t0 = 0, timer = null;
+    container.innerHTML = "";
+    var hud = el("div", "ac-mem-hud"), grid = el("div", "ac-mem" + (size > 6 ? " ac-mem16" : ""));
+    container.appendChild(hud); container.appendChild(grid);
+    function drawHud() {
+      var s = t0 ? Math.floor((Date.now() - t0) / 1000) : 0;
+      hud.innerHTML = "⏱ " + Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2) + " &nbsp; 🔄 " + moves + " &nbsp; ✅ " + matched + " / " + size;
+    }
+    function draw() {
+      grid.innerHTML = "";
+      cards.forEach(function (c, i) {
+        var b = el("button", "ac-mc" + (c.open || c.done ? " open" : "") + (c.done ? " done" : "") + (c.side ? " back" : ""),
+          c.open || c.done ? esc(c.t) : "?");
+        b.type = "button";
+        b.addEventListener("click", function () { flip(i); });
+        grid.appendChild(b);
+      });
+      drawHud();
+    }
+    function flip(i) {
+      var c = cards[i];
+      if (lock || c.open || c.done) return;
+      if (!t0) { t0 = Date.now(); timer = setInterval(drawHud, 500); }
+      c.open = true; open.push(c);
+      if (o.speak !== false && c.side === 0) speak(c.t);
+      if (open.length === 2) {
+        moves++;
+        var a = open[0], z = open[1];
+        if (a.id === z.id) {
+          a.done = z.done = true; a.open = z.open = false; open = []; matched++; combo++;
+          try { if (window.SitePoints) window.SitePoints.answer(true); } catch (e) {}
+          if (combo >= 2) cheer("🔥 " + combo + " combo!");
+          draw();
+          if (matched === size) finish();
+        } else {
+          combo = 0; lock = true; draw();
+          setTimeout(function () { a.open = z.open = false; open = []; lock = false; draw(); }, 900);
+        }
+      } else draw();
+    }
+    function finish() {
+      clearInterval(timer);
+      var secs = Math.round((Date.now() - t0) / 1000), st = moves <= size + 2 ? 3 : moves <= Math.ceil(size * 1.7) ? 2 : 1;
+      var pct = Math.round(100 * size / moves), best = null;
+      try { best = JSON.parse(localStorage.getItem(key) || "null"); } catch (e) {}
+      var rec = !best || secs < best.s; if (rec) try { localStorage.setItem(key, JSON.stringify({ s: secs, m: moves })); } catch (e) {}
+      if (st === 3) confetti(70);
+      try { if (window.SitePoints) window.SitePoints.roundEnd(Math.min(100, pct)); } catch (e) {}
+      var box = el("div", "ac-result", '<div class="ac-stars">' + new Array(st + 1).join("⭐") + '</div><h2>All pairs found in ' + secs + ' s, ' + moves + ' flips</h2>' +
+        (rec ? '<p class="ac-cheerline">🏆 New record!</p>' : best ? '<p>Best: ' + best.s + ' s</p>' : ''));
+      var row = el("div", "ac-row ac-center");
+      row.appendChild(btn("🔄 Play again", "ac-primary", function () { memory(container, o); }));
+      if (o.onHome) row.appendChild(btn("🏠 Home", "ac-ghost", o.onHome));
+      box.appendChild(row); container.appendChild(box);
+      if (o.onDone) o.onDone(pct);
+    }
+    draw();
+  }
+
+  /* ---------- 3) sort game (tap item → tap bin) ---------- */
+  function sortGame(container, o) {
+    var items = shuffle(o.items), i = 0, log = [], G = game("sort-" + (o.key || "x"));
+    container.innerHTML = "";
+    var bar = drillBar({ title: o.title || "Sort it!", onBack: o.onHome, game: G, onFinish: done });
+    var card = el("div", "ac-sort-item"), bins = el("div", "ac-bins"), fb = el("div");
+    container.appendChild(bar); container.appendChild(el("p", "ac-hint", "Tap the box where this belongs.")); container.appendChild(card); container.appendChild(bins); container.appendChild(fb);
+    o.bins.forEach(function (name, k) {
+      var b = btn(esc(name), "ac-bin", function () { choose(k, b); });
+      bins.appendChild(b);
+    });
+    function show() {
+      if (i >= items.length) return done();
+      card.innerHTML = '<span class="ac-sort-n">' + (i + 1) + " / " + items.length + '</span><b>' + esc(items[i].t) + '</b>';
+      fb.innerHTML = ""; Array.prototype.forEach.call(bins.children, function (b) { b.disabled = false; b.className = "ac-btn ac-bin"; });
+    }
+    function choose(k, b) {
+      var it = items[i], ok = k === it.bin;
+      G.record(ok); log.push({ q: it.t, given: o.bins[k], correct: o.bins[it.bin], ok: ok, item: it });
+      Array.prototype.forEach.call(bins.children, function (x, j) { x.disabled = true; if (j === it.bin) x.className += " ac-bin-ok"; else if (x === b) x.className += " ac-bin-bad"; });
+      fb.innerHTML = '<div class="ac-fb ' + (ok ? "ok" : "bad") + '">' + (ok ? praise() : "It goes in <b>" + esc(o.bins[it.bin]) + "</b>.") +
+        (it.exp ? '<div class="ac-exp">' + esc(it.exp) + '</div>' : '') + '</div>';
+      var nx = btn(i + 1 < items.length ? "Next ➡" : "See my score", "ac-primary", function () { i++; show(); });
+      fb.appendChild(nx);
+    }
+    function done() {
+      container.innerHTML = "";
+      container.appendChild(resultView(log, { game: G, onAgain: function () { sortGame(container, o); }, onHome: o.onHome,
+        onRetryWrong: function () { sortGame(container, Object.assign({}, o, { items: log.filter(function (x) { return !x.ok; }).map(function (x) { return x.item; }) })); } }));
+      if (o.onDone) o.onDone(log);
+    }
+    show();
+  }
+
+  /* ---------- 4) evidence hunt ---------- */
+  function evidence(container, o) {
+    var picked = [], need = o.correct.length, done = false;
+    container.innerHTML = "";
+    container.appendChild(el("p", "ac-q", "<b>" + esc(o.q) + "</b>"));
+    if (o.answer) container.appendChild(el("p", "ac-hint", "Answer: " + esc(o.answer)));
+    container.appendChild(el("p", "ac-hint", "🔎 Find the evidence: tap the sentence" + (need > 1 ? "s (" + need + ")" : "") + " that prove" + (need > 1 ? "" : "s") + " it."));
+    var box = el("div", "ac-passage"), fb = el("div");
+    o.passage.forEach(function (s, k) {
+      var sp = el("span", "ac-sent", esc(s) + " ");
+      sp.setAttribute("role", "button"); sp.tabIndex = 0;
+      sp.addEventListener("click", function () {
+        if (done) return;
+        var at = picked.indexOf(k);
+        if (at >= 0) { picked.splice(at, 1); sp.classList.remove("ac-picked"); }
+        else if (picked.length < need) { picked.push(k); sp.classList.add("ac-picked"); }
+        chk.disabled = picked.length !== need;
+      });
+      box.appendChild(sp);
+    });
+    container.appendChild(box);
+    var chk = btn("✔ Check", "ac-primary", function () {
+      done = true; chk.disabled = true;
+      var ok = picked.length === need && picked.every(function (k) { return o.correct.indexOf(k) >= 0; });
+      Array.prototype.forEach.call(box.children, function (sp, k) {
+        if (o.correct.indexOf(k) >= 0) sp.classList.add("ac-evid");
+        else if (picked.indexOf(k) >= 0) sp.classList.add("ac-wrongpick");
+      });
+      fb.innerHTML = '<div class="ac-fb ' + (ok ? "ok" : "bad") + '">' + (ok ? "🔎 Great detective work! " + praise() : "The highlighted sentence is the evidence.") +
+        (o.exp ? '<div class="ac-exp">' + esc(o.exp) + '</div>' : '') + '</div>';
+      if (o.onResult) o.onResult(ok, picked);
+    });
+    chk.disabled = true;
+    container.appendChild(chk); container.appendChild(fb);
+  }
+
+  /* ---------- 5) sentence race ---------- */
+  function sentenceRace(container, o) {
+    var secs = o.seconds || 90, items = shuffle(o.items), i = 0, log = [], G = game("race-" + (o.key || "x")), t0 = Date.now(), timer, over = false;
+    container.innerHTML = "";
+    var bar = drillBar({ title: "⏱ Sentence Race", onBack: function () { clearInterval(timer); if (o.onHome) o.onHome(); }, game: G, onFinish: end });
+    var clock = el("div", "ac-race-clock"), area = el("div");
+    container.appendChild(bar); container.appendChild(clock); container.appendChild(area);
+    function tick() {
+      var left = Math.max(0, secs - Math.floor((Date.now() - t0) / 1000));
+      clock.innerHTML = '<span class="ac-hp ac-time"><i style="width:' + (left / secs * 100) + '%"></i></span> ' + left + " s";
+      if (left <= 0) end();
+    }
+    timer = setInterval(tick, 250); tick();
+    function next() {
+      if (over) return;
+      if (i >= items.length) { items = items.concat(shuffle(o.items)); }
+      var it = items[i];
+      tiles(area, { answer: it.answer, extra: it.extra || [], hint: it.hint || "Build the sentence:", exp: it.exp }, {
+        onResult: function (ok, given) {
+          G.record(ok); log.push({ q: it.hint || "Build the sentence", given: given, correct: Array.isArray(it.answer) ? it.answer[0] : it.answer, ok: ok, item: it });
+          i++; setTimeout(next, ok ? 450 : 1300);
+        }
+      });
+    }
+    function end() {
+      if (over) return; over = true; clearInterval(timer);
+      container.innerHTML = "";
+      container.appendChild(el("h2", "ac-center", "⏱ Time! You built " + log.filter(function (x) { return x.ok; }).length + " correct sentences."));
+      container.appendChild(resultView(log, { game: G, onAgain: function () { sentenceRace(container, o); }, onHome: o.onHome }));
+      if (o.onDone) o.onDone(log);
+    }
+    next();
+  }
+
+  /* ---------- styles (call once) ---------- */
+  var CSS =
+    ".ac-btn{font:inherit;font-size:1.05rem;min-height:50px;padding:10px 16px;border-radius:12px;border:2px solid transparent;cursor:pointer;margin:4px 6px 4px 0;touch-action:manipulation}" +
+    ".ac-btn[disabled]{opacity:.5}" +
+    ".ac-primary{background:#0284c7;color:#fff}.ac-ok{background:#16a34a;color:#fff}" +
+    ".ac-rec{background:#dc2626;color:#fff}.ac-finish{background:#f59e0b;color:#1f2937;font-weight:700}" +
+    ".ac-ghost{background:transparent;color:inherit;border-color:currentColor}" +
+    ".ac-bar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;margin:0 -10px 12px;background:inherit;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-bottom:1px solid rgba(127,127,127,.3)}" +
+    ".ac-bar-title{flex:1;min-width:120px;opacity:.8}" +
+    ".ac-row{display:flex;flex-wrap:wrap;align-items:center}" +
+    ".ac-result{text-align:center}.ac-stars{font-size:2.2rem;margin:8px 0}" +
+    ".ac-review{text-align:left;margin:16px 0}.ac-review-item{padding:10px 12px;border-left:4px solid #dc2626;margin:8px 0;border-radius:8px;background:rgba(220,38,38,.08)}" +
+    ".ac-given{opacity:.8}.ac-correct{font-weight:700;color:#15803d}" +
+    ".ac-notice{background:#1a0a2a;border:2px solid #a855f7;color:#e9d5ff;border-radius:12px;padding:14px 16px;margin-bottom:16px;font-size:.92rem;line-height:1.7}" +
+    ".ac-notice strong{color:#c084fc}" +
+    ".ac-oral{padding:14px;border-radius:14px;border:1px solid rgba(127,127,127,.35);margin-bottom:14px}" +
+    ".ac-oral-q{font-size:1.25rem;font-weight:700;margin:8px 0 10px}" +
+    ".ac-badge{display:inline-block;background:#dc2626;color:#fff;border-radius:999px;padding:2px 10px;font-size:.85rem}" +
+    ".ac-recording{box-shadow:0 0 0 3px #dc2626}" +
+    ".ac-status{min-height:1.4em;margin:6px 0;opacity:.85}" +
+    ".ac-model{background:rgba(22,163,74,.12);border:2px solid #16a34a;border-radius:12px;padding:12px;margin:10px 0}" +
+    ".ac-kw{margin-top:6px;opacity:.85}" +
+    ".ac-fb{padding:10px 14px;border-radius:10px;font-weight:700;margin-top:8px}.ac-fb.ok{background:rgba(22,163,74,.15);color:#15803d}.ac-fb.bad{background:rgba(245,158,11,.18)}" +
+    ".ac-ans{font-size:1.25rem;margin-top:4px}.ac-exp{font-weight:400;margin-top:4px;opacity:.85}" +
+    ".ac-q{margin:6px 0}.ac-hint{opacity:.8;margin-bottom:8px}" +
+    ".ac-sentence{font-size:1.2rem;line-height:2.4;margin-bottom:10px}" +
+    ".ac-slot{font:inherit;min-width:90px;min-height:44px;margin:0 4px;padding:4px 12px;border:none;border-bottom:3px solid #0284c7;border-radius:6px;background:rgba(2,132,199,.08);color:inherit;cursor:pointer}" +
+    ".ac-slot.ac-filled{background:#0284c7;color:#fff;border-bottom-color:#075985}" +
+    ".ac-chips,.ac-tiles{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}" +
+    ".ac-chip,.ac-tile{font:inherit;font-size:1.1rem;min-height:48px;min-width:48px;padding:8px 14px;border-radius:12px;border:2px solid #0284c7;background:transparent;color:inherit;cursor:pointer;touch-action:manipulation}" +
+    ".ac-chip.ac-used{opacity:.3}.ac-tile.ac-in{background:#0284c7;color:#fff}" +
+    ".ac-answer-line{min-height:62px;padding:6px;border:2px dashed rgba(127,127,127,.5);border-radius:12px;align-items:center}" +
+    ".ac-placeholder{opacity:.55;padding:0 6px}" +
+    ".ac-input{font:inherit;font-size:1.15rem;width:100%;max-width:520px;min-height:50px;padding:8px 12px;border-radius:10px;border:2px solid rgba(127,127,127,.5);background:transparent;color:inherit;display:block;margin:8px 0}" +
+    "textarea.ac-input{min-height:90px}" +
+    ".ac-link{font:inherit;font-size:.9rem;background:none;border:none;color:#0284c7;text-decoration:underline;cursor:pointer;padding:6px 0;margin-top:4px}" +
+    ".ac-hud{font-weight:700;white-space:nowrap}" +
+    ".ac-cheer{position:fixed;left:50%;top:22%;transform:translate(-50%,0) scale(1);z-index:9999;background:#f59e0b;color:#1f2937;font-weight:800;font-size:1.4rem;padding:14px 24px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.25);animation:ac-pop .35s ease-out;transition:opacity .5s,transform .5s;pointer-events:none}" +
+    ".ac-cheer.ac-out{opacity:0;transform:translate(-50%,-30px)}" +
+    "@keyframes ac-pop{from{transform:translate(-50%,0) scale(.4)}to{transform:translate(-50%,0) scale(1)}}" +
+    ".ac-confetti{position:fixed;inset:0;pointer-events:none;z-index:9998;overflow:hidden}" +
+    ".ac-confetti i{position:absolute;top:-12px;width:10px;height:14px;border-radius:2px;animation:ac-fall linear forwards}" +
+    "@keyframes ac-fall{to{top:105vh;transform:rotate(720deg)}}" +
+    ".ac-cheerline{font-size:1.15rem;font-weight:700}" +
+    ".ac-gamebox{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;margin:10px 0;padding:10px;border-radius:12px;background:rgba(245,158,11,.14)}" +
+    ".ac-center{justify-content:center}" +
+    ".ac-kps{margin:6px 0;display:flex;flex-wrap:wrap;gap:6px}.ac-kp{padding:3px 10px;border-radius:999px;font-weight:700}" +
+    ".ac-kp.hit{background:rgba(22,163,74,.18);color:#15803d}.ac-kp.miss{background:rgba(220,38,38,.12);color:#b91c1c}" +
+    ".ac-flag{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:#fde68a;color:#78350f;font-size:.85rem}" +
+    ".ac-hudwrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px;flex-basis:100%;order:3}" +
+    ".ac-boss{display:flex;align-items:center;gap:8px;flex:1;min-width:200px}.ac-boss-pic{width:52px;height:52px;flex:none;display:inline-block}.ac-boss-info{flex:1;display:flex;flex-direction:column;font-size:.85rem}" +
+    ".ac-hp{display:block;height:10px;border-radius:99px;background:rgba(127,127,127,.25);overflow:hidden;margin:3px 0}.ac-hp i{display:block;height:100%;background:linear-gradient(90deg,#dc2626,#f59e0b);transition:width .4s}.ac-time i{background:linear-gradient(90deg,#0284c7,#22c55e)}" +
+    ".ac-hit{animation:ac-hit .35s}.ac-laugh{animation:ac-laugh .5s}@keyframes ac-hit{30%{transform:translateX(-6px) rotate(-8deg);filter:brightness(1.8)}70%{transform:translateX(6px)}}@keyframes ac-laugh{50%{transform:scale(1.15) translateY(-4px)}}" +
+    ".ac-mem-hud{font-weight:700;margin:6px 0 10px}.ac-mem{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}" +
+    ".ac-mc{font:inherit;min-height:84px;border-radius:12px;border:2px solid #0284c7;background:#0284c7;color:#fff;font-size:1.6rem;cursor:pointer;padding:6px;touch-action:manipulation;word-break:break-word}" +
+    ".ac-mc.open{background:transparent;color:inherit;font-size:1rem;line-height:1.25}.ac-mc.open.back{font-size:.85rem}.ac-mc.done{border-color:#16a34a;background:rgba(22,163,74,.15);color:inherit;font-size:.9rem}" +
+    ".ac-sort-item{font-size:1.5rem;text-align:center;padding:18px;border-radius:16px;border:2px dashed #0284c7;margin:8px 0 12px}.ac-sort-n{display:block;font-size:.8rem;opacity:.7}" +
+    ".ac-bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.ac-bin{background:rgba(2,132,199,.1);color:inherit;border-color:#0284c7;min-height:70px;font-weight:700}.ac-bin-ok{background:#16a34a!important;color:#fff!important}.ac-bin-bad{background:#dc2626!important;color:#fff!important}" +
+    ".ac-passage{line-height:2;font-size:1.1rem;margin:8px 0 12px}.ac-sent{cursor:pointer;border-radius:6px;padding:2px 0}.ac-picked{background:#fde68a;color:#1f2937}.ac-evid{background:rgba(22,163,74,.25);outline:2px solid #16a34a}.ac-wrongpick{background:rgba(220,38,38,.18);text-decoration:line-through}" +
+    ".ac-race-clock{font-weight:800;font-size:1.1rem;margin:4px 0 10px}" +
+    "@media (prefers-reduced-motion:reduce){.ac-confetti{display:none}.ac-cheer{animation:none}}";
+  function injectCSS() {
+    if (document.getElementById("ac-css")) return;
+    var s = document.createElement("style"); s.id = "ac-css"; s.textContent = CSS;
+    document.head.appendChild(s);
+  }
+
+  return {
+    VERSION: "2026-11-08",
+    esc: esc, el: el, btn: btn, shuffle: shuffle,
+    speak: speak, stopSpeech: stopSpeech, getBestVoice: getBestVoice,
+    dealer: dealer, stars: stars, result: result,
+    drillBar: drillBar, resultView: resultView,
+    recorder: recorder, oralCard: oralCard, pickMime: pickMime,
+    norm: norm, matches: matches, scorePoints: function (t, p) { return scorePoints(t, keyPoints({points: p})); },
+    wordBank: wordBank, tiles: tiles, openAnswer: openAnswer,
+    game: game, praise: praise, cheer: cheer, confetti: confetti,
+    bossFor: bossFor, memory: memory, sortGame: sortGame, evidence: evidence, sentenceRace: sentenceRace,
+    WEBVIEW_NOTICE: WEBVIEW_NOTICE, injectCSS: injectCSS
+  };
+})();
+
+/* =====================================================================
+   study-kit.js — read-aloud, level map and 素養題組 for any practice app
+   Canonical copy: github.com/iam5980/kids-practice/template/study-kit.js
+   Version: 2026-11-10 (single-choice answers spread evenly via KPDeal when present)
+
+   HOW TO USE: paste the whole file inside the page's main <script> (before
+   the app code). Works for 中文部 apps and English apps alike. Call
+   KidKit.injectCSS() once. Points/badges are reported to SitePoints
+   (from site-home.js) automatically when it is on the page.
+
+   1) READ-ALOUD
+      KidKit.say(text, {lang: "zh-TW" | "en-US", rate, math: true})
+      KidKit.sayBtn(text, label, opts)  -> HTML string for a 🔊 button
+        Clicks are handled by one delegated listener (no inline onclick).
+        math: true turns 6 1/2 → 6又2分之1, 13/2 → 2分之13, × → 乘 …
+        Put the definition's 🔊 INSIDE the element that "考自己" covers,
+        so it cannot be heard before the answer is revealed.
+
+   2) LEVEL MAP (闖關地圖) — one level per lesson/unit, 1–3 stars, never locked
+      var map = KidKit.levelMap(container, {
+          key: "au-zh-science-1151-mid",          // unique per app
+          levels: [{id: "L1", name: "第 1 課 …"}, …, {id: "LIT", name: "素養題組"}],
+          lang: "zh-TW",
+          onPlay: function (id) { … start that level … } });
+      KidKit.levelResult(key, id, pct)   -> stars earned (call when a level ends)
+      Stars: ≥90% ★★★, ≥70% ★★, ≥40% ★, else 0. Best result is kept.
+
+   3) 素養題組 (reading-heavy question sets)
+      KidKit.passageSet(container, {
+          title: "颱風來了",
+          source: "teacher" | "self",               // self → 「自編」 label
+          passage: "長文…（可含 <b>、<br>、<img>）",
+          figure: "data:image/…",                    // optional
+          lang: "zh-TW",
+          questions: [
+            {type: "mc",    q: "…", choices: ["對的", "錯1", "錯2"], exp: "…"},  // first choice = correct
+            {type: "tf",    q: "…", answer: true, exp: "…"},
+            {type: "multi", q: "…（選出兩個）", choices: [...], correct: [0, 2], exp: "…"},
+            {type: "order", q: "…", items: ["第1步", "第2步", "第3步"], exp: "…"},       // items in correct order
+            {type: "open",  q: "…", a: "參考答案", points: [["蒸發"], ["凝結", "變成水滴"]], need: 2}
+          ]}, {onDone: function (r) { … r = {correct, total, allOk} … }});
+      Passage stays one tap away (📖 看文章), can be read aloud, questions are
+      judged one by one, choices are shuffled, and the set reports to
+      SitePoints.literacy() when finished.
+   ===================================================================== */
+var KidKit = (function () {
+  "use strict";
+  function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+  function sp(name) { return window.SitePoints && window.SitePoints[name] ? window.SitePoints : null; }
+
+  /* ---------- read-aloud ---------- */
+  var voices = [];
+  function loadVoices() { try { voices = speechSynthesis.getVoices() || []; } catch (e) {} }
+  if (window.speechSynthesis) {
+    loadVoices();
+    try { speechSynthesis.addEventListener("voiceschanged", loadVoices); } catch (e) { speechSynthesis.onvoiceschanged = loadVoices; }
+  }
+  function pickVoice(lang) {
+    var v = voices.length ? voices : (window.speechSynthesis ? speechSynthesis.getVoices() : []);
+    var tests = lang.indexOf("zh") === 0
+      ? [/zh[-_]TW/i, /zh[-_](HK|Hant)/i, /^(zh|cmn)/i]
+      : [/^Samantha$/, /^Karen$/, /Google US English/, /en[-_]US/i, /^en/i];
+    for (var t = 0; t < tests.length; t++) for (var i = 0; i < v.length; i++) {
+      if (tests[t].test(lang.indexOf("zh") === 0 ? v[i].lang : (t < 3 ? v[i].name : v[i].lang))) return v[i];
+    }
+    return null;
+  }
+  function plain(html) { var d = document.createElement("div"); d.innerHTML = String(html); return (d.textContent || "").replace(/\s+/g, " ").trim(); }
+  function mathSpeech(s) {
+    return s
+      .replace(/(\d+)\s+(\d+)\s*\/\s*(\d+)/g, "$1又$3分之$2")
+      .replace(/(\d+)\s*\/\s*(\d+)/g, "$2分之$1")
+      .replace(/[×xX＊*](?=\s*\d)/g, "乘").replace(/[÷]/g, "除以")
+      .replace(/[＋+]/g, "加").replace(/(\d)\s*[－-]\s*(\d)/g, "$1減$2")
+      .replace(/[＝=]/g, "等於").replace(/[→⇒]/g, "，變成").replace(/＞|>/g, "大於").replace(/＜|</g, "小於")
+      .replace(/≒/g, "約等於").replace(/（例/g, "（例如");
+  }
+  function say(text, o) {
+    o = o || {};
+    var lang = o.lang || "zh-TW";
+    if (!window.speechSynthesis || typeof SpeechSynthesisUtterance === "undefined") { hint("這個瀏覽器不支援朗讀，請改用 Safari 或 Chrome。"); return; }
+    var t = plain(text);
+    if (o.math) t = mathSpeech(t);
+    try {
+      speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(t);
+      u.lang = lang; u.rate = o.rate || (lang.indexOf("zh") === 0 ? 0.85 : 0.88);
+      var v = pickVoice(lang); if (v) u.voice = v;
+      say._u = u;
+      speechSynthesis.speak(u);
+      if (!v && lang.indexOf("zh") === 0) hint("找不到中文語音，聲音可能不正確。可在 iPad 設定裡加裝「中文（台灣）」語音。");
+    } catch (e) { hint("朗讀失敗，請再按一次。"); }
+  }
+  function hint(msg) {
+    var t = document.getElementById("kk-hint");
+    if (!t) { t = el("div"); t.id = "kk-hint"; t.setAttribute("role", "status"); document.body.appendChild(t); }
+    t.textContent = msg; t.className = "kk-hint kk-show";
+    clearTimeout(hint._t); hint._t = setTimeout(function () { t.className = "kk-hint"; }, 3200);
+  }
+  function sayBtn(text, label, o) {
+    o = o || {};
+    return '<button type="button" class="kk-say" data-kk-say="' + esc(plain(text)) + '"' +
+      (o.lang ? ' data-kk-lang="' + esc(o.lang) + '"' : "") + (o.math ? ' data-kk-math="1"' : "") +
+      ' aria-label="' + esc((label || "朗讀") + "：" + plain(text).slice(0, 40)) + '">🔊' + (label ? " " + esc(label) : "") + "</button>";
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-kk-say]");
+    if (!b) return;
+    e.stopPropagation(); e.preventDefault();
+    say(b.getAttribute("data-kk-say"), { lang: b.getAttribute("data-kk-lang") || "zh-TW", math: b.hasAttribute("data-kk-math") });
+  }, true);
+
+  /* ---------- level map ---------- */
+  function lvLoad(key) { try { return JSON.parse(localStorage.getItem("kk-lv-" + key) || "{}"); } catch (e) { return {}; } }
+  function starsFor(pct) { return pct >= 90 ? 3 : pct >= 70 ? 2 : pct >= 40 ? 1 : 0; }
+  function levelResult(key, id, pct) {
+    var d = lvLoad(key), s = starsFor(pct);
+    if (!d[id] || s > d[id]) { d[id] = s; try { localStorage.setItem("kk-lv-" + key, JSON.stringify(d)); } catch (e) {} }
+    var p = sp("roundEnd"); if (p) p.roundEnd(pct);
+    return s;
+  }
+  function levelMap(container, o) {
+    var zh = (o.lang || "zh-TW").indexOf("zh") === 0;
+    function draw() {
+      var d = lvLoad(o.key), total = 0;
+      var h = '<div class="kk-map">';
+      o.levels.forEach(function (lv, i) {
+        var s = d[lv.id] || 0; total += s;
+        h += '<button type="button" class="kk-lv' + (s === 3 ? " kk-full" : "") + '" data-lv="' + esc(lv.id) + '">' +
+          '<span class="kk-no">' + (lv.icon || (i + 1)) + '</span><span class="kk-name">' + esc(lv.name) + "</span>" +
+          '<span class="kk-stars" aria-label="' + s + ' stars">' + "★★★".slice(0, s) + '<i>' + "☆☆☆".slice(0, 3 - s) + "</i></span></button>";
+      });
+      h += "</div>";
+      var max = o.levels.length * 3;
+      h = '<div class="kk-maphead">' + (zh ? "🗺️ 闖關地圖" : "🗺️ Level map") + ' <span>⭐ ' + total + " / " + max + "</span></div>" +
+        '<p class="kk-maptip">' + (zh ? "每一關都可以直接玩。答對 90% 以上拿 3 顆星！" : "Play any level. Get 90%+ for 3 stars!") + "</p>" + h;
+      container.innerHTML = h;
+      Array.prototype.forEach.call(container.querySelectorAll(".kk-lv"), function (b) {
+        b.addEventListener("click", function () { if (o.onPlay) o.onPlay(b.getAttribute("data-lv")); });
+      });
+    }
+    draw();
+    return { refresh: draw };
+  }
+
+  /* ---------- 素養題組 ---------- */
+  function normZh(s) { return String(s || "").toLowerCase().replace(/[\s，。、！？；：「」『』（）()．.,!?;:"'—-]/g, ""); }
+  function passageSet(container, spec, o) {
+    o = o || {};
+    var lang = spec.lang || "zh-TW", zh = lang.indexOf("zh") === 0;
+    var T = zh ? { read: "📖 看文章", hide: "收起文章", listen: "🔊 朗讀文章", check: "✔ 對答案", next: "下一題 ▶", done: "完成題組 🏁",
+                   ok: "答對了！", no: "再想想，答案是：", q: "第 {n} 題 / 共 {t} 題", self: "自編", teacher: "老師的題目",
+                   res: "題組完成：{c} / {t} 題答對", all: "全部答對！素養題達人 🧩", again: "🔄 再做一次", tip: "先讀完文章再作答，作答時可以隨時點「📖 看文章」。",
+                   order: "依照順序點選", pick2: "（可以選多個）", say: "🎤 用說的", typ: "或在這裡打字…" }
+               : { read: "📖 Read the passage", hide: "Hide passage", listen: "🔊 Read aloud", check: "✔ Check", next: "Next ▶", done: "Finish set 🏁",
+                   ok: "Correct!", no: "Not quite. The answer is:", q: "Question {n} of {t}", self: "Practice set", teacher: "Teacher's question",
+                   res: "Set finished: {c} / {t} correct", all: "All correct! 🧩", again: "🔄 Try again", tip: "Read the passage first. Tap 📖 any time to look back.",
+                   order: "Tap in order", pick2: "(choose all that apply)", say: "🎤 Speak", typ: "or type here…" };
+    var qs = spec.questions, i = 0, correct = 0;
+    container.innerHTML = "";
+    var box = el("div", "kk-set");
+    box.appendChild(el("div", "kk-sethead", '<span class="kk-tag' + (spec.source === "self" ? " kk-self" : "") + '">' +
+      (spec.source === "self" ? T.self : T.teacher) + "</span> <b>" + esc(spec.title || "") + "</b>"));
+    var pas = el("div", "kk-passage");
+    pas.innerHTML = (spec.figure ? '<img src="' + esc(spec.figure) + '" alt="">' : "") + '<div class="kk-ptext">' + spec.passage + "</div>";
+    var bar = el("div", "kk-pbar");
+    var toggle = el("button", "kk-btn kk-ghost", T.hide); toggle.type = "button";
+    var listen = el("button", "kk-btn kk-ghost", T.listen); listen.type = "button";
+    listen.addEventListener("click", function () { say(spec.passage, { lang: lang, math: !!spec.math }); });
+    toggle.addEventListener("click", function () {
+      var open = pas.classList.toggle("kk-closed") === false;
+      toggle.textContent = open ? T.hide : T.read;
+      if (open) pas.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    bar.appendChild(toggle); bar.appendChild(listen);
+    box.appendChild(el("p", "kk-maptip", T.tip));
+    box.appendChild(pas); box.appendChild(bar);
+    var qbox = el("div", "kk-qbox"); box.appendChild(qbox);
+    container.appendChild(box);
+
+    function finishQ(ok, answerHtml, exp, showAlways) {
+      if (ok) correct++;
+      var p = sp("answer"); if (p) p.answer(ok);
+      var f = el("div", "kk-fb " + (ok ? "kk-ok" : "kk-bad"),
+        ok ? "✓ " + T.ok + (showAlways ? '<div class="kk-ans">' + answerHtml + "</div>" : "") : "✗ " + T.no + '<div class="kk-ans">' + answerHtml + "</div>");
+      if (exp) f.appendChild(el("div", "kk-exp", esc(exp)));
+      qbox.appendChild(f);
+      var last = i === qs.length - 1;
+      var nb = el("button", "kk-btn kk-primary", last ? T.done : T.next); nb.type = "button";
+      nb.addEventListener("click", function () { if (last) done(); else { i++; show(); } });
+      qbox.appendChild(nb);
+    }
+    function show() {
+      var q = qs[i]; qbox.innerHTML = "";
+      qbox.appendChild(el("div", "kk-qno", T.q.replace("{n}", i + 1).replace("{t}", qs.length)));
+      qbox.appendChild(el("div", "kk-q", esc(q.q) + " " + sayBtn(q.q, "", { lang: lang, math: !!spec.math }) +
+        (q.type === "multi" ? ' <small>' + T.pick2 + "</small>" : "")));
+      var area = el("div", "kk-area"); qbox.appendChild(area);
+      if (q.type === "mc" || q.type === "tf") {
+        var opts = q.type === "tf" ? [zh ? "⭕ 對" : "TRUE", zh ? "❌ 錯" : "FALSE"] : (typeof KPDeal !== "undefined" ? KPDeal.place(q.choices, q.choices[0]) : shuffle(q.choices));
+        var right = q.type === "tf" ? (q.answer ? 0 : 1) : opts.indexOf(q.choices[0]);
+        var used = false;
+        opts.forEach(function (c, k) {
+          var b = el("button", "kk-opt", (q.type === "tf" ? "" : "ABCD"[k] + ". ") + esc(c)); b.type = "button";
+          b.addEventListener("click", function () {
+            if (used) return; used = true;
+            b.classList.add(k === right ? "kk-right" : "kk-wrong");
+            area.children[right].classList.add("kk-right");
+            finishQ(k === right, esc(opts[right]), q.exp);
+          });
+          area.appendChild(b);
+        });
+      } else if (q.type === "multi") {
+        var ord = shuffle(q.choices.map(function (c, k) { return k; })), sel = [];
+        var chk = el("button", "kk-btn kk-primary", T.check); chk.type = "button"; chk.disabled = true;
+        ord.forEach(function (orig) {
+          var b = el("button", "kk-opt", esc(q.choices[orig])); b.type = "button";
+          b.addEventListener("click", function () {
+            if (chk.hidden) return;
+            var at = sel.indexOf(orig);
+            if (at < 0) sel.push(orig); else sel.splice(at, 1);
+            b.classList.toggle("kk-sel"); chk.disabled = !sel.length;
+          });
+          area.appendChild(b);
+        });
+        chk.addEventListener("click", function () {
+          chk.hidden = true;
+          var want = q.correct.slice().sort().join(), got = sel.slice().sort().join();
+          Array.prototype.forEach.call(area.children, function (b, k) {
+            if (q.correct.indexOf(ord[k]) >= 0) b.classList.add("kk-right"); else if (sel.indexOf(ord[k]) >= 0) b.classList.add("kk-wrong");
+          });
+          finishQ(want === got, q.correct.map(function (k) { return esc(q.choices[k]); }).join("、"), q.exp);
+        });
+        qbox.appendChild(chk);
+      } else if (q.type === "order") {
+        var src = shuffle(q.items), ans = [];
+        if (src.join("|") === q.items.join("|") && q.items.length > 1) src.push(src.shift());
+        var line = el("div", "kk-tiles kk-line"), pool = el("div", "kk-tiles");
+        var c2 = el("button", "kk-btn kk-primary", T.check); c2.type = "button";
+        function draw() {
+          line.innerHTML = ans.length ? "" : '<span class="kk-ph">' + T.order + "</span>"; pool.innerHTML = "";
+          ans.forEach(function (t, k) { var b = el("button", "kk-tile kk-in", (k + 1) + ". " + esc(t)); b.type = "button";
+            b.addEventListener("click", function () { if (c2.hidden) return; src.push(ans.splice(k, 1)[0]); draw(); }); line.appendChild(b); });
+          src.forEach(function (t, k) { var b = el("button", "kk-tile", esc(t)); b.type = "button";
+            b.addEventListener("click", function () { if (c2.hidden) return; ans.push(src.splice(k, 1)[0]); draw(); }); pool.appendChild(b); });
+          c2.disabled = src.length > 0;
+        }
+        c2.addEventListener("click", function () { c2.hidden = true; finishQ(ans.join("|") === q.items.join("|"), q.items.map(esc).join(" → "), q.exp); });
+        area.appendChild(line); area.appendChild(pool); qbox.appendChild(c2); draw();
+      } else if (q.type === "open") {
+        var ta = el("textarea", "kk-input"); ta.placeholder = T.typ;
+        var row = el("div", "kk-row");
+        var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        var mic = el("button", "kk-btn kk-ghost", T.say); mic.type = "button";
+        if (!SR) mic.hidden = true;
+        mic.addEventListener("click", function () {
+          try { var r = new SR(); r.lang = lang; r.interimResults = true;
+            var base = ta.value ? ta.value + " " : "";
+            r.onresult = function (e) { var s = ""; for (var k = 0; k < e.results.length; k++) s += e.results[k][0].transcript; ta.value = base + s; c3.disabled = !ta.value.trim(); };
+            r.start(); mic.textContent = "● …"; r.onend = function () { mic.textContent = T.say; };
+          } catch (e) { mic.hidden = true; }
+        });
+        var c3 = el("button", "kk-btn kk-primary", T.check); c3.type = "button"; c3.disabled = true;
+        ta.addEventListener("input", function () { c3.disabled = !ta.value.trim(); });
+        c3.addEventListener("click", function () {
+          c3.hidden = true; mic.hidden = true; ta.disabled = true;
+          var pts = q.points || [], txt = normZh(ta.value), hits = 0, list = [];
+          pts.forEach(function (alts) {
+            var hit = alts.some(function (a) { return txt.indexOf(normZh(a)) >= 0; });
+            if (hit) hits++; list.push((hit ? "✓ " : "✗ ") + esc(alts[0]));
+          });
+          var need = q.need || (pts.length <= 2 ? pts.length : Math.ceil(pts.length * 0.7));
+          finishQ(pts.length ? hits >= need : false, (zh ? "參考答案：" : "Model answer: ") + esc(q.a) + '<div class="kk-exp">' + list.join("　") + "</div>", q.exp, true);
+        });
+        area.appendChild(ta); row.appendChild(mic); row.appendChild(c3); qbox.appendChild(row);
+      }
+      qbox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+    function done() {
+      var allOk = correct === qs.length;
+      qbox.innerHTML = '<div class="kk-result"><div class="kk-big">' + T.res.replace("{c}", correct).replace("{t}", qs.length) + "</div>" +
+        (allOk ? "<div>" + T.all + "</div>" : "") + "</div>";
+      var again = el("button", "kk-btn kk-primary", T.again); again.type = "button";
+      again.addEventListener("click", function () { passageSet(container, spec, o); });
+      qbox.appendChild(again);
+      var p = sp("literacy"); if (p) p.literacy(allOk);
+      if (o.onDone) o.onDone({ correct: correct, total: qs.length, allOk: allOk });
+    }
+    show();
+  }
+
+  /* ---------- styles ---------- */
+  function injectCSS() {
+    if (document.getElementById("kk-css")) return;
+    var s = document.createElement("style"); s.id = "kk-css";
+    s.textContent =
+      ".kk-say{font:inherit;font-size:14px;line-height:1;min-height:34px;padding:6px 10px;margin:2px 4px;border-radius:999px;border:1.5px solid currentColor;background:transparent;color:inherit;cursor:pointer;opacity:.85;vertical-align:middle;touch-action:manipulation}" +
+      ".kk-hint{position:fixed;left:50%;bottom:calc(70px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1f2937;color:#fff;padding:10px 14px;border-radius:12px;font-size:14px;z-index:9003;opacity:0;pointer-events:none;transition:opacity .3s;max-width:90vw}" +
+      ".kk-hint.kk-show{opacity:.95}" +
+      ".kk-maphead{font-size:20px;font-weight:800;display:flex;justify-content:space-between;align-items:center}.kk-maphead span{font-size:16px}" +
+      ".kk-maptip{opacity:.75;font-size:14px;margin:4px 0 10px}" +
+      ".kk-map{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}" +
+      ".kk-lv{font:inherit;display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:12px;border-radius:14px;border:2px solid rgba(127,127,127,.35);background:transparent;color:inherit;cursor:pointer;text-align:left;min-height:96px;touch-action:manipulation}" +
+      ".kk-lv.kk-full{border-color:#f59e0b;background:rgba(245,158,11,.12)}" +
+      ".kk-no{display:inline-grid;place-items:center;min-width:30px;height:30px;border-radius:50%;background:#0284c7;color:#fff;font-weight:800;padding:0 6px}" +
+      ".kk-name{font-weight:700;font-size:15px}.kk-stars{color:#f59e0b;font-size:20px;letter-spacing:2px}.kk-stars i{font-style:normal;opacity:.35}" +
+      ".kk-set{border-radius:16px}.kk-sethead{font-size:18px;margin-bottom:6px}" +
+      ".kk-tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:#16a34a;color:#fff;vertical-align:2px}.kk-tag.kk-self{background:#7c3aed}" +
+      ".kk-passage{border:2px solid rgba(127,127,127,.3);border-radius:14px;padding:14px;line-height:1.9;font-size:17px;max-height:46vh;overflow:auto;background:rgba(127,127,127,.06)}" +
+      ".kk-passage.kk-closed{display:none}.kk-passage img{max-width:100%;border-radius:8px;display:block;margin:0 auto 8px}" +
+      ".kk-pbar{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px}" +
+      ".kk-btn{font:inherit;font-size:16px;min-height:48px;padding:10px 16px;border-radius:12px;border:2px solid transparent;cursor:pointer;margin:6px 6px 0 0;touch-action:manipulation}" +
+      ".kk-btn[disabled]{opacity:.45}.kk-primary{background:#0284c7;color:#fff}.kk-ghost{background:transparent;color:inherit;border-color:currentColor}" +
+      ".kk-qno{font-size:13px;opacity:.7}.kk-q{font-size:18px;font-weight:700;margin:4px 0 10px;line-height:1.6}" +
+      ".kk-opt{font:inherit;display:block;width:100%;text-align:left;min-height:50px;padding:10px 14px;margin:6px 0;border-radius:12px;border:2px solid rgba(127,127,127,.45);background:transparent;color:inherit;cursor:pointer;touch-action:manipulation}" +
+      ".kk-opt.kk-sel{border-color:#0284c7;background:rgba(2,132,199,.12)}.kk-opt.kk-right{border-color:#16a34a;background:rgba(22,163,74,.15)}.kk-opt.kk-wrong{border-color:#dc2626;background:rgba(220,38,38,.12)}" +
+      ".kk-tiles{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.kk-line{min-height:58px;padding:6px;border:2px dashed rgba(127,127,127,.5);border-radius:12px;align-items:center}" +
+      ".kk-ph{opacity:.55;padding:0 6px}.kk-tile{font:inherit;min-height:48px;padding:8px 12px;border-radius:12px;border:2px solid #0284c7;background:transparent;color:inherit;cursor:pointer}.kk-tile.kk-in{background:#0284c7;color:#fff}" +
+      ".kk-input{font:inherit;font-size:17px;width:100%;min-height:90px;padding:10px;border-radius:12px;border:2px solid rgba(127,127,127,.5);background:transparent;color:inherit}" +
+      ".kk-row{display:flex;flex-wrap:wrap;align-items:center}" +
+      ".kk-fb{margin-top:10px;padding:10px 14px;border-radius:12px;font-weight:700}.kk-ok{background:rgba(22,163,74,.15);color:#15803d}.kk-bad{background:rgba(245,158,11,.18)}" +
+      ".kk-ans{font-size:17px;margin-top:4px}.kk-exp{font-weight:400;margin-top:6px;opacity:.9}" +
+      ".kk-result{text-align:center;padding:14px}.kk-big{font-size:22px;font-weight:800;margin-bottom:6px}";
+    document.head.appendChild(s);
+  }
+  return { say: say, sayBtn: sayBtn, mathSpeech: mathSpeech, levelMap: levelMap, levelResult: levelResult,
+           starsFor: starsFor, passageSet: passageSet, injectCSS: injectCSS, esc: esc, VERSION: "2026-10-25" };
+})();
+
+/* ===== Audrey · Live English Final · Our World 3 Units 2–3 (oral 20%) ===== */
+var APP = {key: "au-live-1151-final", title: "🗣️ Audrey's Live English Final", sub: "Our World 3 · Units 2–3 · get ready for the oral test!",
+  scope: "Our World 3 Unit 2 My Place in the World (p.26–41); Unit 3 On the Move (p.42–61). Oral 20%, 12/29 and 12/30. Teacher's oral sheets: Final Review Units 2-3, Unit 2 Your Town Project."};
+var LESSONS = [
+  {id: "P2", name: "Unit 2 · My Place in the World", icon: "🏙️", boss: "Town Trickster"},
+  {id: "M3", name: "Unit 3 · On the Move", icon: "🚲", boss: "Traffic Tangle"},
+  {id: "MP", name: "Town Map & Directions", icon: "🗺️", boss: "Maze Muncher"}
+];
+var VOCAB = {P2: [], M3: [], MP: []};
+var MAP = "<svg viewBox=\"0 0 400 318\" width=\"100%\" style=\"max-width:520px;display:block;margin:4px auto;background:#d9f99d;border-radius:10px\" font-family=\"Arial,sans-serif\"><rect x=\"0\" y=\"8\" width=\"400\" height=\"22\" rx=\"4\" fill=\"#9ca3af\"/><rect x=\"0\" y=\"120\" width=\"400\" height=\"22\" rx=\"4\" fill=\"#9ca3af\"/><rect x=\"0\" y=\"200\" width=\"400\" height=\"22\" rx=\"4\" fill=\"#9ca3af\"/><rect x=\"0\" y=\"282\" width=\"400\" height=\"22\" rx=\"4\" fill=\"#9ca3af\"/><rect x=\"38\" y=\"8\" width=\"22\" height=\"296\" fill=\"#9ca3af\"/><rect x=\"188\" y=\"8\" width=\"22\" height=\"296\" fill=\"#9ca3af\"/><rect x=\"348\" y=\"8\" width=\"22\" height=\"296\" fill=\"#9ca3af\"/><text x=\"110\" y=\"23\" font-size=\"11\" fill=\"#111\" text-anchor=\"middle\" font-weight=\"700\">Oak Street</text><text x=\"280\" y=\"23\" font-size=\"11\" fill=\"#111\" text-anchor=\"middle\" font-weight=\"700\">Oak Street</text><text x=\"110\" y=\"135\" font-size=\"11\" fill=\"#111\" text-anchor=\"middle\" font-weight=\"700\">Market Street</text><text x=\"280\" y=\"135\" font-size=\"11\" fill=\"#111\" text-anchor=\"middle\" font-weight=\"700\">Market Street</text><text x=\"110\" y=\"215\" font-size=\"11\" fill=\"#111\" text-anchor=\"middle\" font-weight=\"700\">Park Street</text><text x=\"280\" y=\"215\" font-size=\"11\" fill=\"#111\" text-anchor=\"middle\" font-weight=\"700\">Park Street</text><text x=\"130\" y=\"297\" font-size=\"11\" fill=\"#111\" text-anchor=\"middle\" font-weight=\"700\">Elm Street</text><text x=\"290\" y=\"297\" font-size=\"11\" fill=\"#111\" text-anchor=\"middle\" font-weight=\"700\">Elm Street</text><text x=\"53\" y=\"75\" font-size=\"10\" fill=\"#111\" text-anchor=\"middle\" font-weight=\"700\" transform=\"rotate(-90 53 75)\">Maple St</text><text x=\"203\" y=\"75\" font-size=\"10\" fill=\"#111\" text-anchor=\"middle\" font-weight=\"700\" transform=\"rotate(-90 203 75)\">Queen St</text><text x=\"363\" y=\"75\" font-size=\"10\" fill=\"#111\" text-anchor=\"middle\" font-weight=\"700\" transform=\"rotate(-90 363 75)\">Cherry St</text><text x=\"203\" y=\"250\" font-size=\"10\" fill=\"#111\" text-anchor=\"middle\" font-weight=\"700\" transform=\"rotate(-90 203 250)\">Queen St</text><rect x=\"64\" y=\"34\" width=\"58\" height=\"40\" rx=\"4\" fill=\"#fde68a\" stroke=\"#334155\" stroke-width=\"1.5\"/><text x=\"93.0\" y=\"53.0\" font-size=\"15\" fill=\"#111\" text-anchor=\"middle\" font-weight=\"400\">\ud83d\udcda</text><text x=\"93.0\" y=\"67.0\" font-size=\"8\" fill=\"#111\" text-anchor=\"middle\" font-weight=\"700\">Library</text><rect x=\"126\" y=\"34\" width=\"58\" height=\"40\" rx=\"4\" fill=\"#fecaca\" stroke=\"#334155\" stroke-width=\"1.5\"/><text x=\"155.0\" y=\"53.0\" font-size=\"15\" fill=\"#111\" text-anchor=\"middle\" font-weight=\"400\">\u26fd</text><text x=\"155.0\" y=\"67.0\" font-size=\"8\" fill=\"#111\" text-anchor=\"middle\" font-weight=\"700\">Gas station</text><rect x=\"64\" y=\"77\" width=\"58\" height=\"40\" rx=\"4\" fill=\"#fed7aa\" stroke=\"#334155\" stroke-width=\"1.5\"/><text x=\"93.0\" y=\"96.0\" font-size=\"15\" fill=\"#111\" text-anchor=\"middle\" font-weight=\"400\">\ud83c\udf55</text><text x=\"93.0\" y=\"110.0\" font-size=\"8\" fill=\"#111\" text-anchor=\"middle\" font-weight=\"700\">Pizza</text><rect x=\"126\" y=\"77\" width=\"58\" height=\"40\" rx=\"4\" fill=\"#ddd6fe\" stroke=\"#334155\" stroke-width=\"1.5\"/><text x=\"155.0\" y=\"96.0\" font-size=\"15\" fill=\"#111\" text-anchor=\"middle\" font-weight=\"400\">\ud83c\udfac</text><text x=\"155.0\" y=\"110.0\" font-size=\"8\" fill=\"#111\" text-anchor=\"middle\" font-weight=\"700\">Movie theater</text><rect x=\"214\" y=\"62\" width=\"62\" height=\"55\" rx=\"4\" fill=\"#bbf7d0\" stroke=\"#334155\" stroke-width=\"1.5\"/><text x=\"245.0\" y=\"88.5\" font-size=\"15\" fill=\"#111\" text-anchor=\"middle\" font-weight=\"400\">\ud83d\uded2</text><text x=\"245.0\" y=\"102.5\" font-size=\"8\" fill=\"#111\" text-anchor=\"middle\" font-weight=\"700\">Supermarket</text><rect x=\"280\" y=\"62\" width=\"64\" height=\"55\" rx=\"4\" fill=\"#bfdbfe\" stroke=\"#334155\" stroke-width=\"1.5\"/><text x=\"312.0\" y=\"88.5\" font-size=\"15\" fill=\"#111\" text-anchor=\"middle\" font-weight=\"400\">\ud83c\udfe6</text><text x=\"312.0\" y=\"102.5\" font-size=\"8\" fill=\"#111\" text-anchor=\"middle\" font-weight=\"700\">Bank</text><rect x=\"64\" y=\"146\" width=\"56\" height=\"50\" rx=\"4\" fill=\"#fbcfe8\" stroke=\"#334155\" stroke-width=\"1.5\"/><text x=\"92.0\" y=\"170.0\" font-size=\"15\" fill=\"#111\" text-anchor=\"middle\" font-weight=\"400\">\ud83d\udcd6</text><text x=\"92.0\" y=\"184.0\" font-size=\"8\" fill=\"#111\" text-anchor=\"middle\" font-weight=\"700\">Bookstore</text><rect x=\"124\" y=\"146\" width=\"60\" height=\"50\" rx=\"4\" fill=\"#e9d5ff\" stroke=\"#334155\" stroke-width=\"1.5\"/><text x=\"154.0\" y=\"170.0\" font-size=\"15\" fill=\"#111\" text-anchor=\"middle\" font-weight=\"400\">\ud83d\ude89</text><text x=\"154.0\" y=\"184.0\" font-size=\"8\" fill=\"#111\" text-anchor=\"middle\" font-weight=\"700\">Train station</text><rect x=\"214\" y=\"146\" width=\"68\" height=\"50\" rx=\"4\" fill=\"#fecaca\" stroke=\"#334155\" stroke-width=\"1.5\"/><text x=\"248.0\" y=\"170.0\" font-size=\"15\" fill=\"#111\" text-anchor=\"middle\" font-weight=\"400\">\ud83d\udcee</text><text x=\"248.0\" y=\"184.0\" font-size=\"8\" fill=\"#111\" text-anchor=\"middle\" font-weight=\"700\">Post office</text><rect x=\"286\" y=\"146\" width=\"58\" height=\"50\" rx=\"4\" fill=\"#a7f3d0\" stroke=\"#334155\" stroke-width=\"1.5\"/><text x=\"315.0\" y=\"170.0\" font-size=\"15\" fill=\"#111\" text-anchor=\"middle\" font-weight=\"400\">\ud83d\udedd</text><text x=\"315.0\" y=\"184.0\" font-size=\"8\" fill=\"#111\" text-anchor=\"middle\" font-weight=\"700\">Park</text><rect x=\"64\" y=\"226\" width=\"56\" height=\"52\" rx=\"4\" fill=\"#fde68a\" stroke=\"#334155\" stroke-width=\"1.5\"/><text x=\"92.0\" y=\"251.0\" font-size=\"15\" fill=\"#111\" text-anchor=\"middle\" font-weight=\"400\">\ud83c\udfb8</text><text x=\"92.0\" y=\"265.0\" font-size=\"8\" fill=\"#111\" text-anchor=\"middle\" font-weight=\"700\">Music store</text><rect x=\"124\" y=\"226\" width=\"60\" height=\"52\" rx=\"4\" fill=\"#c7d2fe\" stroke=\"#334155\" stroke-width=\"1.5\"/><text x=\"154.0\" y=\"251.0\" font-size=\"15\" fill=\"#111\" text-anchor=\"middle\" font-weight=\"400\">\ud83d\udcbb</text><text x=\"154.0\" y=\"265.0\" font-size=\"8\" fill=\"#111\" text-anchor=\"middle\" font-weight=\"700\">Computer store</text><rect x=\"214\" y=\"226\" width=\"62\" height=\"52\" rx=\"4\" fill=\"#fed7aa\" stroke=\"#334155\" stroke-width=\"1.5\"/><text x=\"245.0\" y=\"251.0\" font-size=\"15\" fill=\"#111\" text-anchor=\"middle\" font-weight=\"400\">\u2615</text><text x=\"245.0\" y=\"265.0\" font-size=\"8\" fill=\"#111\" text-anchor=\"middle\" font-weight=\"700\">Caf\u00e9</text><text x=\"312\" y=\"258\" font-size=\"18\" fill=\"#111\" text-anchor=\"middle\" font-weight=\"400\">\ud83c\udf33</text><text x=\"14\" y=\"298\" font-size=\"16\" fill=\"#111\" text-anchor=\"middle\" font-weight=\"400\">\ud83d\ude42</text><path d=\"M24 293 h12 l-4 -4 M36 293 l-4 4\" stroke=\"#1d4ed8\" stroke-width=\"2.5\" fill=\"none\"/><text x=\"200\" y=\"314\" font-size=\"10\" fill=\"#14532d\" text-anchor=\"middle\" font-weight=\"700\">Start at \ud83d\ude42 on Elm Street, facing east \u2192</text></svg>";
+var CLOCKS = "<div style=\"text-align:center;font-size:1.15em;font-weight:700\">Bonnie 🕡 <b>6:45</b> &nbsp;·&nbsp; Abby 🕖 <b>7:00</b></div>";
+var BANK = [
+  /* ---------- Unit 2 · My Place in the World ---------- */
+  {L:"P2",ty:"mc",q:"Where does a chef work?",a:"in a restaurant",w:["in a fire station","in a library"]},
+  {L:"P2",ty:"mc",q:"Where does a firefighter work?",a:"in a fire station",w:["in a bakery","in a museum"]},
+  {L:"P2",ty:"mc",q:"A nurse takes care of sick people in a ___.",a:"hospital",w:["bank","stadium"]},
+  {L:"P2",ty:"mc",q:"Where can you borrow books?",a:"at the library",w:["at the drugstore","at the police station"]},
+  {L:"P2",ty:"mc",q:"Where can you buy medicine?",a:"at the drugstore",w:["at the bakery","at the stadium"]},
+  {L:"P2",ty:"mc",q:"Where can you buy bread and cakes?",a:"at the bakery",w:["at the post office","at the hospital"]},
+  {L:"P2",ty:"mc",q:"Where can you watch a film?",a:"at the movie theater",w:["at the office","at the fire station"]},
+  {L:"P2",ty:"mc",q:"Where can you see old and valuable things, like works of art?",a:"at the museum",w:["at the supermarket","at the drugstore"]},
+  {L:"P2",ty:"mc",q:"Where can you watch a big soccer game with lots of people?",a:"at the stadium",w:["at the library","at the bakery"]},
+  {L:"P2",ty:"mc",q:"A secretary works in an ___.",a:"office",w:["ship","swimming pool"]},
+  {L:"P2",ty:"mc",q:"\"What does your mom do?\" \"She's a ___. She helps sick people.\"",a:"doctor",w:["chef","firefighter"]},
+  {L:"P2",ty:"mc",q:"A police officer works in a ___.",a:"police station",w:["bakery","museum"]},
+  {L:"P2",ty:"mc",q:"There ___ a library in my town.",a:"is",w:["are","am"],exp:"One place → there is."},
+  {L:"P2",ty:"mc",q:"There ___ two parks in my town.",a:"are",w:["is","am"],exp:"Two or more places → there are."},
+  {L:"P2",ty:"mc",q:"\"What is your town like?\" Choose the best answer.",a:"It's very beautiful and new.",w:["It's on Queen Street.","I go there by bus."],exp:"\"What is it like?\" asks you to describe it."},
+  {L:"P2",ty:"mc",q:"In my town, there is ___ office and a bakery.",a:"an",w:["a","two"],exp:"Use an before a vowel sound: an office."},
+  {L:"P2",ty:"mc",q:"The school is ___ the bookstore and the bank.",a:"between",w:["next","on"],exp:"between A and B."},
+  {L:"P2",ty:"mc",q:"I was ___ because I had nothing to do.",a:"bored",w:["proud","busy"]},
+  {L:"P2",ty:"mc",q:"My uncle works in an office. He is a ___.",a:"businessman",w:["firefighter","nurse"]},
+  {L:"P2",ty:"mc",q:"\"What is your favorite place in your town and why?\" Choose the best answer.",a:"My favorite place is the park because I can play there.",w:["My favorite place is the park and I go by bus.","My town is called Sunny Town."],exp:"Say the place, then because + the reason."},
+  {L:"P2",ty:"tf",q:"A chef cooks food in a restaurant.",a:true},
+  {L:"P2",ty:"tf",q:"You borrow books at a drugstore.",a:false,exp:"You borrow books at a library."},
+  {L:"P2",ty:"tf",q:"A firefighter works in a fire station.",a:true},
+  {L:"P2",ty:"tf",q:"A stadium is a place to buy bread.",a:false,exp:"A stadium is a large sports ground. You buy bread at a bakery."},
+  {L:"P2",ty:"tf",q:"\"Opposite\" means facing something, on the other side.",a:true},
+  {L:"P2",ty:"tf",q:"\"Near\" means very far away.",a:false,exp:"Near means not far away."},
+  {L:"P2",ty:"tf",q:"\"There are a bakery in my town.\" is correct.",a:false,exp:"One bakery → There is a bakery in my town."},
+  {L:"P2",ty:"tf",q:"When you list places, you can say: \"There is a café, a school and a park.\"",a:true},
+  {L:"P2",ty:"fill",t:"My favorite place is the park ___ I can play there.",a:"because",w:["but","too"]},
+  {L:"P2",ty:"fill",t:"The bakery is next ___ the café.",a:"to",w:["of","at"]},
+  {L:"P2",ty:"fill",t:"The café is ___ the bank and the library.",a:"between",w:["next","on"]},
+  {L:"P2",ty:"fill",t:"The bank is right ___ the hospital, on the other side of the street.",a:"opposite",w:["between","next"]},
+  {L:"P2",ty:"fill",t:"In my town, there is a school, a café ___ a supermarket.",a:"and",w:["but","or"]},
+  {L:"P2",ty:"fill",t:"My town is very beautiful ___ new.",a:"and",w:["but","because"]},
+  {L:"P2",ty:"fill",t:"This is my town. It is ___ Sunny Town.",a:"called",w:["call","calls"]},
+  {L:"P2",ty:"scramble",q:"Build the sentence.",a:"There is a library in my town.",extra:["are"]},
+  {L:"P2",ty:"scramble",q:"Build the question.",a:"What is your town like?",extra:["do"]},
+  {L:"P2",ty:"scramble",q:"Build the sentence.",a:"The bakery is next to the bank.",extra:["between"]},
+  {L:"P2",ty:"scramble",q:"Build the sentence.",a:"My favorite place is the park because I can play there.",extra:["but"]},
+  {L:"P2",ty:"scramble",q:"Build the sentence.",a:"She is a nurse at the hospital.",extra:["an"]},
+  {L:"P2",ty:"fix",s:"There are a bakery in my town.",wrong:"are",a:"is",w:["am","be"],exp:"One bakery → there is."},
+  {L:"P2",ty:"fix",s:"The school is beteen the bank and the café.",wrong:"beteen",a:"between",w:["betwen","bettween"],exp:"Spelling: b-e-t-w-e-e-n."},
+  {L:"P2",ty:"fix",s:"My favorite place is the park because you can plays there.",wrong:"plays",a:"play",w:["playing","played"],exp:"can + verb: can play."},
+  {L:"P2",ty:"fix",s:"He is a firefighter. He work in a fire station.",wrong:"work",a:"works",w:["working","worked"],exp:"he / she → works."},
+  {L:"P2",ty:"fix",s:"There is a old museum in my town.",wrong:"a",a:"an",w:["the","two"],exp:"an before a vowel sound: an old museum."},
+  {L:"P2",ty:"match",title:"Who works where?",t:"chef → ___ · firefighter → ___ · nurse → ___ · police officer → ___ · secretary → ___",a:["restaurant","fire station","hospital","police station","office"],bank:["restaurant","fire station","hospital","police station","office","bakery"]},
+  {L:"P2",ty:"match",title:"Look at the pictures. Name the places.",t:"🍞 ___ · 💊 ___ · 🎬 ___ · 📚 ___ · 🏟️ ___",a:["bakery","drugstore","movie theater","library","stadium"],bank:["bakery","drugstore","movie theater","library","stadium","museum"]},
+  {L:"P2",ty:"multi",q:"Which ones are PLACES in a town? Tap ALL the right answers.",choices:["bakery","chef","museum","hospital","secretary","stadium","doctor"],correct:["bakery","museum","hospital","stadium"]},
+  {L:"P2",ty:"multi",q:"Which ones are JOBS? Tap ALL the right answers.",choices:["nurse","library","businessman","police officer","café","firefighter","bank"],correct:["nurse","businessman","police officer","firefighter"]},
+  {L:"P2",ty:"order",q:"Your Town Project: put your answer in a good order.",items:["This is my town. It is called Sunny Town.","My town is very beautiful and new.","In my town, there is a café, a school and a park.","My favorite place is the park because I can play there."]},
+  {L:"P2",ty:"open",q:"What is the name of your town?",a:"This is my town. It is called Sunny Town.",points:[["town"],["called","name is","name's"]],need:2},
+  {L:"P2",ty:"open",q:"What is your town like?",a:"My town is very beautiful and new.",points:[["my town","it is","it's"],["beautiful","new","big","small","busy","quiet","clean","old","nice","pretty","fun","noisy","exciting","interesting","friendly","safe","great"]],need:2},
+  {L:"P2",ty:"open",q:"What are the places in your town? Name all of them.",a:"In my town, there is a café, a supermarket, a school and a library.",points:[["there is","there are","there's"],["café","cafe","supermarket","school","library","bakery","hospital","park","bank","restaurant","museum","stadium","drugstore","post office","movie theater","bookstore"],["and"]],need:3},
+  {L:"P2",ty:"open",q:"What is your favorite place in your town and why?",a:"My favorite place in my town is the park because I can play there.",points:[["favorite place"],["because"]],need:2},
+  {L:"P2",ty:"open",q:"Where are the places in your town? Tell where one place is.",a:"The café is next to the supermarket.",points:[["is"],["next to","between","opposite","behind","near","in front of","across from"]],need:2},
+
+  /* ---------- Unit 3 · On the Move ---------- */
+  {L:"M3",ty:"mc",q:"\"How do you go to school?\" Choose the best answer.",a:"I go to school by bus.",w:["I go to school at 7:00.","I go to school next to the bank."]},
+  {L:"M3",ty:"mc",q:"\"How does your teacher go to school?\" \"She ___ to school by subway.\"",a:"goes",w:["go","going"],exp:"he / she / your teacher → goes."},
+  {L:"M3",ty:"mc",q:"I walk to school. Ryan ___, too.",a:"does",w:["do","is"],exp:"Same thing → Ryan does, too."},
+  {L:"M3",ty:"mc",q:"I go to school by car, ___ Bryan goes to school by bus.",a:"but",w:["too","because"],exp:"Different things → but."},
+  {L:"M3",ty:"mc",q:"Bonnie writes her homework ___ 6:45.",a:"at",w:["on","in"],exp:"at + clock time."},
+  {L:"M3",ty:"mc",q:"Bonnie ___ her homework at 6:45.",a:"writes",w:["write","writing"]},
+  {L:"M3",ty:"mc",q:"Which one takes people across the water?",a:"a ferry",w:["a helicopter","a motorcycle"]},
+  {L:"M3",ty:"mc",q:"Which one has spinning blades on the top?",a:"a helicopter",w:["a sailboat","a scooter"]},
+  {L:"M3",ty:"mc",q:"Which one has two wheels and an engine?",a:"a motorcycle",w:["a ship","a hot air balloon"]},
+  {L:"M3",ty:"mc",q:"Which one is a large balloon with a basket underneath?",a:"a hot air balloon",w:["a ferry","an airplane"]},
+  {L:"M3",ty:"mc",q:"Where do people get on and off trains?",a:"at the train station",w:["at the post office","at the swimming pool"]},
+  {L:"M3",ty:"mc",q:"Where can you send a letter or a package?",a:"at the post office",w:["at the sports center","at the café"]},
+  {L:"M3",ty:"mc",q:"Where can people keep their money?",a:"at the bank",w:["at the bookstore","at the train station"]},
+  {L:"M3",ty:"mc",q:"Where can you play basketball and other sports?",a:"at the sports center",w:["at the bank","at the post office"]},
+  {L:"M3",ty:"mc",q:"I like to swim. My friend Mia ___.",a:"does, too",w:["do, too","is, too"]},
+  {L:"M3",ty:"mc",q:"How ___ Abby go to school?",a:"does",w:["do","is"],exp:"How does + he / she / a name + go?"},
+  {L:"M3",ty:"mc",q:"How ___ you and your classmate go to school?",a:"do",w:["does","is"],exp:"you and your classmate = two people → do."},
+  {L:"M3",ty:"mc",q:"The cat is at the back of the box. The cat is ___ the box.",a:"behind",w:["opposite","between"]},
+  {L:"M3",ty:"mc",q:"The grocery store is not far from my house. It is ___ my house.",a:"near",w:["behind","opposite"]},
+  {L:"M3",ty:"mc",q:"\"When do Bonnie and Abby write their homework?\" Choose the best answer.",ctx:CLOCKS,a:"Bonnie writes her homework at 6:45, but Abby writes her homework at 7:00.",w:["Bonnie writes her homework at 7:00, but Abby writes her homework at 6:45.","Bonnie write her homework at 6:45, but Abby write her homework at 7:00."]},
+  {L:"M3",ty:"tf",q:"We use \"too\" when two people do the same thing.",a:true},
+  {L:"M3",ty:"tf",q:"We use \"but\" when two people do the same thing.",a:false,exp:"but = different things. too = the same thing."},
+  {L:"M3",ty:"tf",q:"A ferry flies in the sky.",a:false,exp:"A ferry is a boat. It goes across the water."},
+  {L:"M3",ty:"tf",q:"\"She go to school by bus.\" is correct.",a:false,exp:"She goes to school by bus."},
+  {L:"M3",ty:"tf",q:"You can buy stamps at a post office.",a:true},
+  {L:"M3",ty:"tf",q:"We say \"at 7:00\" for a clock time.",a:true},
+  {L:"M3",ty:"tf",q:"A ship is a small boat with sails.",a:false,exp:"A sailboat is a small boat with sails. A ship is a large boat."},
+  {L:"M3",ty:"tf",q:"\"He goes to school by subway.\" is correct.",a:true},
+  {L:"M3",ty:"fill",t:"I go to school ___ car.",a:"by",w:["on","in"]},
+  {L:"M3",ty:"fill",t:"Mia rides her bike to school. Tom does, ___.",a:"too",w:["but","and"]},
+  {L:"M3",ty:"fill",t:"I go to school by bus, ___ my sister walks.",a:"but",w:["too","so"]},
+  {L:"M3",ty:"fill",t:"Abby writes her homework ___ 7:00.",a:"at",w:["in","on"]},
+  {L:"M3",ty:"fill",t:"My dad ___ to work by motorcycle.",a:"goes",w:["go","going"]},
+  {L:"M3",ty:"fill",t:"We took a ___ across the water to the island.",a:"ferry",w:["helicopter","scooter"]},
+  {L:"M3",ty:"fill",t:"How ___ your teacher go to school?",a:"does",w:["do","is"]},
+  {L:"M3",ty:"scramble",q:"Build the sentence.",a:"I go to school by bus.",extra:["on"]},
+  {L:"M3",ty:"scramble",q:"Build the sentence.",a:"I play volleyball. Ryan does, too.",extra:["do"]},
+  {L:"M3",ty:"scramble",q:"Build the sentence.",a:"She goes to school by subway.",extra:["go"]},
+  {L:"M3",ty:"scramble",q:"Build the question.",a:"How does your teacher go to school?",extra:["do"]},
+  {L:"M3",ty:"scramble",q:"Build the sentence.",a:"Bonnie writes her homework at 6:45.",extra:["write"]},
+  {L:"M3",ty:"scramble",q:"Build the sentence.",a:"I go to school by car, but Bryan walks.",extra:["too"]},
+  {L:"M3",ty:"fix",s:"My teacher go to school by subway.",wrong:"go",a:"goes",w:["going","gone"],exp:"My teacher (he / she) → goes."},
+  {L:"M3",ty:"fix",s:"I play volleyball. Ryan do, too.",wrong:"do",a:"does",w:["is","doing"],exp:"Ryan does, too."},
+  {L:"M3",ty:"fix",s:"Abby writes her homework in 7:00.",wrong:"in",a:"at",w:["on","by"],exp:"at + clock time."},
+  {L:"M3",ty:"fix",s:"How do Abby go to school?",wrong:"do",a:"does",w:["is","are"],exp:"How does Abby go to school?"},
+  {L:"M3",ty:"fix",s:"I go to school on car.",wrong:"on",a:"by",w:["in","at"],exp:"by car, by bus, by subway."},
+  {L:"M3",ty:"match",title:"Look at the pictures. How do they travel?",t:"🚢 ___ · 🚁 ___ · 🏍️ ___ · 🎈 basket ride ___ · ⛵ ___",a:["ship","helicopter","motorcycle","hot air balloon","sailboat"],bank:["ship","helicopter","motorcycle","hot air balloon","sailboat","ferry"]},
+  {L:"M3",ty:"match",title:"Look at the pictures. Name the places.",t:"📮 ___ · 🛒 ___ · 🚉 ___ · 🏊 ___ · ☕ ___",a:["post office","supermarket","train station","swimming pool","café"],bank:["post office","supermarket","train station","swimming pool","café","bank"]},
+  {L:"M3",ty:"multi",q:"Which ones travel on WATER? Tap ALL the right answers.",choices:["ferry","helicopter","ship","scooter","sailboat","airplane"],correct:["ferry","ship","sailboat"]},
+  {L:"M3",ty:"multi",q:"Which ones fly in the AIR? Tap ALL the right answers.",choices:["airplane","motorcycle","helicopter","ferry","hot air balloon","scooter"],correct:["airplane","helicopter","hot air balloon"]},
+  {L:"M3",ty:"open",q:"What do you and your friend like to do for fun? (use too)",a:"I play volleyball. Ryan does, too.",points:[["too"],["does","do","likes","like"]],need:2},
+  {L:"M3",ty:"open",q:"How do you and your classmate go to school? (use but)",a:"I go to school by car, but Bryan goes to school by bus.",points:[["but"],["by","walk","walks","on foot"],["goes","walks","rides","takes"]],need:3},
+  {L:"M3",ty:"open",q:"How does your teacher go to school?",a:"Tr. Matt goes to school by subway.",points:[["goes","walks","rides","takes","drives"],["by","on foot","to school"]],need:2},
+  {L:"M3",ty:"open",ctx:CLOCKS,q:"When do Bonnie and Abby write their homework?",a:"Bonnie writes her homework at 6:45, but Abby writes her homework at 7:00.",points:[["writes"],["at"],["but"]],need:3},
+
+  /* ---------- Town Map & Directions ---------- */
+  {L:"MP",ty:"mc",ctx:MAP,q:"Where is the gas station?",a:"It is on Queen Street.",w:["It is next to the bank.","It is on Elm Street."]},
+  {L:"MP",ty:"mc",ctx:MAP,q:"Where is the supermarket?",a:"It is next to the bank.",w:["It is next to the café.","It is on Elm Street."]},
+  {L:"MP",ty:"mc",ctx:MAP,q:"What is next to the bookstore?",a:"the train station",w:["the bank","the café"]},
+  {L:"MP",ty:"mc",ctx:MAP,q:"What is next to the pizza restaurant?",a:"the movie theater",w:["the post office","the music store"]},
+  {L:"MP",ty:"mc",ctx:MAP,q:"What is opposite the train station, across Queen Street?",a:"the post office",w:["the music store","the library"]},
+  {L:"MP",ty:"mc",ctx:MAP,q:"Where is the library?",a:"It is next to the gas station.",w:["It is next to the bank.","It is on Elm Street."]},
+  {L:"MP",ty:"mc",ctx:MAP,q:"Start at 🙂. How do you get to the bank?",a:"Go straight on Elm Street. Turn left on Queen Street and go straight. Turn right on Market Street. Then you will see it on your left.",w:["Go straight on Elm Street. Turn left on Queen Street and go straight. Turn left on Market Street. Then you will see it on your right.","Go straight on Elm Street. Turn right on Queen Street and go straight. Turn right on Market Street. Then you will see it on your left."]},
+  {L:"MP",ty:"mc",ctx:MAP,q:"Start at 🙂. How do you get to the pizza restaurant?",a:"Go straight on Elm Street. Turn left on Queen Street and go straight. Turn left on Market Street. Then you will see it on your right.",w:["Go straight on Elm Street. Turn left on Queen Street and go straight. Turn right on Market Street. Then you will see it on your right.","Go straight on Elm Street. Turn left on Queen Street and go straight. Turn left on Market Street. Then you will see it on your left."]},
+  {L:"MP",ty:"mc",ctx:MAP,q:"Go straight on Elm Street. Turn left on Queen Street. Turn right on Market Street. What do you see on your RIGHT?",a:"the post office",w:["the bank","the bookstore"]},
+  {L:"MP",ty:"mc",ctx:MAP,q:"Go straight on Elm Street. Turn left on Queen Street. Turn left on Market Street. What is on your LEFT?",a:"the bookstore and the train station",w:["the pizza restaurant and the movie theater","the supermarket and the bank"]},
+  {L:"MP",ty:"mc",ctx:MAP,q:"Start at 🙂 and go straight on Elm Street. What is the first store on your left?",a:"the music store",w:["the café","the bank"]},
+  {L:"MP",ty:"tf",ctx:MAP,q:"The bank is next to the supermarket.",a:true},
+  {L:"MP",ty:"tf",ctx:MAP,q:"The pizza restaurant is on Elm Street.",a:false,exp:"The pizza restaurant is on Market Street, next to the movie theater."},
+  {L:"MP",ty:"tf",ctx:MAP,q:"The post office is opposite the train station.",a:true},
+  {L:"MP",ty:"tf",ctx:MAP,q:"The music store is next to the computer store.",a:true},
+  {L:"MP",ty:"tf",ctx:MAP,q:"The café is next to the library.",a:false,exp:"The café is on Elm Street, near the park. The library is next to the gas station."},
+  {L:"MP",ty:"tf",ctx:MAP,q:"To get to the bank, you turn left on Market Street.",a:false,exp:"Turn RIGHT on Market Street. Then the bank is on your left."},
+  {L:"MP",ty:"fill",ctx:MAP,t:"To get to the bank: Go ___ on Elm Street.",a:"straight",w:["right","left"]},
+  {L:"MP",ty:"fill",ctx:MAP,t:"Turn left ___ Queen Street.",a:"on",w:["in","at"]},
+  {L:"MP",ty:"fill",ctx:MAP,t:"Then you will see it ___ your left.",a:"on",w:["in","at"]},
+  {L:"MP",ty:"fill",ctx:MAP,t:"To get to the bank: Turn ___ on Market Street.",a:"right",w:["left","straight"]},
+  {L:"MP",ty:"fill",ctx:MAP,t:"To get to the pizza restaurant: Turn ___ on Market Street.",a:"left",w:["right","straight"]},
+  {L:"MP",ty:"fill",ctx:MAP,t:"The gas station is on ___ Street.",a:"Queen",w:["Elm","Park"]},
+  {L:"MP",ty:"fill",ctx:MAP,t:"The supermarket is next ___ the bank.",a:"to",w:["of","at"]},
+  {L:"MP",ty:"order",ctx:MAP,q:"Put the directions to the BANK in order.",items:["Go straight on Elm Street.","Turn left on Queen Street and go straight.","Turn right on Market Street.","Then you will see it on your left."]},
+  {L:"MP",ty:"order",ctx:MAP,q:"Put the directions to the PIZZA RESTAURANT in order.",items:["Go straight on Elm Street.","Turn left on Queen Street and go straight.","Turn left on Market Street.","Then you will see it on your right."]},
+  {L:"MP",ty:"scramble",q:"Build the sentence.",a:"Turn left on Queen Street.",extra:["at"]},
+  {L:"MP",ty:"scramble",q:"Build the sentence.",a:"Then you will see it on your left.",extra:["in"]},
+  {L:"MP",ty:"scramble",q:"Build the sentence. (Street names don't need \"the\".)",a:"Go straight on Elm Street.",extra:["the"]},
+  {L:"MP",ty:"fix",s:"Go straight in Elm Street.",wrong:"in",a:"on",w:["at","to"],exp:"on + street name: on Elm Street."},
+  {L:"MP",ty:"fix",s:"Turn left on Queen Street and go strait.",wrong:"strait",a:"straight",w:["straigt","streight"],exp:"Spelling: s-t-r-a-i-g-h-t."},
+  {L:"MP",ty:"match",ctx:MAP,title:"Look at the map. What is next to it?",t:"🍕 pizza → ___ · 📖 bookstore → ___ · 🛒 supermarket → ___ · 🎸 music store → ___",a:["movie theater","train station","bank","computer store"],bank:["movie theater","train station","bank","computer store","café"]},
+  {L:"MP",ty:"multi",ctx:MAP,q:"Which places are NEXT TO each other? Tap ALL the right answers.",choices:["supermarket and bank","bookstore and train station","café and library","music store and computer store","pizza and bank"],correct:["supermarket and bank","bookstore and train station","music store and computer store"]},
+  {L:"MP",ty:"open",ctx:MAP,q:"Start at 🙂. How do you get to the bank?",a:"Go straight on Elm Street. Turn left on Queen Street and go straight. Turn right on Market Street. Then you will see it on your left.",points:[["go straight","straight"],["left on queen"],["right on market"],["on your left"]],need:3},
+  {L:"MP",ty:"open",ctx:MAP,q:"Start at 🙂. How do you get to the pizza restaurant?",a:"Go straight on Elm Street. Turn left on Queen Street and go straight. Turn left on Market Street. Then you will see it on your right.",points:[["go straight","straight"],["left on queen"],["left on market"],["on your right"]],need:3},
+  {L:"MP",ty:"open",ctx:MAP,q:"Where is the gas station?",a:"The gas station is on Queen Street.",points:[["on queen street","on oak street","next to the library","corner"]],need:1},
+  {L:"MP",ty:"open",ctx:MAP,q:"Where is the supermarket?",a:"It is next to the bank.",points:[["next to"],["bank"]],need:2}
+];
+var SORTS = {
+  P2: {title:"Place or job?",bins:["Place","Job"],items:[{t:"bakery",bin:0},{t:"museum",bin:0},{t:"stadium",bin:0},{t:"drugstore",bin:0},{t:"library",bin:0},{t:"chef",bin:1},{t:"nurse",bin:1},{t:"firefighter",bin:1},{t:"secretary",bin:1},{t:"businessman",bin:1}]},
+  M3: {title:"Where does it travel?",bins:["Land","Water","Air"],items:[{t:"motorcycle",bin:0},{t:"scooter",bin:0},{t:"bus",bin:0},{t:"train",bin:0},{t:"ferry",bin:1},{t:"ship",bin:1},{t:"sailboat",bin:1},{t:"airplane",bin:2},{t:"helicopter",bin:2},{t:"hot air balloon",bin:2}]}
+};
+var ORAL_EST = false;
+var ORAL = [
+  {L:"M3",mustKnow:true,q:"What do you and your friend like to do for fun? (use too)",a:"I play volleyball. Ryan does, too.",keywords:["I play …","Ryan does, too"]},
+  {L:"M3",mustKnow:true,q:"How do you and your classmate go to school? (use but)",a:"I go to school by car, but Bryan goes to school by bus.",keywords:["by car","but","goes"]},
+  {L:"M3",mustKnow:true,ctx:CLOCKS,q:"When do Bonnie and Abby write their homework?",a:"Bonnie writes her homework at 6:45, but Abby writes her homework at 7:00.",keywords:["writes","at 6:45","but","at 7:00"]},
+  {L:"M3",mustKnow:true,q:"How does your teacher go to school?",a:"Tr. Matt goes to school by subway.",keywords:["goes to school","by subway"]},
+  {L:"MP",mustKnow:true,ctx:MAP,q:"Where is the gas station? Look at the map.",a:"The gas station is on Queen Street.",keywords:["on Queen Street","no \"the\""]},
+  {L:"MP",mustKnow:true,ctx:MAP,q:"Where is the supermarket? Look at the map.",a:"It is next to the bank.",keywords:["next to","the bank"]},
+  {L:"MP",mustKnow:true,ctx:MAP,q:"How do you get to the bank? Start at the smiley face.",a:"Go straight on Elm Street. Turn left on Queen Street and go straight. Turn right on Market Street. Then you will see it on your left.",keywords:["go straight on Elm Street","turn left on Queen Street","turn right on Market Street","on your left"]},
+  {L:"MP",mustKnow:true,ctx:MAP,q:"How do you get to the pizza restaurant? Start at the smiley face.",a:"Go straight on Elm Street. Turn left on Queen Street and go straight. Turn left on Market Street. Then you will see it on your right.",keywords:["go straight on Elm Street","turn left on Queen Street","turn left on Market Street","on your right"]},
+  {L:"P2",mustKnow:true,q:"What is the name of your town?",a:"This is my town. It is called Howard Town.",keywords:["This is my town","called"]},
+  {L:"P2",mustKnow:true,q:"What is your town like?",a:"My town is very beautiful and new.",keywords:["My town is","beautiful","new"]},
+  {L:"P2",mustKnow:true,q:"What are the places in your town? (all)",a:"In Howard Town, there is an 85°C café, a PX Mart, a 50 Lan, a FamilyMart, a 7-Eleven, a school and a McDonald's.",keywords:["there is","a / an before each place","and a … (last place)"]},
+  {L:"P2",mustKnow:true,q:"What is your favorite place in the town and why?",a:"My favorite place in my town is PX Mart because you can play games there.",keywords:["My favorite place","because"]},
+  {L:"P2",mustKnow:true,q:"Where are the places in your town located? (all)",a:"The FamilyMart is next to the 85°C café. The school is between PX Mart and 50 Lan.",keywords:["next to","between … and …"]},
+  {L:"P2",mustKnow:true,q:"Choose a starting point on your 3D map. How do you get to one of the places in your town?",a:"To get to the 85°C café, first go straight on Ray Road. Turn left on Ryan Road. Go straight. Turn left on Judith Road and you will see it on your right.",keywords:["go straight on … Road (no the)","Turn left on …","you will see it on your right"]},
+  {L:"P2",q:"Where does a firefighter work? What does a chef do?",a:"A firefighter works in a fire station. A chef cooks food in a restaurant.",keywords:["works in","fire station","restaurant"]},
+  {L:"M3",q:"What can you do at a post office, a bank and a train station?",a:"I can send a letter at the post office. I can keep money in the bank. I can get on a train at the train station.",keywords:["send a letter","keep money","get on a train"]}
+];
+/* Teacher W9-W16 Live English words (1151-Beethoven-Vocabulary-Final, Our World 3) */
+var TVOCAB = {
+  P2: [
+    ["bakery", "麵包店", "n.", "a place where bread and cakes are made and sold", "Winnie is buying a cake in the ___.", "bakery"],
+    ["drugstore", "藥房", "n.", "a shop where drugs and medicines are sold", "The toothpaste is available at supermarkets and ___.", "drugstores"],
+    ["movie theater", "電影院", "n.", "a place where people go to watch films", "Some department stores have two ___.", "movie theaters"],
+    ["museum", "博物館", "n.", "a building where a large number of historical and valuable objects, such as works of art are kept", "Nia and Cindy visited ___ and galleries throughout the city.", "museums"],
+    ["police station", "警察局", "n.", "the local office of the police in a town", "She was taken to the ___ in handcuffs.", "police station"],
+    ["bored", "感到無聊的", "adj.", "feeling unhappy because something is not interesting or because you have nothing to do", "She was ___ with her life in a small town.", "bored"],
+    ["businessman", "商人", "n.", "a man who works in business", "For many years he was a successful ___, running his own small business.", "businessman"],
+    ["celebrate", "慶祝", "v.", "to do something enjoyable because of a special event", "We always ___ people's birthdays with a song.", "celebrate"],
+    ["chef", "主廚", "n.", "a cook in a restaurant or hotel", "Mia used to work as a ___ in a big hotel in Taipei.", "chef"],
+    ["doctor", "醫生", "n.", "a person with a medical degree whose job is to treat people who are sick or hurt", "If you're worried about your blood pressure, ask your ___.", "doctor"],
+    ["firefighter", "消防員", "n.", "a person whose job is to stop fires from burning", "The ___ broke into the house to rescue the old woman.", "firefighter"],
+    ["fire station", "消防局", "n.", "a building where firefighters work", "We see a fire truck in the ___.", "fire station"],
+    ["hospital", "醫院", "n.", "a place where people who are ill or injured are taken care of by doctors and nurses", "I'm going to the ___ to visit my brother.", "hospital"],
+    ["library", "圖書館", "n.", "a building that has books for people to read or borrow", "The school has an excellent ___.", "library"],
+    ["stadium", "體育場", "n.", "a large sports ground with rows of seats all around", "Flags of all the participating countries are flying outside the ___.", "stadium"],
+    ["office", "辦公室", "n.", "a room or part of a building in which people work, especially sitting at tables with computers or phones", "I sometimes go into the ___ on Saturdays when we're busy.", "office"],
+    ["police officer", "警察", "n.", "a member of the police force", "If you park your car here, the ___ will take it away.", "police officer"],
+    ["restaurant", "餐廳", "n.", "a place where you can eat a meal and pay for it", "The hotel ___ serves a buffet breakfast.", "restaurant"],
+    ["nurse", "護士", "n.", "a person whose job is to care for people who are ill or injured, especially in a hospital", "The school ___ provides excellent first aid.", "nurse"],
+    ["secretary", "秘書", "n.", "someone who works in an office writing letters, making phone calls, and arranging meetings for a person", "Please contact my ___ to make an appointment.", "secretary"]
+  ],
+  M3: [
+    ["post office", "郵局", "n.", "a building where you can buy stamps, post letters, and packages", "The mailman works in the ___.", "post office"],
+    ["supermarket", "超市", "n.", "a large shop which sells all kinds of food and some household goods", "Most of us do our food shopping in the ___.", "supermarket"],
+    ["train station", "火車站", "n.", "a place where trains stop for people to get on or off", "I'll meet you at the ___ at 7 o'clock.", "train station"],
+    ["airplane", "飛機", "n.", "a vehicle designed for air travel that has wings and one or more engines", "The ___ took off ten minutes ago.", "airplane"],
+    ["ferry", "渡輪", "n.", "a boat for taking passengers and vehicles across an area of water", "Sally took the ___ to Hawaii.", "ferry"],
+    ["bank", "銀行", "n.", "a place where people or business can keep their money", "I don't have much money in the ___ at the end of the month.", "bank"],
+    ["behind", "在…後面", "prep.", "at the back (of)", "The Sun disappeared ___ the clouds.", "behind"],
+    ["bookstore", "書店", "n.", "a store where books are sold", "The ___ near my house has a great selection of comics.", "bookstore"],
+    ["café", "咖啡館", "n.", "a restaurant where simple and usually quite cheap meals are served", "Star had a cup of coffee at the ___ this morning.", "café"],
+    ["near", "在…附近", "prep.", "not far away", "The grocery store is ___ my house.", "near"],
+    ["opposite", "在…對面", "prep.", "in a position facing someone or something but on the other side", "Our hotel room was right ___ the beach.", "opposite"],
+    ["shopping center", "購物中心", "n.", "a group of shops with a common area for cars to park", "There's a nice food court in the ___ where we can have lunch.", "shopping center"],
+    ["sports center", "體育運動中心", "n.", "a building where you can play different sports", "Lucus spends his evenings playing basketball at the ___ with his friends.", "sports center"],
+    ["swimming pool", "游泳池", "n.", "an area of water for swimming", "The kids spent the entire afternoon playing in the ___.", "swimming pool"],
+    ["helicopter", "直升機", "n.", "an aircraft with spinning blades on the top", "We could hear the ___ blades whirring as it approached the landing pad.", "helicopter"],
+    ["hot air balloon", "熱氣球", "n.", "a large balloon with a basket underneath in which people can travel", "I went on the ___ ride in Taitung.", "hot air balloon"],
+    ["motorcycle", "摩托車", "n.", "a vehicle with two wheels and an engine", "Nia rode a ___ to Kenting.", "motorcycle"],
+    ["sailboat", "小帆船", "n.", "a small boat with sails", "The toy ___ danced on the pond.", "sailboat"],
+    ["scooter", "小型機車", "n.", "a small light motorcycle which has a low seat", "You really need to be careful when you ride a ___ in the city.", "scooter"],
+    ["ship", "大船", "n.", "a large boat for travelling on water, especially across the sea", "We took a ferry, a type of ___, to reach the nearby island.", "ship"]
+  ]
+};
+
+/* ===== App code ===== */
+AppCore.injectCSS(); KidKit.injectCSS();
+(function () { var st = document.createElement("style"); st.textContent = ".hs-word{padding:12px 14px;margin:8px 0}.hs-wtop{font-size:1.15em}.hs-zh{color:#fbbf24;font-weight:700;margin-left:4px}.hs-word .explain{margin:6px 0;opacity:.95}.hs-sent{font-style:italic;opacity:.9}.hs-sent u{text-decoration-thickness:2px}"; document.head.appendChild(st); })();
+/* Key-point cards shown before each lesson */
+var NOTES = {
+  P2: [
+    "<b>Places in town:</b> bakery, drugstore, movie theater, museum, police station, fire station, hospital, library, stadium, office, restaurant.",
+    "<b>Who works where?</b> chef → restaurant · doctor, nurse → hospital · firefighter → fire station · police officer → police station · secretary, businessman → office.",
+    "<b>There is / There are:</b> There <b>is a</b> café. There <b>is an</b> office. There <b>are</b> two parks. In a list, put <b>a / an</b> before each place and <b>and a</b> before the last one.",
+    "<b>Where is it?</b> next to · between ___ and ___ · opposite · behind · near · on ___ Street (no <b>the</b>: on Queen Street).",
+    "<b>Your Town Project:</b> name (It is called …) → what it is like → places (there is …) → favorite place + <b>because</b> → where places are → how to get there."
+  ],
+  M3: [
+    "<b>Getting around:</b> by bus, car, subway, train, airplane, ferry, ship, sailboat, motorcycle, scooter, helicopter, hot air balloon.",
+    "<b>How do you go to school?</b> I go to school <b>by</b> car. <b>How does</b> your teacher go to school? She <b>goes</b> to school by subway.",
+    "<b>Same → too:</b> I play volleyball. Ryan <b>does, too</b>. <b>Different → but:</b> I go by car, <b>but</b> Bryan goes by bus.",
+    "<b>Clock time → at:</b> Bonnie <b>writes</b> her homework <b>at</b> 6:45, but Abby <b>writes</b> her homework <b>at</b> 7:00.",
+    "<b>More places:</b> post office, supermarket, train station, bank, bookstore, café, shopping center, sports center, swimming pool."
+  ],
+  MP: [
+    "<b>Start at 🙂</b> on Elm Street, facing east (→).",
+    "<b>Directions:</b> Go straight on ___ Street. Turn left / right on ___ Street. Then you will see it on your left / right.",
+    "<b>Left or right?</b> Going east (→), places above the street are on your <b>left</b>. Going west (←), places above the street are on your <b>right</b>.",
+    "<b>Where is it?</b> The gas station is <b>on</b> Queen Street. The supermarket is <b>next to</b> the bank.",
+    "Answer in <b>complete sentences</b>, and start each sentence with a capital letter (Turn, Go, Then)."
+  ]
+};
+
+var KEY = APP.key, MAPKEY = KEY + "-map";
+var root = document.getElementById("app");
+var esc = AppCore.esc, el = AppCore.el;
+function lessonById(id) { return LESSONS.filter(function (l) { return l.id === id; })[0]; }
+function saveStars(id, pct) {
+  var s = KidKit.starsFor(pct), d = {};
+  try { d = JSON.parse(localStorage.getItem("kk-lv-" + MAPKEY) || "{}"); } catch (e) {}
+  if (!d[id] || s > d[id]) { d[id] = s; try { localStorage.setItem("kk-lv-" + MAPKEY, JSON.stringify(d)); } catch (e) {} }
+}
+var ZH = {};
+var HAS_TV = typeof TVOCAB !== "undefined", HAS_ORAL = typeof ORAL !== "undefined";
+if (HAS_TV) Object.keys(TVOCAB).forEach(function (L) {
+  VOCAB[L] = VOCAB[L] || [];
+  TVOCAB[L].forEach(function (t) {
+    ZH[t[0].toLowerCase()] = t[1];
+    var hit = VOCAB[L].filter(function (v) { return v[0].toLowerCase() === t[0].toLowerCase(); })[0];
+    if (hit) hit[1] = t[3]; else VOCAB[L].push([t[0], t[3]]);
+  });
+});
+function zhOf(w) { var z = ZH[String(w).toLowerCase()]; return z ? " (" + z + ")" : ""; }
+function tvItems(L) {
+  if (!HAS_TV || !TVOCAB[L]) return [];
+  return TVOCAB[L].map(function (t) { return {L: L, ty: "fill", t: t[4], a: t[5], base: t[0], tv: true, exp: t[0] + " (" + t[1] + ", " + t[2] + "): " + t[3]}; });
+}
+function listenItems(L) {
+  var all = VOCAB[L], out = [];
+  all.forEach(function (v) {
+    var others = AppCore.shuffle(all.filter(function (x) { return x !== v; }));
+    out.push({L: L, ty: "listen", say: v[1], a: v[0], w: [others[0][0], others[1][0]], prompt: "🎧 Listen to the meaning. Which word is it?", exp: v[0] + zhOf(v[0]) + ": " + v[1]});
+  });
+  BANK.forEach(function (q) { if (q.L === L && q.ty === "tf") out.push({L: L, ty: "listen", tf: true, say: q.q, a: q.a, prompt: "🎧 Listen. Is it TRUE or FALSE?", exp: q.q + (q.exp ? "\n" + q.exp : "")}); });
+  return out;
+}
+function spellItems(L) {
+  return VOCAB[L].filter(function (v) { return /^[a-z]{3,12}$/i.test(v[0]); }).map(function (v) {
+    return {L: L, ty: "spell", a: v[0], def: v[1], exp: v[0] + zhOf(v[0]) + ": " + v[1]};
+  });
+}
+function oralItems(L) {
+  if (!HAS_ORAL) return [];
+  return ORAL.filter(function (o) { return L === "ALL" || o.L === L; }).map(function (o) { return {L: o.L, ty: "oral", q: o.q, a: o.a, keywords: o.keywords, mustKnow: o.mustKnow, ctx: o.ctx}; });
+}
+function vocabItems(L) {
+  var all = VOCAB[L], out = [];
+  all.forEach(function (v) {
+    var others = AppCore.shuffle(all.filter(function (x) { return x !== v; }));
+    if (others.length < 4) { var more = []; Object.keys(VOCAB).forEach(function (k) { if (k !== L) more = more.concat(VOCAB[k]); }); others = others.concat(AppCore.shuffle(more)).slice(0, 4); }
+    var ex = v[0] + zhOf(v[0]) + ": " + v[1];
+    out.push({L: L, ty: "mc", q: "Which word means: “" + v[1] + "”?", a: v[0], w: [others[0][0], others[1][0]], vocab: true, exp: ex});
+    out.push({L: L, ty: "mc", q: "What does “" + v[0] + "” mean?", a: v[1], w: [others[2][1], others[3][1]], vocab: true, exp: ex});
+  });
+  return out;
+}
+function matchItems(L) {
+  var out = [], v = AppCore.shuffle(VOCAB[L]);
+  for (var k = 0; k + 4 <= v.length && out.length < 2; k += 4) {
+    var set = v.slice(k, k + 4), extra = v[(k + 4) % v.length][0];
+    out.push({L: L, ty: "match", gen: true, title: "Match each word with its meaning.", t: set.map(function (x, i) { return (i + 1) + ". ___ — " + x[1]; }).join("\n"),
+      a: set.map(function (x) { return x[0]; }), bank: set.map(function (x) { return x[0]; }).concat([extra])});
+  }
+  return out;
+}
+function pool(L) { return BANK.filter(function (q) { return q.L === L; }).concat(vocabItems(L), matchItems(L), tvItems(L), listenItems(L), spellItems(L)); }
+function isWordy(q) { return q.vocab || q.tv || q.gen || q.ty === "listen" || q.ty === "spell"; }
+
+/* ---------- Home (learning path) ---------- */
+function vocabOf(L) {
+  if (HAS_TV && TVOCAB[L]) return TVOCAB[L].map(function (t) { return {w: t[0], zh: t[1], pos: t[2], def: t[3], s: esc(t[4]).replace("___", "<u>" + esc(t[5]) + "</u>")}; });
+  return (VOCAB[L] || []).map(function (v) { return {w: v[0], zh: ZH[String(v[0]).toLowerCase()] || "", def: v[1]}; });
+}
+function hasWords(L) { return vocabOf(L).length >= 4; }
+var FINALS = [{id: "FA", name: "Final Review A", icon: "📘"}, {id: "FB", name: "Final Review B", icon: "📗"}, {id: "FC", name: "Final Review C", icon: "📙"}, {id: "FR", name: "Final Review · Random", icon: "🎲"}];
+function home() {
+  AppCore.stopSpeech(); window.scrollTo(0, 0);
+  root.innerHTML = "";
+  root.appendChild(el("div", "hs-hero", "<h1>" + APP.title + "</h1><p>" + APP.sub + "</p>"));
+  root.appendChild(el("div", "hs-path", "<b>How to study</b><br>① 📒 Learn the words → ② 📖 Read the key points and practise each lesson → ③ 📘📗📙 Final Review A, B, C → ④ 🎲 Random Final Review until you get 3 stars!"));
+  var map = el("div"); root.appendChild(map);
+  var lv = [];
+  LESSONS.forEach(function (l) {
+    if (hasWords(l.id)) lv.push({id: "V_" + l.id, name: l.name + " · Words", icon: "📒"});
+    lv.push({id: l.id, name: l.name, icon: l.icon});
+  });
+  if (typeof SETS !== "undefined") lv.push({id: "LIT", name: "Reading Sets", icon: "🧩"});
+  FINALS.forEach(function (f) { lv.push(f); });
+  KidKit.levelMap(map, {key: MAPKEY, lang: "en-US", levels: lv, onPlay: function (id) {
+    if (id.indexOf("V_") === 0) return wordsLevel(id.slice(2));
+    if (id.charAt(0) === "F" && id.length === 2) return finalMenu(id);
+    if (id === "LIT") return setsMenu();
+    unitIntro(id);
+  }});
+  root.appendChild(el("h2", "hs-h2", "⭐ Bonus practice"));
+  var g = el("div", "hs-games");
+  g.appendChild(AppCore.btn("🃏 Word Flip", "ac-primary", function () { pickLesson("🃏 Word Flip — which lesson?", flip, true); }));
+  if (typeof SORTS !== "undefined" && Object.keys(SORTS).length) g.appendChild(AppCore.btn("🧺 Sort It", "ac-primary", function () { pickLesson("🧺 Sort It — which lesson?", sortIt, false, false, function (id) { return !!SORTS[id]; }); }));
+  if (APP.race || BANK.some(function (q) { return q.ty === "scramble"; })) g.appendChild(AppCore.btn("⏱ Sentence Race", "ac-primary", function () {
+    window.scrollTo(0, 0); root.innerHTML = "";
+    var it = BANK.filter(function (q) { return q.ty === "scramble"; }).map(function (q) { return {answer: q.a, extra: q.extra, hint: q.q, exp: q.exp}; });
+    AppCore.sentenceRace(root, {key: KEY + "-race", seconds: 90, items: it, onHome: home});
+  }));
+  if (BANK.some(function (q) { return q.ty === "evid"; })) g.appendChild(AppCore.btn("🔎 Find the Proof", "ac-primary", function () { pickLesson("🔎 Find the Proof — which story?", proof, true, false, function (id) { return BANK.some(function (q) { return q.L === id && q.ty === "evid"; }); }); }));
+  if (HAS_ORAL) g.appendChild(AppCore.btn("🎤 Oral Practice", "ac-primary", function () { pickLesson("🎤 Oral Practice — which lesson?", oral, true); }));
+  g.appendChild(AppCore.btn("🎧 Listening", "ac-primary", function () { pickLesson("🎧 Listening — which lesson?", listening, true); }));
+  g.appendChild(AppCore.btn("🔤 Spelling", "ac-primary", function () { pickLesson("🔤 Spelling — which lesson?", spelling, true, false, function (id) { return spellItems(id).length > 0; }); }));
+  root.appendChild(g);
+  var n = 0; LESSONS.forEach(function (l) { n += pool(l.id).length; });
+  root.appendChild(el("p", "hs-note", "Question bank: " + n + " questions" + (HAS_ORAL ? " + " + ORAL.length + " oral questions" : "") + ". Scope: " + APP.scope));
+}
+function unitIntro(L) {
+  window.scrollTo(0, 0); root.innerHTML = "";
+  var l = lessonById(L);
+  root.appendChild(AppCore.btn("⬅ Back", "ac-ghost", home));
+  root.appendChild(el("h2", "hs-h2", l.icon + " " + esc(l.name) + " — Key points"));
+  var pts = (typeof NOTES !== "undefined" && NOTES[L]) || [];
+  if (pts.length) {
+    var c = el("div", "hs-card hs-notes");
+    c.innerHTML = "<ul>" + pts.map(function (x) { return '<li class="explain">' + x + "</li>"; }).join("") + "</ul>";
+    root.appendChild(c);
+  }
+  root.appendChild(AppCore.btn("▶ Start practice (20 questions)", "ac-primary hs-wide", function () { drill(L); }));
+  if (hasWords(L)) root.appendChild(AppCore.btn("📒 Review the words first", "ac-ghost hs-wide", function () { wordsLevel(L); }));
+}
+function wordsLevel(L) {
+  window.scrollTo(0, 0); root.innerHTML = "";
+  var l = lessonById(L);
+  root.appendChild(AppCore.btn("⬅ Back", "ac-ghost", home));
+  root.appendChild(el("h2", "hs-h2", "📒 " + esc(l.name) + " — Words"));
+  root.appendChild(el("p", "ac-hint", "Read each card and tap 🔊 to hear it. Then press ▶ to practise."));
+  root.appendChild(AppCore.btn("▶ Practise these words", "ac-primary hs-wide", function () { wordDrill(L); }));
+  vocabOf(L).forEach(function (t, i) {
+    var c = el("div", "hs-card hs-word");
+    c.innerHTML = '<div class="hs-wtop"><b>' + (i + 1) + ". " + esc(t.w) + "</b> " + KidKit.sayBtn(t.w, "Hear", {lang: "en-US"}) +
+      (t.zh ? ' <span class="hs-zh">' + esc(t.zh) + (t.pos ? " (" + esc(t.pos) + ")" : "") + "</span>" : "") + "</div>" +
+      '<div class="explain">' + esc(t.def) + "</div>" + (t.s ? '<div class="sp-read hs-sent">' + t.s + "</div>" : "");
+    root.appendChild(c);
+  });
+  root.appendChild(AppCore.btn("▶ Practise these words", "ac-primary hs-wide", function () { wordDrill(L); }));
+}
+function wordDrill(L) {
+  var l = lessonById(L);
+  function take(a, n) { return AppCore.shuffle(a).slice(0, n); }
+  var listenW = listenItems(L).filter(function (q) { return !q.tf; });
+  var it = [].concat(take(vocabItems(L), 7), take(tvItems(L), 4), take(matchItems(L), 2), take(listenW, 4), take(spellItems(L), 3));
+  if (it.length < 20) it = it.concat(take(vocabItems(L).filter(function (q) { return it.indexOf(q) < 0; }), 20 - it.length));
+  it = AppCore.shuffle(it).slice(0, 20);
+  run(it, {title: "📒 " + l.name + " · Words", gameKey: KEY + "-w-" + L, boss: AppCore.bossFor(it.length, "Word Wizard"), mapId: "V_" + L, again: function () { wordDrill(L); }});
+}
+/* seeded shuffle so Final Review A/B/C stay the same every visit */
+function seeded(str) { var h = 1779033703 ^ str.length; for (var i = 0; i < str.length; i++) { h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; } return function () { h = Math.imul(h ^ h >>> 16, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); h ^= h >>> 16; return (h >>> 0) / 4294967296; }; }
+function sShuffle(a, rnd) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+var SECTIONS = [
+  {sec: "A. Vocabulary", n: 8, f: function (q) { return q.vocab || q.tv || q.gen; }},
+  {sec: "B. Multiple choice", n: 12, f: function (q) { return q.ty === "mc" && !q.vocab; }},
+  {sec: "C. True or False", n: 6, f: function (q) { return q.ty === "tf"; }},
+  {sec: "D. Fill in the blanks", n: 7, f: function (q) { return (q.ty === "fill" && !q.tv) || q.ty === "cloze" || q.ty === "label"; }},
+  {sec: "E. Matching", n: 4, f: function (q) { return (q.ty === "match" && !q.gen) || q.ty === "multi"; }},
+  {sec: "F. Sentences", n: 5, f: function (q) { return q.ty === "fix" || q.ty === "scramble" || q.ty === "order"; }},
+  {sec: "G. Listening & Spelling", n: 4, f: function (q) { return q.ty === "listen" || q.ty === "spell"; }},
+  {sec: "H. Answer the questions", n: 4, f: function (q) { return q.ty === "open" || q.ty === "evid"; }}
+];
+function finalItems(setId) {
+  var fixed = setId !== "FR", k = {FA: 0, FB: 1, FC: 2}[setId] || 0;
+  var all = []; LESSONS.forEach(function (l) { all = all.concat(pool(l.id)); });
+  var used = [], out = [], short = 0;
+  SECTIONS.forEach(function (S, si) {
+    var cand = all.filter(function (q) { return S.f(q) && used.indexOf(q) < 0 && !(fixed && q.gen); });
+    var rnd = fixed ? seeded(KEY + "|" + S.sec) : Math.random;
+    var groups = {}; cand.forEach(function (q) { (groups[q.L] = groups[q.L] || []).push(q); });
+    var ls = sShuffle(Object.keys(groups).sort(), rnd), mixed = [];
+    ls.forEach(function (L) { groups[L] = sShuffle(groups[L], rnd); });
+    for (var r = 0, more = true; more; r++) { more = false; ls.forEach(function (L) { if (groups[L][r]) { mixed.push(groups[L][r]); more = true; } }); }
+    var want = S.n + (si === 1 || si === 3 ? Math.floor(short / 2) : 0), pick = [];
+    if (fixed) { var mix2 = [], per = {}; ls.forEach(function (L) { per[L] = groups[L].filter(function (q, j) { return j % 3 === k; }).concat(groups[L].filter(function (q, j) { return j % 3 !== k; })); }); for (var r2 = 0, more2 = true; more2; r2++) { more2 = false; ls.forEach(function (L) { if (per[L][r2]) { mix2.push(per[L][r2]); more2 = true; } }); } pick = mix2.slice(0, want); }
+    else pick = mixed.slice(0, want);
+    if (pick.length < S.n) short += S.n - pick.length;
+    pick.forEach(function (q) { used.push(q); out.push(Object.assign({}, q, {sec: S.sec})); });
+  });
+  if (out.length < 50) { var rest = sShuffle(all.filter(function (q) { return used.indexOf(q) < 0 && q.ty !== "oral" && !(fixed && q.gen); }), fixed ? seeded(KEY + "|rest") : Math.random); rest.slice(0, 50 - out.length).forEach(function (q) { out.push(Object.assign({}, q, {sec: "I. More practice"})); }); }
+  return out.slice(0, 50);
+}
+function finalMenu(id) {
+  window.scrollTo(0, 0); root.innerHTML = "";
+  var f = FINALS.filter(function (x) { return x.id === id; })[0];
+  root.appendChild(AppCore.btn("⬅ Back", "ac-ghost", home));
+  root.appendChild(el("h2", "hs-h2", f.icon + " " + f.name));
+  root.appendChild(el("p", "ac-hint", id === "FR" ? "New questions every time, from all lessons — 50 questions in the same order as the real exam." : "All lessons, 50 questions in the same order as the real exam. The questions stay the same each time, so you can see yourself improve."));
+  function go(part) {
+    var items = finalItems(id), title = f.icon + " " + f.name;
+    if (part === 1) { items = items.slice(0, 25); title += " · Part 1"; } else if (part === 2) { items = items.slice(25); title += " · Part 2"; }
+    run(items, {title: title, gameKey: KEY + "-" + id + "-" + part, boss: AppCore.bossFor(items.length, "Final Boss"), mapId: id, mock: true, again: function () { go(part); }});
+  }
+  root.appendChild(AppCore.btn("▶ Part 1 (questions 1–25)", "ac-primary hs-wide", function () { go(1); }));
+  root.appendChild(AppCore.btn("▶ Part 2 (questions 26–50)", "ac-primary hs-wide", function () { go(2); }));
+  root.appendChild(AppCore.btn("🏁 All 50 questions", "ac-finish hs-wide", function () { go(0); }));
+}
+function pickLesson(title, fn, withAll, tvOnly, keep) {
+  root.innerHTML = "";
+  root.appendChild(AppCore.btn("⬅ Back", "ac-ghost", home));
+  root.appendChild(el("h2", "hs-h2", title));
+  LESSONS.forEach(function (l) { if (tvOnly && !TVOCAB[l.id]) return; if (keep && !keep(l.id)) return; root.appendChild(AppCore.btn(l.icon + " " + l.name, "ac-primary hs-wide", function () { fn(l.id); })); });
+  if (withAll) root.appendChild(AppCore.btn("🌍 All lessons", "ac-finish hs-wide", function () { fn("ALL"); }));
+}
+function flip(L) {
+  var pairs = [];
+  (L === "ALL" ? LESSONS.map(function (l) { return l.id; }) : [L]).forEach(function (k) { pairs = pairs.concat(VOCAB[k]); });
+  root.innerHTML = "";
+  root.appendChild(AppCore.btn("⬅ Back", "ac-ghost", home));
+  root.appendChild(el("p", "ac-hint", (APP.flipHint || "Match each word with its meaning.") + " Flip two cards at a time!"));
+  var box = el("div"); root.appendChild(box);
+  AppCore.memory(box, {key: KEY + "-flip-" + L, pairs: pairs, size: pairs.length >= 8 ? 8 : 6, onHome: home});
+}
+function sortIt(L) {
+  var s = SORTS[L];
+  AppCore.sortGame(root, {key: KEY + "-sort-" + L, title: s.title, bins: s.bins, items: s.items, onHome: home});
+}
+
+function lessonsOf(L) { return L === "ALL" ? LESSONS.map(function (l) { return l.id; }) : [L]; }
+function labelOf(L) { return L === "ALL" ? "All lessons" : lessonById(L).name; }
+function listening(L) {
+  var it = []; lessonsOf(L).forEach(function (k) { it = it.concat(listenItems(k)); });
+  it = AppCore.shuffle(it).slice(0, 15);
+  run(it, {title: "🎧 " + labelOf(L), gameKey: KEY + "-listen-" + L, boss: AppCore.bossFor(it.length, "Echo Bat"), again: function () { listening(L); }});
+}
+function spelling(L) {
+  var it = []; lessonsOf(L).forEach(function (k) { it = it.concat(spellItems(k)); });
+  it = AppCore.shuffle(it).slice(0, 12);
+  run(it, {title: "🔤 " + labelOf(L), gameKey: KEY + "-spell-" + L, boss: AppCore.bossFor(it.length, "Letter Lizard"), again: function () { spelling(L); }});
+}
+function proof(L) {
+  var it = BANK.filter(function (q) { return q.ty === "evid" && (L === "ALL" || q.L === L); });
+  it = AppCore.shuffle(it).slice(0, 10);
+  run(it, {title: "🔎 " + labelOf(L), gameKey: KEY + "-proof-" + L, boss: AppCore.bossFor(it.length, "Riddle Raven"), again: function () { proof(L); }});
+}
+function oral(L) {
+  var it = AppCore.shuffle(oralItems(L));
+  run(it, {title: "🎤 " + labelOf(L), gameKey: KEY + "-oral-" + L, again: function () { oral(L); }, oral: true});
+}
+function wordList(L) {
+  window.scrollTo(0, 0); root.innerHTML = "";
+  root.appendChild(AppCore.btn("⬅ Back", "ac-ghost", home));
+  root.appendChild(el("h2", "hs-h2", "📒 " + esc(lessonById(L).name) + " — Teacher's Word List"));
+  root.appendChild(el("p", "ac-hint", "Tap 🔊 to hear each word, meaning and sentence. Then try 🎧 Listening and 🔤 Spelling!"));
+  TVOCAB[L].forEach(function (t, i) {
+    var sent = t[4].replace("___", t[5]);
+    var c = el("div", "hs-card hs-word");
+    c.innerHTML = '<div class="hs-wtop"><b>' + (i + 1) + ". " + esc(t[0]) + "</b> " + KidKit.sayBtn(t[0], "Hear", {lang: "en-US"}) +
+      ' <span class="hs-zh">' + esc(t[1]) + " (" + esc(t[2]) + ")</span></div>" +
+      '<div class="explain">' + esc(t[3]) + "</div>" +
+      '<div class="sp-read hs-sent">' + esc(t[4]).replace("___", "<u>" + esc(t[5]) + "</u>") + "</div>";
+    root.appendChild(c);
+  });
+  root.appendChild(AppCore.btn("🎧 Listening practice", "ac-primary hs-wide", function () { listening(L); }));
+  root.appendChild(AppCore.btn("🔤 Spelling practice", "ac-primary hs-wide", function () { spelling(L); }));
+}
+
+/* ---------- Drills ---------- */
+function drill(L) {
+  var l = lessonById(L), P = pool(L);
+  var a = AppCore.shuffle(P.filter(function (q) { return !isWordy(q); })).slice(0, 16);
+  var b = AppCore.shuffle(P.filter(isWordy)).slice(0, 20 - a.length);
+  run(AppCore.shuffle(a.concat(b)), {title: l.icon + " " + l.name, gameKey: KEY + "-" + L, boss: AppCore.bossFor(Math.min(20, P.length), l.boss), mapId: L, limit: 20});
+}
+function mock() { finalMenu("FR"); }
+function run(items, o) {
+  if (o.limit) items = items.slice(0, o.limit);
+  var D = AppCore.dealer(), G = AppCore.game(o.gameKey, {boss: o.boss}), log = [], i = 0, live = null;
+  function show() {
+    if (live) { live.destroy(); live = null; }
+    if (i >= items.length) return end();
+    window.scrollTo(0, 0);
+    var q = items[i];
+    root.innerHTML = "";
+    root.appendChild(AppCore.drillBar({title: o.title + " · " + (i + 1) + " / " + items.length, onBack: home, onFinish: end, game: G}));
+    var card = el("div", "hs-card"); root.appendChild(card);
+    var tag = q.vocab ? "Vocabulary" : q.tv ? "Teacher's word list" : q.ty === "oral" ? "Oral" + (typeof ORAL_EST !== "undefined" && ORAL_EST ? " · Estimated — confirm with teacher" : "") : {listen: "Listening", spell: "Spelling", evid: "Find the evidence", scramble: "Build the sentence", mc: "Multiple choice", tf: "True or False", fill: Array.isArray(q.a) ? "Outline" : "Fill in the blank", order: "Put in order", open: "Critical thinking", multi: "Choose all that apply", fix: "Find the mistake and fix it", cloze: "Cloze Activity", match: "Vocabulary matching", label: "Label the diagram"}[q.ty];
+    if (q.sec) tag = q.sec + " · " + tag;
+    card.appendChild(el("div", "hs-tag", lessonById(q.L).icon + " " + esc(lessonById(q.L).name) + " · " + tag));
+    if (q.ctx) card.appendChild(el("div", "hs-ctx", q.ctx));
+    var area = el("div"); card.appendChild(area);
+    var next = el("div", "hs-next"); card.appendChild(next);
+    function done(ok, given, correct, extra) {
+      G.record(ok);
+      var e = {q: q.q || q.t || (q.ty === "listen" ? "🎧 " + q.say : q.ty === "spell" ? "🔤 Spell the word that means: " + q.def : ""), given: given, correct: correct, ok: ok, item: q};
+      if (extra && extra.appeal) e.appeal = true;
+      log.push(e);
+      next.innerHTML = "";
+      next.appendChild(AppCore.btn(i + 1 < items.length ? "Next ▶" : "🏁 See my score", "ac-primary", function () { i++; show(); }));
+    }
+    if (q.ty === "mc" || q.ty === "tf") {
+      area.appendChild(el("p", "hs-q", esc(q.q) + " " + KidKit.sayBtn(q.q, "Hear", {lang: "en-US"})));
+      var r = q.ty === "tf" ? {choices: ["TRUE", "FALSE"], answer: q.a ? 0 : 1} : D.place(q.a, q.w);
+      var opts = el("div", "hs-opts" + (q.ty === "tf" ? " hs-tf" : "")); area.appendChild(opts);
+      var fb = el("div"); area.appendChild(fb);
+      var letters = "ABCD";
+      r.choices.forEach(function (c, k) {
+        var b = AppCore.btn((q.ty === "tf" ? "" : "<b>" + letters[k] + "</b> ") + esc(c), "hs-opt", function () {
+          var ok = k === r.answer;
+          Array.prototype.forEach.call(opts.children, function (x, j) { x.disabled = true; if (j === r.answer) x.classList.add("hs-ok"); else if (x === b) x.classList.add("hs-bad"); });
+          var right = r.choices[r.answer];
+          fb.innerHTML = '<div class="ac-fb ' + (ok ? "ok" : "bad") + '">' + (ok ? "✓ " + AppCore.praise() : "Not quite — the answer is:<div class=\"ac-ans\"><b>" + esc(right) + "</b></div>") +
+            (q.exp ? '<div class="ac-exp">' + esc(q.exp) + "</div>" : "") + "</div>";
+          done(ok, c, right);
+        });
+        opts.appendChild(b);
+      });
+    } else if (q.ty === "listen") {
+      area.appendChild(el("p", "hs-q", esc(q.prompt)));
+      var pr = el("div", "ac-row"); area.appendChild(pr);
+      pr.appendChild(AppCore.btn("🔊 Play", "ac-primary", function () { AppCore.speak(q.say); }));
+      pr.appendChild(AppCore.btn("🐢 Slow", "ac-ghost", function () { AppCore.speak(q.say, {rate: 0.7}); }));
+      try { AppCore.speak(q.say); } catch (e) {}
+      var lr = q.tf ? {choices: ["TRUE", "FALSE"], answer: q.a ? 0 : 1} : D.place(q.a, q.w);
+      var lo = el("div", "hs-opts" + (q.tf ? " hs-tf" : "")); area.appendChild(lo);
+      var lfb = el("div"); area.appendChild(lfb);
+      lr.choices.forEach(function (c, k) {
+        var b = AppCore.btn((q.tf ? "" : "<b>" + "ABCD"[k] + "</b> ") + esc(c), "hs-opt", function () {
+          var ok = k === lr.answer;
+          Array.prototype.forEach.call(lo.children, function (x, j) { x.disabled = true; if (j === lr.answer) x.classList.add("hs-ok"); else if (x === b) x.classList.add("hs-bad"); });
+          lfb.innerHTML = '<div class="ac-fb ' + (ok ? "ok" : "bad") + '">' + (ok ? "✓ " + AppCore.praise() : "Not quite — the answer is:<div class=\"ac-ans\"><b>" + esc(lr.choices[lr.answer]) + "</b></div>") +
+            '<div class="ac-exp">You heard: ' + esc(q.exp) + "</div></div>";
+          done(ok, c, lr.choices[lr.answer]);
+        });
+        lo.appendChild(b);
+      });
+    } else if (q.ty === "spell") {
+      area.appendChild(el("p", "hs-q", "🔤 Listen and spell the word."));
+      var sr = el("div", "ac-row"); area.appendChild(sr);
+      sr.appendChild(AppCore.btn("🔊 Hear the word", "ac-primary", function () { AppCore.speak(q.a); }));
+      sr.appendChild(AppCore.btn("🐢 Slow", "ac-ghost", function () { AppCore.speak(q.a, {rate: 0.6}); }));
+      try { AppCore.speak(q.a); } catch (e) {}
+      var sb = el("div"); area.appendChild(sb);
+      AppCore.tiles(sb, {answer: q.a, unit: "letter", hint: q.hint || "Meaning: " + q.def, exp: q.exp}, {onResult: function (ok, given) { done(ok, given, q.a); }});
+    } else if (q.ty === "evid") {
+      var eb = el("div"); area.appendChild(eb);
+      AppCore.evidence(eb, {passage: q.passage, q: q.q, answer: q.answer, correct: q.correct, exp: q.exp, onResult: function (ok) {
+        done(ok, ok ? "Found the evidence" : "Picked another sentence", q.correct.map(function (k) { return q.passage[k]; }).join(" "));
+      }});
+    } else if (q.ty === "scramble") {
+      var tb = el("div"); area.appendChild(tb);
+      AppCore.tiles(tb, {answer: q.a, unit: "word", extra: q.extra, hint: q.q, exp: q.exp}, {onResult: function (ok, given) { done(ok, given, q.a); }});
+    } else if (q.ty === "oral") {
+      if (i === 0) area.appendChild(el("div", "", AppCore.WEBVIEW_NOTICE));
+      var ob = el("div"); area.appendChild(ob);
+      var scored = false;
+      live = AppCore.oralCard(ob, {q: q.q, a: q.a, keywords: q.keywords, mustKnow: q.mustKnow}, {maxSecs: 60, onSelfScore: function (ok) {
+        if (scored) { var last = log[log.length - 1]; last.ok = ok; last.given = ok ? "Got it" : "Still learning"; return; }
+        scored = true; done(ok, ok ? "Got it" : "Still learning", q.a);
+      }});
+    } else if (q.ty === "cloze" || q.ty === "match" || q.ty === "label" || (q.ty === "fill" && Array.isArray(q.a))) {
+      if (q.title) area.appendChild(el("p", "hs-q", esc(q.title)));
+      if (q.svg) area.appendChild(el("div", "", q.svg));
+      var wb = el("div"); area.appendChild(wb);
+      AppCore.wordBank(wb, {text: q.t, bank: AppCore.shuffle(q.bank), answers: q.a, exp: q.exp}, {onResult: function (ok, given) { done(ok, given, q.a.join(" / ")); }});
+    } else if (q.ty === "fill") {
+      var others = q.w ? q.w.slice() : AppCore.shuffle(VOCAB[q.L].map(function (v) { return v[0]; }).filter(function (w) { return w.toLowerCase() !== q.a.toLowerCase() && w !== q.base; })).slice(0, 3);
+      AppCore.wordBank(area, {text: q.t, bank: AppCore.shuffle([q.a].concat(others)), answers: [q.a], exp: q.exp}, {onResult: function (ok, given) { done(ok, given, q.a); }});
+    } else if (q.ty === "multi") {
+          area.appendChild(el("p", "hs-q", esc(q.q) + " " + KidKit.sayBtn(q.q, "Hear", {lang: "en-US"})));
+          var mo = el("div", "hs-opts"); area.appendChild(mo);
+          var mfb = el("div"); area.appendChild(mfb);
+          var picked = {};
+          AppCore.shuffle(q.choices).forEach(function (c) {
+            var b = AppCore.btn(esc(c), "hs-opt", function () { picked[c] = !picked[c]; b.classList.toggle("hs-sel", !!picked[c]); });
+            b.setAttribute("data-c", c); mo.appendChild(b);
+          });
+          var mchk = AppCore.btn("✔ Check", "ac-primary ac-check", function () {
+            var given = q.choices.filter(function (c) { return picked[c]; });
+            if (!given.length) return;
+            var ok = given.length === q.correct.length && q.correct.every(function (c) { return picked[c]; });
+            mchk.disabled = true;
+            Array.prototype.forEach.call(mo.children, function (x) { x.disabled = true; var c = x.getAttribute("data-c"); x.classList.remove("hs-sel"); if (q.correct.indexOf(c) >= 0) x.classList.add("hs-ok"); else if (picked[c]) x.classList.add("hs-bad"); });
+            mfb.innerHTML = '<div class="ac-fb ' + (ok ? "ok" : "bad") + '">' + (ok ? "✓ " + AppCore.praise() : "Not quite — the answers are:<div class=\"ac-ans\"><b>" + esc(q.correct.join(" · ")) + "</b></div>") + (q.exp ? '<div class="ac-exp">' + esc(q.exp) + "</div>" : "") + "</div>";
+            done(ok, given.join(" · "), q.correct.join(" · "));
+          });
+          area.appendChild(mchk);
+        } else if (q.ty === "fix") {
+          area.appendChild(el("p", "hs-q", esc(q.q || "Tap the mistake, then choose the correct word.")));
+          area.appendChild(el("p", "", "<i>Step 1: tap the wrong word.</i>"));
+          var fw = el("div", "hs-words"); area.appendChild(fw);
+          var fc = el("div"); area.appendChild(fc);
+          var ffb = el("div"); area.appendChild(ffb);
+          var right = q.s.replace(q.wrong, q.a);
+          function fin(ok, given) {
+            ffb.innerHTML = '<div class="ac-fb ' + (ok ? "ok" : "bad") + '">' + (ok ? "✓ " + AppCore.praise() : "Not quite — the correct sentence is:<div class=\"ac-ans\"><b>" + esc(right) + "</b></div>") + '<div class="ac-exp">' + esc(q.wrong + " → " + q.a + (q.exp ? ". " + q.exp : "")) + "</div></div>";
+            done(ok, given, q.wrong + " → " + q.a);
+          }
+          q.s.split(" ").forEach(function (w) {
+            var clean = w.replace(/[.,?!]+$/, "");
+            var b = AppCore.btn(esc(w), "hs-opt", function () {
+              Array.prototype.forEach.call(fw.children, function (x) { x.disabled = true; });
+              if (clean !== q.wrong) { b.classList.add("hs-bad"); Array.prototype.forEach.call(fw.children, function (x) { if (x.textContent.replace(/[.,?!]+$/, "") === q.wrong) x.classList.add("hs-ok"); }); fin(false, "tapped “" + clean + "”"); return; }
+              b.classList.add("hs-sel");
+              fc.appendChild(el("p", "", "<i>Step 2: choose the correct word.</i>"));
+              var fr = D.place(q.a, q.w), fo = el("div", "hs-opts"); fc.appendChild(fo);
+              fr.choices.forEach(function (c, k) {
+                var cb = AppCore.btn("<b>" + "ABCD"[k] + "</b> " + esc(c), "hs-opt", function () {
+                  var ok = k === fr.answer;
+                  Array.prototype.forEach.call(fo.children, function (x, j) { x.disabled = true; if (j === fr.answer) x.classList.add("hs-ok"); else if (x === cb) x.classList.add("hs-bad"); });
+                  fin(ok, q.wrong + " → " + c);
+                });
+                fo.appendChild(cb);
+              });
+            });
+            fw.appendChild(b);
+          });
+        } else if (q.ty === "order") {
+      AppCore.tiles(area, {unit: "item", items: q.items, hint: q.q, exp: q.exp}, {onResult: function (ok, given) { done(ok, given, q.items.join(" → ")); }});
+    } else if (q.ty === "open") {
+      area.appendChild(el("p", "hs-q", esc(q.q) + " " + KidKit.sayBtn(q.q, "Hear", {lang: "en-US"})));
+      var box = el("div"); area.appendChild(box);
+      var appealed = false;
+      AppCore.openAnswer(box, {a: q.a, points: q.points, need: q.need}, {onResult: function (ok, given) { done(ok, given, q.a, {appeal: appealed}); }, onAppeal: function () { appealed = true; var last = log[log.length - 1]; if (last) last.appeal = true; }});
+    }
+  }
+  function end() {
+    if (live) { live.destroy(); live = null; }
+    root.innerHTML = "";
+    var r = AppCore.result(log);
+    if (r.answered && o.mapId) saveStars(o.mapId, r.pct);
+    root.appendChild(AppCore.resultView(log, {game: G, onAgain: function () { o.again ? o.again() : o.mock ? mock() : drill(o.mapId); }, onHome: home,
+      onRetryWrong: function () { run(log.filter(function (x) { return !x.ok; }).map(function (x) { return x.item; }), {title: o.title + " · mistakes", gameKey: o.gameKey + "-retry", boss: AppCore.bossFor(r.wrong.length, (o.boss && o.boss.name) || "Boss"), mapId: o.mapId, mock: o.mock, again: o.again}); }}));
+  }
+  show();
+}
+home();
+
+</script>
+<script>
+/* =====================================================================
+   site-home.js — 📚 小站 button + 全站集點 (site-wide points & badges)
+   Canonical copy: github.com/iam5980/kids-practice/template/site-home.js
+   Version: 2026-12-06（🧬 融合精靈；🥚 精靈蛋與孵蛋機：答對有機會撿到精靈蛋，答對題數孵出新的蛋精靈；🌈 神話夥伴、🎰 扭蛋機與卡冊）
+
+   HOW TO USE: paste this whole file in its own <script> block just before
+   </body> of EVERY page published to kids-practice (English and 中文部,
+   apps, oral pages, listening players). Nothing else is required.
+
+   1) "📚 小站" pill, bottom-left → in-page confirm card → site home.
+   2) SitePoints — points and badges per kid, shared by every app on the
+      site (same origin), shown on the home page 集點卡. Kept only on
+      this device (localStorage).
+        SitePoints.answer(ok)       after every judged answer
+        SitePoints.roundEnd(pct)    when a round / drill ends (0–100)
+        SitePoints.literacy(allOk)  when a 素養題組 is finished
+      Points: correct +10, streak bonus +2 per answer in a row (max +10).
+      No speed bonus — accuracy only.
+   3) Auto-hooks, so older apps need no code changes:
+        中文部 engine:  rtAns(right) → answer;  celebrate() → perfect round
+        AppCore apps:   AppCore calls SitePoints itself (app-core ≥ 2026-10-25)
+   ===================================================================== */
+(function () {
+  "use strict";
+  if (window.__siteHome) return;
+  window.__siteHome = true;
+  var LIVE = "https://iam5980.github.io/kids-practice/";
+  function homeUrl() {
+    var p = location.pathname, i = p.indexOf("/kids-practice/");
+    if (location.protocol.indexOf("http") === 0 && i >= 0) return location.origin + p.slice(0, i) + "/kids-practice/";
+    return LIVE;
+  }
+
+  /* ---------------- SitePoints ---------------- */
+  var BADGES = [
+    { id: "first",   icon: "🌱", name: "第一次答對" },
+    { id: "perfect", icon: "💯", name: "第一次滿分" },
+    { id: "streak10",icon: "🔥", name: "連對 10 題" },
+    { id: "streak20",icon: "🚀", name: "連對 20 題" },
+    { id: "days3",   icon: "📅", name: "連續練習 3 天" },
+    { id: "days7",   icon: "🗓️", name: "連續練習 7 天" },
+    { id: "lit1",    icon: "🧩", name: "第一組素養題全對" },
+    { id: "lit10",   icon: "🎓", name: "素養題達人（10 組全對）" },
+    { id: "p500",    icon: "⭐", name: "累積 500 點" },
+    { id: "p2000",   icon: "🌟", name: "累積 2000 點" },
+    { id: "p5000",   icon: "🏆", name: "累積 5000 點" }
+  ];
+  function kidFromPath() {
+    var m = location.pathname.match(/\/kids-practice\/([a-z0-9]+)\//i);
+    if (m && m[1] === "shadowing") { try { return localStorage.getItem("kp-shadow-kid") || null; } catch (e) { return null; } }
+    return m && m[1] !== "template" ? m[1] : null;
+  }
+  function today() { var d = new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+  function dayDiff(a, b) { return Math.round((new Date(b) - new Date(a)) / 864e5); }
+  function load(kid) {
+    var d = null;
+    try { d = JSON.parse(localStorage.getItem("kp-points-" + kid) || "null"); } catch (e) {}
+    return d || { points: 0, today: "", todayPts: 0, days: [], badges: {}, correct: 0, perfects: 0, lit: 0, bestStreak: 0 };
+  }
+  function save(kid, d) { try { localStorage.setItem("kp-points-" + kid, JSON.stringify(d)); } catch (e) {} }
+  function dayStreak(days) {
+    if (!days.length) return 0;
+    var s = days.slice().sort(), n = 1;
+    if (dayDiff(s[s.length - 1], today()) > 1) return 0;
+    for (var i = s.length - 1; i > 0; i--) { if (dayDiff(s[i - 1], s[i]) === 1) n++; else break; }
+    return n;
+  }
+  var kid = kidFromPath(), streak = 0;
+  function toast(html, big) {
+    var t = document.createElement("div");
+    t.className = "sp-toast" + (big ? " sp-big" : "");
+    t.innerHTML = html;
+    document.body.appendChild(t);
+    setTimeout(function () { t.classList.add("sp-out"); }, big ? 2200 : 900);
+    setTimeout(function () { t.remove(); }, big ? 2700 : 1300);
+  }
+  function grant(d, id) {
+    if (d.badges[id]) return;
+    d.badges[id] = today();
+    var b = BADGES.filter(function (x) { return x.id === id; })[0];
+    if (b) toast("🏅 獲得徽章<br><b>" + b.icon + " " + b.name + "</b>", true);
+  }
+  function update(fn) {
+    if (!kid) return;
+    var d = load(kid), t = today();
+    if (d.today !== t) { d.today = t; d.todayPts = 0; }
+    if (d.days.indexOf(t) < 0) { d.days.push(t); if (d.days.length > 60) d.days = d.days.slice(-60); }
+    fn(d);
+    var ds = dayStreak(d.days);
+    if (ds >= 3) grant(d, "days3");
+    if (ds >= 7) grant(d, "days7");
+    if (d.points >= 500) grant(d, "p500");
+    if (d.points >= 2000) grant(d, "p2000");
+    if (d.points >= 5000) grant(d, "p5000");
+    save(kid, d);
+  }
+  /* 🎯 每日任務 — reset every day; each one gives +50 once */
+  var QUESTS = [
+    { id: "c20", icon: "✅", name: "今天答對 20 題", goal: 20, f: "correct" },
+    { id: "r3",  icon: "🔁", name: "今天完成 3 輪練習", goal: 3, f: "rounds" },
+    { id: "s10", icon: "🔥", name: "今天連對 10 題", goal: 10, f: "streak" }
+  ];
+  function qDay(d) { var t = today(); if (!d.q || d.q.day !== t) d.q = { day: t, correct: 0, rounds: 0, streak: 0, done: {} }; }
+  function qCheck(d) {
+    QUESTS.forEach(function (q) {
+      if (!d.q.done[q.id] && d.q[q.f] >= q.goal) {
+        d.q.done[q.id] = 1; d.points += 50; d.todayPts += 50;
+        toast("🎯 每日任務完成<br><b>" + q.icon + " " + q.name + "</b><br>＋50 點", true);
+      }
+    });
+  }
+  var SitePoints = {
+    kid: kid,
+    badges: BADGES,
+    read: function (k) { var d = load(k || kid); d.dayStreak = dayStreak(d.days); return d; },
+    answer: function (ok) {
+      update(function (d) {
+        if (ok) {
+          streak++;
+          var pts = 10 + Math.min(10, (streak - 1) * 2);
+          d.points += pts; d.todayPts += pts; d.correct++;
+          qDay(d); d.q.correct++; d.q.streak = Math.max(d.q.streak, streak); qCheck(d);
+          d.bestStreak = Math.max(d.bestStreak, streak);
+          grant(d, "first");
+          if (streak >= 10) grant(d, "streak10");
+          if (streak >= 20) grant(d, "streak20");
+          toast("+" + pts);
+          try { egOnCorrect(streak); } catch (e) {}
+        } else { streak = 0; }
+      });
+    },
+    quests: QUESTS,
+    roundEnd: function (pct, noPerfect) {
+      update(function (d) { qDay(d); d.q.rounds++; qCheck(d); });
+      if (pct >= 100 && !noPerfect) update(function (d) { d.perfects++; grant(d, "perfect"); });
+    },
+    perfect: function () {
+      update(function (d) { d.perfects++; grant(d, "perfect"); });
+    },
+    literacy: function (allOk) {
+      if (allOk) update(function (d) { d.lit++; grant(d, "lit1"); if (d.lit >= 10) grant(d, "lit10"); });
+    }
+  };
+  window.SitePoints = SitePoints;
+
+  /* auto-hooks for the 中文部 engine (global rtAns / celebrate) */
+  if (typeof window.rtAns === "function" && !window.rtAns.__sp) {
+    var oAns = window.rtAns;
+    window.rtAns = function (right) { try { SitePoints.answer(!!right); } catch (e) {} return oAns.apply(this, arguments); };
+    window.rtAns.__sp = true;
+  }
+  if (typeof window.celebrate === "function" && !window.celebrate.__sp) {
+    var oCel = window.celebrate;
+    window.celebrate = function () { try { SitePoints.perfect(); } catch (e) {} return oCel.apply(this, arguments); };
+    window.celebrate.__sp = true;
+  }
+
+
+  /* ---------------- 🔊 念解釋（ReadAloud）----------------
+     Every explanation / definition box on every app gets a small 🔊 button:
+     .fb .ac-fb .ac-exp .ac-ans td.hint .qmean .why .explain .sp-read
+     Chinese text → zh-TW voice; otherwise en-US. */
+  var RA_SEL = ".fb,.ac-fb,.ac-exp,.ac-ans,td.hint,.qmean,.why,.explain,.sp-read";
+  function raText(el) {
+    var c = el.cloneNode(true);
+    Array.prototype.forEach.call(c.querySelectorAll("button,.sp-say,script,style"), function (x) { x.remove(); });
+    return (c.textContent || "").replace(/\s+/g, " ").trim();
+  }
+  function raSpeak(t) {
+    if (!window.speechSynthesis || !t) return;
+    try {
+      speechSynthesis.cancel();
+      var zh = /[一-鿿]/.test(t), u = new SpeechSynthesisUtterance(t);
+      u.lang = zh ? "zh-TW" : "en-US"; u.rate = zh ? 0.95 : 0.9;
+      var vs = speechSynthesis.getVoices() || [], pref = zh ? ["zh-TW", "zh_TW", "zh-HK", "zh"] : ["en-US", "en_US", "en-GB", "en"];
+      for (var i = 0; i < pref.length && !u.voice; i++) for (var j = 0; j < vs.length; j++) if (vs[j].lang && vs[j].lang.indexOf(pref[i]) === 0) { u.voice = vs[j]; break; }
+      speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+  function raScan() {
+    Array.prototype.forEach.call(document.querySelectorAll(RA_SEL), function (el) {
+      if (el.__ra || el.closest("#sh-card,.sd-card,.sp-toast") || (el.parentElement && el.parentElement.closest(RA_SEL))) return;
+      var t = raText(el); if (t.length < 2) return;
+      el.__ra = true;
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "sp-say"; b.textContent = "🔊";
+      b.title = b.ariaLabel = /[一-鿿]/.test(t) ? "念給我聽" : "Read aloud";
+      b.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); raSpeak(raText(el)); }, true);
+      el.appendChild(b);
+    });
+  }
+  var raPending = false;
+  function raQueue() { if (raPending) return; raPending = true; setTimeout(function () { raPending = false; raScan(); }, 120); }
+  if (window.MutationObserver && document.body) new MutationObserver(raQueue).observe(document.body, { childList: true, subtree: true });
+  raQueue();
+
+  /* ---------------- 🎒 抓寶（SiteDex）----------------
+     After a good round, an original creature may appear; tap 🫙 to catch it.
+     Collection per kid in localStorage "kp-dex-<kid>", shown on the home page 圖鑑.
+     SiteDex.maybe(pct, n)  — called from roundEnd and the 中文部 rtEnd hook.
+     All creatures are original designs (no existing characters). */
+  var DEX = [
+    ["ink","墨墨兔",0,"#94a3b8","bunny","drop"],["plane","紙飛鼠",0,"#cbd5e1","round","wing"],["eraser","橡皮熊",0,"#f9a8d4","round","none"],
+    ["chalk","粉筆鴨",0,"#fde68a","none","beak"],["mark","書籤狐",0,"#fb923c","cat","tail"],["pencil","鉛筆刺蝟",0,"#a16207","spike","pencil"],
+    ["ruler","尺子龜",0,"#86efac","none","shell"],["crayon","蠟筆貓",0,"#c4b5fd","cat","stripe"],["glue","膠水蝸牛",0,"#67e8f9","antenna","swirl"],
+    ["clip","迴紋小蛇",0,"#a3e635","none","clip"],["note","便利貼蛙",0,"#facc15","frog","note"],["compass","圓規鳥",0,"#7dd3fc","tuft","beak"],
+    ["zhuyin","注音龍寶",1,"#34d399","horn","wing"],["radical","部首獅",1,"#f59e0b","mane","none"],["idiom","成語鹿",1,"#d97706","antler","spots"],
+    ["rhet","修辭孔雀",1,"#2dd4bf","tuft","fan"],["spell","拼字海豚",1,"#38bdf8","none","fin"],["poem","詩詞鶴",1,"#e2e8f0","tuft","beak"],
+    ["abacus","算盤狸",1,"#b45309","round","stripe"],["globe","地球儀龜",1,"#60a5fa","none","globe"],
+    ["phoenix","金榜鳳凰",2,"#f97316","crest","fire"],["qilin","滿分麒麟",2,"#fbbf24","horn","star"],
+    ["dragon","智慧神龍",2,"#22d3ee","horn","wing"],["uni","星光獨角獸",2,"#f0abfc","uni","star"],
+    /* 🌈 神話 (tier 3): appear only after all 24 above are 完全體 ★★★, in 100-point rounds */
+    ["mwhale","星海鯨王",3,"#6366f1","none","fin"],["mfox","九尾書狐",3,"#f43f5e","cat","tail"],["mturtle","萬年墨龜",3,"#0f766e","none","shell"],
+    ["mowl","月光學者梟",3,"#a78bfa","tuft","beak"],["mlion","雷電獅王",3,"#eab308","mane","fire"],["mdragon","七彩天龍",3,"#ec4899","horn","wing"],
+    /* 🥚 蛋精靈：只能從精靈蛋孵出來（第 7 欄 "egg"），不會在練習後野生出現 */
+    ["ecloud","雲朵綿綿",0,"#bae6fd","round","none","egg"],["eleaf","葉子精靈",0,"#4ade80","tuft","spots","egg"],["ebubble","泡泡小鯨",0,"#93c5fd","none","fin","egg"],
+    ["ecandy","糖果小龍",1,"#f9a8d4","horn","wing","egg"],["emoon","月牙兔",1,"#c7d2fe","bunny","star","egg"],["eember","火苗狐",1,"#fb923c","cat","tail","egg"],
+    ["ecrystal","水晶刺蝟",2,"#a5f3fc","spike","star","egg"],["erainbow","彩虹蛋龍",2,"#f472b6","horn","fire","egg"]
+  ];
+  var RARE = ["一般", "稀有", "傳說", "神話"], RARE_C = ["#64748b", "#2563eb", "#d97706", "#db2777"];
+  function dxBase() { return DEX.filter(function (x) { return x[2] < 3 && !x[6]; }); }
+  function dxEggs() { return DEX.filter(function (x) { return x[6] === "egg"; }); }
+  function dxMythOpen(dx) { return dxBase().every(function (x) { return dx[x[0]] && dxStage(dx[x[0]].n) === 3; }); }
+  function dxStage(n) { return n >= 6 ? 3 : n >= 3 ? 2 : 1; }
+
+  /* 🧬 融合精靈：id 為 "f:A+B"（A 給顏色和特徵，B 給耳朵和肚子顏色），存在 kp-dex-<kid>，和一般夥伴一樣會進化 */
+  function dxPlain(id) { return DEX.filter(function (x) { return x[0] === id; })[0]; }
+  function fuName(a, b) { var A = a[1].replace(/^✨/, ""), B = b[1]; return A.slice(0, 2) + B.slice(-2); }
+  function dxDef(id) {
+    if (id && id.indexOf("f:") === 0) {
+      var p = id.slice(2).split("+"), a = dxPlain(p[0]), b = dxPlain(p[1]); if (!a || !b) return null;
+      return [id, fuName(a, b), Math.max(a[2], b[2]), a[3], b[4] === "none" ? a[4] : b[4], a[5] === "none" ? b[5] : a[5], "fuse", b[3], a[0], b[0]];
+    }
+    return dxPlain(id);
+  }
+  function dxFusions(k) { var dx = dxLoad(k || kid); return Object.keys(dx).filter(function (x) { return x.indexOf("f:") === 0 && dxDef(x); }).map(dxDef); }
+  function dxSvg(id, hidden, o) {
+    o = o || {};
+    var d = dxDef(id); if (!d) return "";
+    var c = hidden ? "#94a3b8" : d[3], k = hidden ? "#94a3b8" : "#1f2937", ear = d[4], f = d[5], s = "";
+    var lite = hidden ? "#cbd5e1" : d[6] === "fuse" ? d[7] : "rgba(255,255,255,.55)";
+    if (ear === "bunny") s += '<ellipse cx="38" cy="22" rx="7" ry="18" fill="' + c + '"/><ellipse cx="62" cy="22" rx="7" ry="18" fill="' + c + '"/>';
+    if (ear === "cat" || ear === "mane") s += '<path d="M26 40 L32 16 L46 32Z M74 40 L68 16 L54 32Z" fill="' + c + '"/>';
+    if (ear === "round") s += '<circle cx="30" cy="30" r="10" fill="' + c + '"/><circle cx="70" cy="30" r="10" fill="' + c + '"/>';
+    if (ear === "horn" || ear === "uni") s += ear === "uni" ? '<path d="M50 4 L45 30 L55 30Z" fill="' + (hidden ? c : "#fde047") + '"/>' : '<path d="M36 30 L32 8 L44 26Z M64 30 L68 8 L56 26Z" fill="' + (hidden ? c : "#fde68a") + '"/>';
+    if (ear === "antler") s += '<path d="M36 30 L28 8 M30 16 L22 12 M64 30 L72 8 M70 16 L78 12" stroke="' + (hidden ? c : "#78350f") + '" stroke-width="4" stroke-linecap="round" fill="none"/>';
+    if (ear === "tuft" || ear === "crest") s += '<path d="M50 10 Q44 22 48 30 Q50 18 56 12 Q52 22 54 30" fill="' + c + '"/>';
+    if (ear === "antenna") s += '<path d="M42 30 L36 10 M58 30 L64 10" stroke="' + c + '" stroke-width="3"/><circle cx="36" cy="10" r="4" fill="' + c + '"/><circle cx="64" cy="10" r="4" fill="' + c + '"/>';
+    if (ear === "frog") s += '<circle cx="34" cy="30" r="11" fill="' + c + '"/><circle cx="66" cy="30" r="11" fill="' + c + '"/>';
+    if (ear === "spike") s += '<path d="M20 50 L14 34 L30 40 L28 22 L42 32 L50 16 L58 32 L72 22 L70 40 L86 34 L80 50Z" fill="' + (hidden ? c : "#78350f") + '"/>';
+    if (ear === "mane") s += '<circle cx="50" cy="56" r="38" fill="' + (hidden ? c : "#b45309") + '"/>';
+    if (f === "wing" || f === "fire") s += '<path d="M16 56 Q2 40 8 70 Q14 66 22 68Z M84 56 Q98 40 92 70 Q86 66 78 68Z" fill="' + (f === "fire" && !hidden ? "#ef4444" : c) + '" opacity=".85"/>';
+    if (f === "tail") s += '<path d="M78 74 Q100 60 92 40 Q86 62 70 70Z" fill="' + c + '"/><path d="M92 40 Q90 50 86 52" stroke="#fff" stroke-width="4"/>';
+    if (f === "fan") s += '<path d="M50 60 L10 30 L22 20 L40 14 L60 14 L78 20 L90 30Z" fill="' + (hidden ? c : "#0d9488") + '" opacity=".7"/>';
+    if (f === "shell" || f === "globe") s += '<ellipse cx="50" cy="70" rx="40" ry="20" fill="' + (hidden ? c : f === "globe" ? "#16a34a" : "#15803d") + '"/>';
+    if (f === "fin") s += '<path d="M50 30 L60 12 L64 34Z" fill="' + c + '"/>';
+    s += '<ellipse cx="50" cy="60" rx="30" ry="28" fill="' + c + '"/><ellipse cx="50" cy="70" rx="17" ry="13" fill="' + lite + '"/>';
+    if (!hidden) {
+      s += '<circle cx="40" cy="55" r="5" fill="' + k + '"/><circle cx="60" cy="55" r="5" fill="' + k + '"/><circle cx="41.5" cy="53.5" r="1.6" fill="#fff"/><circle cx="61.5" cy="53.5" r="1.6" fill="#fff"/>';
+      s += '<ellipse cx="33" cy="64" rx="4" ry="2.5" fill="#fb7185" opacity=".55"/><ellipse cx="67" cy="64" rx="4" ry="2.5" fill="#fb7185" opacity=".55"/>';
+      s += f === "beak" ? '<path d="M44 62 L56 62 L50 69Z" fill="#f59e0b"/>' : '<path d="M45 63 Q50 67 55 63" stroke="' + k + '" stroke-width="2" fill="none" stroke-linecap="round"/>';
+      if (f === "spots") s += '<circle cx="30" cy="70" r="3" fill="#fff"/><circle cx="70" cy="72" r="3" fill="#fff"/><circle cx="64" cy="80" r="2.5" fill="#fff"/>';
+      if (f === "stripe") s += '<path d="M24 52 L32 54 M22 60 L30 61 M76 52 L68 54 M78 60 L70 61" stroke="#1f2937" stroke-width="2" opacity=".5"/>';
+      if (f === "star") s += '<path d="M80 16 L83 24 L91 24 L85 29 L87 37 L80 32 L73 37 L75 29 L69 24 L77 24Z" fill="#fde047"/>';
+      if (f === "pencil") s += '<rect x="74" y="64" width="18" height="6" rx="1" fill="#facc15" transform="rotate(-30 83 67)"/>';
+      if (f === "note") s += '<rect x="70" y="66" width="16" height="16" fill="#fef08a" stroke="#ca8a04"/>';
+      if (f === "drop") s += '<path d="M80 60 Q86 70 80 74 Q74 70 80 60Z" fill="#1e293b"/>';
+      if (f === "swirl") s += '<path d="M74 78 a8 8 0 1 1 8 -8 a5 5 0 1 1 -5 5" stroke="#0e7490" stroke-width="3" fill="none"/>';
+      if (f === "clip") s += '<path d="M76 58 v18 a5 5 0 0 0 10 0 v-14 a3 3 0 0 0 -6 0 v12" stroke="#64748b" stroke-width="2.5" fill="none"/>';
+    }
+    var pre = "", post = "", st = hidden ? 1 : (o.stage || 1);
+    if (!hidden && d[2] === 3) pre += '<defs><linearGradient id="rb' + id.replace(/[^a-z0-9]/gi, "") + '" x1="0" x2="1"><stop offset="0" stop-color="#f87171"/><stop offset=".33" stop-color="#facc15"/><stop offset=".66" stop-color="#34d399"/><stop offset="1" stop-color="#818cf8"/></linearGradient></defs><circle cx="50" cy="56" r="46" fill="none" stroke="url(#rb' + id.replace(/[^a-z0-9]/gi, "") + ')" stroke-width="5" opacity=".9"/>';
+    if (!hidden && o.giant) pre += '<circle cx="50" cy="56" r="47" fill="none" stroke="#ef4444" stroke-width="4" stroke-dasharray="6 4" opacity=".8"/><circle cx="50" cy="56" r="44" fill="#fecaca" opacity=".35"/>';
+    if (st >= 3) pre += '<circle cx="50" cy="56" r="45" fill="#fde68a" opacity=".45"/>';
+    if (!hidden && d[6] === "fuse") post += '<circle cx="50" cy="42" r="6" fill="' + d[7] + '" stroke="#fff" stroke-width="2"/><path d="M47 42 a3 3 0 1 1 3 3" stroke="#fff" stroke-width="1.6" fill="none"/>';
+    if (!hidden && d[6] === "egg") post += '<path d="M21 78 L28 71 L35 79 L42 71 L50 79 L58 71 L65 79 L72 71 L79 78 Q80 97 50 97 Q20 97 21 78Z" fill="#fffbeb" stroke="#d6d3d1" stroke-width="1.5"/><circle cx="34" cy="88" r="2.5" fill="#fcd34d"/><circle cx="62" cy="90" r="2" fill="#fcd34d"/>';
+    if (st >= 2) post += '<path d="M24 74 Q50 86 76 74 L74 80 Q50 92 26 80Z" fill="#ef4444"/><path d="M66 80 L72 94 L62 88Z" fill="#dc2626"/>';
+    if (st >= 3) post += '<path d="M36 26 L40 14 L46 22 L50 10 L54 22 L60 14 L64 26Z" fill="#facc15" stroke="#ca8a04" stroke-width="1.5"/>';
+    if (!hidden && o.shiny) post += '<path d="M12 20 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3Z M88 70 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2Z" fill="#fde047"/>';
+    var g = !hidden && o.shiny ? '<g style="filter:hue-rotate(150deg) saturate(1.5) brightness(1.05)">' + s + "</g>" : s;
+    var tr = !hidden && o.giant ? ' transform="translate(50 56) scale(1.12) translate(-50 -56)"' : "";
+    return '<svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true">' + pre + "<g" + tr + ">" + g + post + "</g></svg>";
+  }
+  function dxLoad(k) { try { return JSON.parse(localStorage.getItem("kp-dex-" + k) || "{}") || {}; } catch (e) { return {}; } }
+  function dxSave(k, d) { try { localStorage.setItem("kp-dex-" + k, JSON.stringify(d)); } catch (e) {} }
+  var dxLast = 0;
+  function dxPick(pct) {
+    var r = Math.random(), tier = 0;
+    if (pct >= 100 && kid && dxMythOpen(dxLoad(kid)) && r < 0.3) tier = 3;
+    else if (pct >= 100 && r < 0.12) tier = 2; else if (pct >= 90 && r < 0.4) tier = 1;
+    var pool = DEX.filter(function (x) { return x[2] === tier && !x[6]; });
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+  function dxEncounter(pct) {
+    if (!kid || !document.body || document.querySelector(".sd-mask")) return;
+    var d = dxPick(pct), dx0 = dxLoad(kid), rec0 = dx0[d[0]], st0 = rec0 ? dxStage(rec0.n) : 1;
+    var shiny = Math.random() < 1 / 15, giant = pct >= 100 && st0 >= 2 && Math.random() < 0.3;
+    var tries = 3, rate = ([0.55, 0.35, 0.2, 0.15][d[2]] + (pct >= 100 ? 0.1 : 0)) * (giant ? 0.6 : 1);
+    var label = (shiny ? "✨閃亮 " : "") + d[1];
+    var m = document.createElement("div"); m.className = "sd-mask";
+    m.innerHTML = '<div class="sd-card" role="dialog" aria-modal="true"><p class="sd-tag" style="color:' + RARE_C[d[2]] + '">✨ ' + RARE[d[2]] + (giant ? "・🌟 巨大化" : "") + (shiny ? "・閃亮" : "") + '</p>' +
+      '<h3>' + (giant ? "巨大化的" : "野生的") + "「" + label + '」出現了！</h3><div class="sd-pic sd-bob">' + dxSvg(d[0], false, { stage: st0, shiny: shiny, giant: giant }) + '</div><p class="sd-msg">' + (giant ? "巨大化的夥伴比較難抓！" : "答得好！") + '快丟星星瓶抓住牠（還有 <b>3</b> 次機會）</p>' +
+      '<button type="button" class="sd-throw">🫙 丟星星瓶</button><button type="button" class="sd-skip">先不要</button></div>';
+    document.body.appendChild(m);
+    var pic = m.querySelector(".sd-pic"), msg = m.querySelector(".sd-msg"), th = m.querySelector(".sd-throw"), sk = m.querySelector(".sd-skip");
+    function close() { m.remove(); }
+    sk.onclick = close;
+    th.onclick = function () {
+      th.disabled = true; pic.className = "sd-pic sd-shake";
+      setTimeout(function () {
+        tries--;
+        if (Math.random() < rate) {
+          var dx = dxLoad(kid), r = dx[d[0]] || { n: 0, d: today(), s: 0, g: 0 }, first = !dx[d[0]], before = dxStage(r.n);
+          r.n++; if (shiny) r.s = (r.s || 0) + 1; if (giant) r.g = (r.g || 0) + 1; dx[d[0]] = r; dxSave(kid, dx);
+          var after = dxStage(r.n), have = dxBase().filter(function (x) { return dx[x[0]]; }).length, myth = d[2] === 3;
+          var evo = after > before;
+          pic.innerHTML = dxSvg(d[0], false, { stage: after, shiny: shiny, giant: giant });
+          pic.className = "sd-pic sd-got";
+          msg.innerHTML = "🎉 抓到了！" + (first ? "新夥伴加入圖鑑" : "又抓到一隻（第 " + r.n + " 隻）") +
+            (evo ? "<br>✨ <b>" + d[1] + " 進化了！</b>現在是 " + "★★★".slice(0, after) + (after === 3 ? "（完全體）" : "") : (after < 3 ? "<br>再抓 " + ((after === 1 ? 3 : 6) - r.n) + " 隻就會進化" : "")) +
+            (shiny ? "<br>✨ 閃亮版收集 +1" : "") + (giant ? "<br>🌟 巨大化收集 +1" : "") +
+            (myth ? "<br>🌈 神話夥伴收集 <b>" + DEX.filter(function (x) { return x[2] === 3 && dx[x[0]]; }).length + " / 6</b>" : "<br>圖鑑 <b>" + have + " / " + dxBase().length + "</b>") + "（回小站首頁可以看進化過程）";
+          th.remove(); sk.textContent = "好耶，繼續練習";
+        } else if (tries > 0) {
+          pic.className = "sd-pic sd-bob"; th.disabled = false;
+          msg.innerHTML = "差一點！牠跳出來了，再試一次（還有 <b>" + tries + "</b> 次機會）";
+        } else {
+          pic.className = "sd-pic sd-run"; th.remove(); sk.textContent = "下次再來";
+          msg.innerHTML = "牠跑走了… 下一輪答得好，還有機會再遇到！";
+        }
+      }, 900);
+    };
+  }
+  var SiteDex = {
+    list: DEX, def: dxDef, fusions: dxFusions, fuName: fuName, save: function (k, dx) { dxSave(k, dx); }, rarity: RARE, rareColor: RARE_C, svg: dxSvg, stage: dxStage, read: function (k) { return dxLoad(k || kid); },
+    base: dxBase, eggs: dxEggs, mythOpen: function (k) { return dxMythOpen(dxLoad(k || kid)); },
+    maybe: function (pct, n) {
+      if (!kid || n === 0 || pct < 70) return;
+      var now = Date.now(); if (now - dxLast < 5000) return; dxLast = now;
+      var p = pct >= 100 ? 1 : pct >= 90 ? 0.6 : 0.35;
+      if (Math.random() < p) setTimeout(function () { dxEncounter(pct); }, 1800);
+    }
+  };
+  window.SiteDex = SiteDex;
+
+  /* ---------------- 🥚 精靈蛋與孵蛋機 ----------------
+     答對題目時有機會撿到精靈蛋（每天最多 3 顆），蛋自動放進孵蛋機（3 格，滿了先放背包）。
+     孵蛋機裡的蛋，每答對 1 題前進 1 格；滿格後回小站首頁孵化，孵出「蛋精靈」（存進圖鑑 kp-dex-<kid>）。
+     資料存在 kp-eggs-<kid> = {bag:[{t,d}], inc:[{t,d,p}], day, dn, hatched}。 */
+  var EGG_T = [
+    { k: "n", name: "普通精靈蛋", need: 20, tier: 0, c: "#f5f5f4", s: "#a8a29e" },
+    { k: "r", name: "稀有精靈蛋", need: 40, tier: 1, c: "#bfdbfe", s: "#2563eb" },
+    { k: "l", name: "傳說精靈蛋", need: 80, tier: 2, c: "#fde68a", s: "#d97706" }
+  ];
+  var EGG_SLOTS = 3, EGG_DAY = 3, EGG_BAG = 12;
+  function egT(k) { return EGG_T.filter(function (x) { return x.k === k; })[0] || EGG_T[0]; }
+  function egLoad(k) { var e = null; try { e = JSON.parse(localStorage.getItem("kp-eggs-" + k) || "null"); } catch (x) {} e = e || {}; e.bag = e.bag || []; e.inc = e.inc || []; e.hatched = e.hatched || 0; return e; }
+  function egSave(k, e) { try { localStorage.setItem("kp-eggs-" + k, JSON.stringify(e)); } catch (x) {} }
+  function egFill(e) { while (e.inc.length < EGG_SLOTS && e.bag.length) { var x = e.bag.shift(); x.p = 0; e.inc.push(x); } }
+  function egSvg(k, o) {
+    o = o || {}; var T = egT(k);
+    return '<svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true"><ellipse cx="50" cy="92" rx="26" ry="5" fill="rgba(0,0,0,.12)"/>' +
+      '<path d="M50 8 C74 8 86 44 86 62 C86 82 70 94 50 94 C30 94 14 82 14 62 C14 44 26 8 50 8Z" fill="' + T.c + '" stroke="' + T.s + '" stroke-width="3"/>' +
+      '<circle cx="36" cy="40" r="6" fill="' + T.s + '" opacity=".35"/><circle cx="62" cy="58" r="8" fill="' + T.s + '" opacity=".35"/><circle cx="42" cy="74" r="5" fill="' + T.s + '" opacity=".35"/>' +
+      (T.k === "l" ? '<path d="M70 22 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3Z" fill="#fff"/>' : "") +
+      (o.crack ? '<path d="M18 56 L30 50 L38 60 L48 48 L58 60 L68 50 L82 56" stroke="#57534e" stroke-width="3" fill="none" stroke-linejoin="round"/>' : "") + "</svg>";
+  }
+  function egOnCorrect(st) {
+    if (!kid) return;
+    var e = egLoad(kid), msg = "", t = today();
+    e.inc.forEach(function (x) { var T = egT(x.t); if (x.p < T.need) { x.p++; if (x.p === T.need) msg = "🐣 孵蛋機裡的「" + T.name + "」可以孵化了！<br>回小站首頁看看會孵出誰"; } });
+    if (e.day !== t) { e.day = t; e.dn = 0; }
+    if (e.dn < EGG_DAY && e.bag.length < EGG_BAG && Math.random() < (st >= 5 ? 0.05 : 0.03)) {
+      var r = Math.random(), k = r < 0.06 ? "l" : r < 0.3 ? "r" : "n", T2 = egT(k);
+      e.dn++; e.bag.push({ t: k, d: t }); var before = e.inc.length; egFill(e);
+      msg = "🥚 撿到一顆<b>" + T2.name + "</b>！<br>" + (e.inc.length > before ? "已經放進孵蛋機，再答對 " + T2.need + " 題就會孵化" : "孵蛋機滿了，先放進背包");
+    }
+    egSave(kid, e);
+    if (msg) setTimeout(function () { toast(msg, true); }, 650);
+  }
+  function egHatch(k, i) {
+    var e = egLoad(k), x = e.inc[i]; if (!x) return null;
+    var T = egT(x.t); if (x.p < T.need) return null;
+    var pool = dxEggs().filter(function (d) { return d[2] === T.tier; }), d = pool[Math.floor(Math.random() * pool.length)];
+    var shiny = Math.random() < 1 / 15, dx = dxLoad(k), r = dx[d[0]] || { n: 0, d: today(), s: 0, g: 0 }, first = !dx[d[0]], before = dxStage(r.n);
+    r.n++; if (shiny) r.s = (r.s || 0) + 1; dx[d[0]] = r; dxSave(k, dx);
+    e.inc.splice(i, 1); e.hatched++; egFill(e); egSave(k, e);
+    return { id: d[0], name: d[1], tier: d[2], egg: T, shiny: shiny, first: first, n: r.n, before: before, after: dxStage(r.n) };
+  }
+  window.SiteEgg = { types: EGG_T, type: egT, slots: EGG_SLOTS, perDay: EGG_DAY, read: egLoad, svg: egSvg, hatch: egHatch, list: dxEggs };
+  var oRE = SitePoints.roundEnd;
+  SitePoints.roundEnd = function (pct, noPerfect, n) { oRE(pct, noPerfect); try { SiteDex.maybe(pct, n); } catch (e) {} };
+  if (typeof window.rtEnd === "function" && !window.rtEnd.__sd) {
+    var oEnd = window.rtEnd;
+    window.rtEnd = function () {
+      try { var r = window.rt || (typeof rt !== "undefined" ? rt : null); if (r && !r.done && r.n >= 1) SitePoints.roundEnd(Math.round(r.ok / r.n * 100), true, r.n >= 5 ? r.n : 0); } catch (e) {}
+      return oEnd.apply(this, arguments);
+    };
+    window.rtEnd.__sd = true;
+  }
+
+  /* ---------------- styles ---------------- */
+  var css = document.createElement("style");
+  css.textContent =
+    "#sh-btn{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:9000;" +
+    "height:44px;padding:0 14px 0 10px;border-radius:999px;border:2px solid rgba(255,255,255,.9);background:#334155;color:#fff;font:700 16px/1 -apple-system,'PingFang TC','Noto Sans TC',sans-serif;" +
+    "box-shadow:0 4px 14px rgba(0,0,0,.28);cursor:pointer;opacity:.9;touch-action:manipulation;white-space:nowrap}" +
+    "#sh-btn:active{transform:scale(.94)}" +
+    "#sh-mask{position:fixed;inset:0;z-index:9001;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;padding:16px}" +
+    "#sh-card{background:#fff;color:#0f172a;border-radius:18px;padding:20px 18px;max-width:340px;width:100%;text-align:center;" +
+    "font:17px/1.5 -apple-system,'PingFang TC','Noto Sans TC',sans-serif;box-shadow:0 12px 40px rgba(0,0,0,.3)}" +
+    "#sh-card h3{margin:0 0 6px;font-size:20px}#sh-card p{margin:0 0 16px;color:#475569;font-size:15px}" +
+    "#sh-card button{font:inherit;min-height:48px;border-radius:12px;border:0;padding:10px 16px;margin:4px;cursor:pointer}" +
+    "#sh-go{background:#0284c7;color:#fff;font-weight:700}#sh-stay{background:#e2e8f0;color:#0f172a}" +
+    "@media (prefers-color-scheme:dark){#sh-card{background:#1e293b;color:#e2e8f0}#sh-card p{color:#94a3b8}#sh-stay{background:#334155;color:#e2e8f0}}" +
+    ".sp-say{font:14px/1 sans-serif;border:1px solid rgba(100,116,139,.45);background:transparent;border-radius:999px;padding:3px 7px;margin-left:6px;cursor:pointer;vertical-align:middle;color:inherit}" +
+    ".sd-mask{position:fixed;inset:0;z-index:9003;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px}" +
+    ".sd-card{background:#fff;color:#0f172a;border-radius:20px;padding:18px;max-width:340px;width:100%;text-align:center;font:16px/1.5 -apple-system,'PingFang TC','Noto Sans TC',sans-serif;box-shadow:0 12px 40px rgba(0,0,0,.35)}" +
+    ".sd-card h3{margin:0 0 4px;font-size:20px}.sd-tag{margin:0;font-weight:800}.sd-msg{color:#475569;margin:6px 0 12px}" +
+    ".sd-pic{width:150px;height:150px;margin:6px auto}.sd-bob{animation:sdb 1.1s ease-in-out infinite}.sd-shake{animation:sds .3s linear 3}.sd-got{animation:sdg .6s ease-out}.sd-run{animation:sdr .8s ease-in forwards}" +
+    "@keyframes sdb{50%{transform:translateY(-10px)}}@keyframes sds{25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}@keyframes sdg{0%{transform:scale(.6)}70%{transform:scale(1.15)}}@keyframes sdr{to{transform:translateX(220px);opacity:0}}" +
+    ".sd-card button{font:inherit;min-height:48px;border-radius:12px;border:0;padding:10px 16px;margin:4px;cursor:pointer}.sd-throw{background:#7c3aed;color:#fff;font-weight:800}.sd-skip{background:#e2e8f0;color:#0f172a}" +
+    "@media (prefers-color-scheme:dark){.sd-card{background:#1e293b;color:#e2e8f0}.sd-msg{color:#94a3b8}.sd-skip{background:#334155;color:#e2e8f0}}" +
+    "body{padding-bottom:max(76px,calc(64px + env(safe-area-inset-bottom)))!important}" +
+    ".sp-toast{position:fixed;left:max(84px,calc(72px + env(safe-area-inset-left)));bottom:max(18px,calc(6px + env(safe-area-inset-bottom)));z-index:9002;" +
+    "background:#f59e0b;color:#1f2937;font:800 16px/1.3 -apple-system,'PingFang TC',sans-serif;padding:8px 12px;border-radius:999px;" +
+    "box-shadow:0 4px 12px rgba(0,0,0,.25);pointer-events:none;transition:opacity .4s,transform .4s}" +
+    ".sp-toast.sp-big{left:50%;bottom:auto;top:30%;transform:translateX(-50%);text-align:center;font-size:18px;padding:14px 22px;border-radius:18px}" +
+    ".sp-toast.sp-out{opacity:0;transform:translateY(-14px)}.sp-toast.sp-big.sp-out{transform:translate(-50%,-14px)}";
+  document.head.appendChild(css);
+
+  function qHtml() {
+    var d = load(kid); qDay(d);
+    return '<p style="text-align:left;font-size:14px;margin:-8px 0 14px">🎯 今天的任務：<br>' + QUESTS.map(function (q) {
+      var v = Math.min(q.goal, d.q[q.f] || 0); return (d.q.done[q.id] ? "✅ " : "⬜ ") + q.name + "（" + v + "/" + q.goal + "）";
+    }).join("<br>") + "</p>";
+  }
+  /* ---------------- 📚 小站 button ---------------- */
+  if (!document.body || window.__siteHomeNoBtn) return;
+  var b = document.createElement("button");
+  b.id = "sh-btn"; b.type = "button";
+  b.setAttribute("aria-label", "回到練習小站"); b.title = "回到練習小站";
+  b.textContent = "📚 小站";
+  b.addEventListener("click", function () {
+    if (document.getElementById("sh-mask")) return;
+    var m = document.createElement("div"); m.id = "sh-mask";
+    var pts = kid ? "<p>目前集點：⭐ " + load(kid).points + " 點・🎒 圖鑑 " + dxBase().filter(function (x) { return dxLoad(kid)[x[0]]; }).length + " / " + dxBase().length + "</p><p>🥚 孵蛋機：" + egLoad(kid).inc.length + " 顆蛋孵化中。🎒 圖鑑、🎰 扭蛋機、⚔️ 對戰都在小站首頁。</p>" + qHtml() : "";
+    m.innerHTML = '<div id="sh-card" role="dialog" aria-modal="true"><h3>📚 回到練習小站？</h3>' +
+      '<p>這一輪的作答不會保留（點數和最高分紀錄會留著）。</p>' + pts +
+      '<button id="sh-go" type="button">回到練習小站</button><button id="sh-stay" type="button">繼續練習</button></div>';
+    document.body.appendChild(m);
+    function close() { m.remove(); }
+    m.addEventListener("click", function (e) { if (e.target === m) close(); });
+    document.getElementById("sh-stay").addEventListener("click", close);
+    document.getElementById("sh-go").addEventListener("click", function () {
+      try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {}
+      location.href = homeUrl();
+    });
+    document.getElementById("sh-go").focus();
+  });
+  document.body.appendChild(b);
+})();
+</script>
+</body></html>

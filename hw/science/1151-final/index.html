@@ -2109,7 +2109,7 @@ function finalItems(setId) {
     ls.forEach(function (L) { groups[L] = sShuffle(groups[L], rnd); });
     for (var r = 0, more = true; more; r++) { more = false; ls.forEach(function (L) { if (groups[L][r]) { mixed.push(groups[L][r]); more = true; } }); }
     var want = S.n + (si === 1 || si === 3 ? Math.floor(short / 2) : 0), pick = [];
-    if (fixed) { for (var x = k; x < mixed.length && pick.length < want; x += 3) pick.push(mixed[x]); if (pick.length < want) for (var y = 0; y < mixed.length && pick.length < want; y++) if (pick.indexOf(mixed[y]) < 0) pick.push(mixed[y]); }
+    if (fixed) { var mix2 = [], per = {}; ls.forEach(function (L) { per[L] = groups[L].filter(function (q, j) { return j % 3 === k; }).concat(groups[L].filter(function (q, j) { return j % 3 !== k; })); }); for (var r2 = 0, more2 = true; more2; r2++) { more2 = false; ls.forEach(function (L) { if (per[L][r2]) { mix2.push(per[L][r2]); more2 = true; } }); } pick = mix2.slice(0, want); }
     else pick = mixed.slice(0, want);
     if (pick.length < S.n) short += S.n - pick.length;
     pick.forEach(function (q) { used.push(q); out.push(Object.assign({}, q, {sec: S.sec})); });
