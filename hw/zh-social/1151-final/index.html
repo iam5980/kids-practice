@@ -221,7 +221,7 @@ img{max-width:100%}
 <header class="hdr">
   <div>
     <h1>六上社會期末練功房</h1>
-    <p>期末考範圍：第三單元 迎向科技發展新挑戰、第四單元 生活中的規範與運作、第五單元 四角辯論會（3-1～5）</p>
+    <p>期末考範圍：第三單元 迎向科技發展新挑戰、第四單元 生活中的規範與運作</p>
   </div>
   <button class="btn" id="sfxBtn" aria-pressed="true">音效：開</button>
 </header>
@@ -810,6 +810,8 @@ const esc=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 function load(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+/* 期末範圍只到第三、四單元（老師公布 C3–C4）：移除第五單元 四角辯論會 */
+[TERM,MC1,MC2,MC,TF,PAIR,SORT,CHART,WRITE,P_MC,P_TF,P_SORT].forEach(a=>{for(let i=a.length-1;i>=0;i--)if(a[i]&&a[i].g===6)a.splice(i,1)});GN.splice(5,1);
 const OL=['（1）','（2）','（3）','（4）','（5）'];
 
 /* ===== 發音（瀏覽器內建語音，優先用臺灣國語）===== */
@@ -893,7 +895,7 @@ let WR=load('hw6sf-wrong',{});
 const KINDN={mc:'選擇題',tf:'是非題',pair:'配對題',sort:'分類題',chart:'圖表判讀',write:'寫國字'};
 function addWrong(kind,idx,label){const k=kind+':'+idx;const o=WR[k]||{n:0,kind,t:label};o.n++;o.t=label;o.kind=kind;WR[k]=o;save('hw6sf-wrong',WR);renderScope()}
 const isWrong=(kind,idx)=>!!WR[kind+':'+idx];
-const st={groups:new Set([1,2,3,4,5,6]),onlyWrong:false,selfTest:false};
+const st={groups:new Set([1,2,3,4,5]),onlyWrong:false,selfTest:false};
 function pool(arr,kind){
   let p=arr.map((x,i)=>Object.assign({},x,{_i:i})).filter(x=>st.groups.has(x.g));
   if(st.onlyWrong&&kind)p=p.filter(x=>isWrong(kind,x._i));
@@ -909,7 +911,7 @@ function renderScope(){
 }
 $('#scope').addEventListener('click',e=>{
   const b=e.target.closest('.chip');if(!b)return;const g=b.dataset.g;
-  if(g==='all')st.groups=new Set([1,2,3,4,5,6]);
+  if(g==='all')st.groups=new Set([1,2,3,4,5]);
   else if(g==='wrong')st.onlyWrong=!st.onlyWrong;
   else{const i=+g;if(st.groups.has(i)){if(st.groups.size>1)st.groups.delete(i)}else st.groups.add(i)}
   renderScope();refreshTab();
