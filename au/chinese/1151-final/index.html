@@ -1196,7 +1196,7 @@ const RHE={
 const RP=t=>t.trim().split('\n').map(x=>`<p>${x.trim()}</p>`).join('');
 const READ=[];
 const EXAM=[{"q": "下面哪一組語詞的意思最相近？", "opts": ["頓時／停頓", "模樣／楷模", "停止／終止", "大俠／俠盜"], "a": 2, "src": "期末考卷"}, {"q": "下面哪一個成語，意思和「異口同聲」最相近？", "opts": ["眾說紛紜", "眾口一詞", "各執己見", "議論紛紛"], "a": 1, "src": "期末考卷"}, {"q": "下面哪一個情境，最適合用「懶散」來形容？", "opts": ["哥哥每天早起跑步", "姐姐專心的練習鋼琴", "爸爸假日忙著整理花園", "妹妹寫功課時偷懶不專心，只想玩樂"], "a": 3, "src": "期末考卷"}, {"q": "下面哪一組語詞的意思最相近？", "opts": ["生存／死亡", "汙染／清澈", "成千上萬／不計其數", "繽紛／單調"], "a": 2, "src": "期末考卷"}, {"q": "下面哪一組語詞的意思相反？", "opts": ["打擊／鼓勵", "依照／按照", "烤焦／燒焦", "徵人／找人"], "a": 0, "src": "期末考卷"}, {"q": "下面哪一個「　」中的字，讀音和「嘉」相同？", "opts": ["「假」期", "「加」減", "「甲」蟲", "「價」錢"], "a": 1, "src": "期末考卷"}, {"q": "露營因為下大雨取消了，大家都覺得很（　）。", "opts": ["興奮", "失望", "驕傲", "輕鬆"], "a": 1, "src": "期末考卷"}, {"q": "「停止」的意思是什麼？", "opts": ["停下來休息一會兒再繼續", "不繼續、不進行", "停在原地等人", "停車的地方"], "a": 1, "src": "期末考卷"}, {"q": "「控制不住、不由自主」是下面哪一個語詞的意思？", "opts": ["不禁", "禁忌", "禁止", "嚴禁"], "a": 0, "src": "期末考卷"}, {"q": "〈寧靜的音樂會〉中「魚的歌聲，唱出我的心聲」，作者的心聲是什麼？", "opts": ["以友愛的方式來對待海底生物", "想要學會魚的歌聲", "希望成為歌手", "想去海邊旅行"], "a": 0, "src": "課文"}, {"q": "〈美食島〉中，被奇怪的海藻纏住的是哪些動物？", "opts": ["鯊魚、章魚、螃蟹", "虎鯨、燈籠魚、海星", "海豚、海龜、海鳥", "珊瑚、海藻、海葵"], "a": 2, "src": "課文", "why": "第五段：海豚、海龜、海鳥被奇怪的海藻纏住了身體。"}, {"q": "〈海中的熱帶雨林〉中，珊瑚礁吸引許多海洋生物的原因是什麼？", "opts": ["有足夠的食物", "沒有縫隙可以藏身", "海水特別冰冷", "只有一種顏色"], "a": 0, "src": "課文"}, {"q": "〈王子折箭〉中，國王說自己「撐不到明年春天」，意思是什麼？", "opts": ["明年春天要出國", "不喜歡春天", "可能在明年春天前就離開人世", "春天時身體會變好"], "a": 2, "src": "課文"}, {"q": "〈松鼠先生的麵包〉中，松鼠先生覺得「鹹鹹甜甜，味道剛剛好」，是在做什麼的時候？", "opts": ["揉麵團的時候", "貼徵人啟事的時候", "試吃剛烤好的麵包", "把麵包送給朋友"], "a": 2, "src": "課文"}, {"q": "下面哪一個做法，最符合「江湖救急，義所當為」？", "opts": ["看到同學跌倒，假裝沒看見", "把自己的玩具藏起來", "只幫好朋友的忙", "上前詢問外國旅客是否需要幫忙"], "a": 3, "src": "課文"}, {"q": "〈王子折箭〉中的王子，從名字可以看出他們有什麼特點？", "opts": ["都很懶散", "各有長處", "都很愛吵架", "都很會射箭"], "a": 1, "src": "課文"}, {"q": "關於〈海中的熱帶雨林〉，下面哪一個敘述是錯誤的？", "opts": ["珊瑚礁的面積並不大", "珊瑚像樹枝，所以是植物", "海水溫度過高會讓珊瑚白化", "珊瑚礁和許多動植物的生存有關"], "a": 1, "src": "課文", "why": "珊瑚是動物，不是植物。"}, {"q": "〈美食島〉中，動物們天天到美食島做什麼？", "opts": ["找朋友玩", "曬太陽", "躲避鯊魚", "吃浮游生物吃到飽"], "a": 3, "src": "課文"}, {"q": "〈寧靜的音樂會〉中，作者聽見的心聲在哪裡？", "opts": ["熱鬧的海灘", "學校的禮堂", "城市的廣場", "寧靜優美的深海"], "a": 3, "src": "課文"}, {"q": "〈平凡的大俠〉中，大姐姐「脫口而出」說了一句話，「脫口而出」是什麼意思？", "opts": ["小聲的說", "不加思索，隨口說出", "想了很久才說", "大聲的喊叫"], "a": 1, "src": "課文"}, {"q": "〈海中的熱帶雨林〉中，造成「珊瑚白化」的原因是什麼？", "opts": ["海水溫度過高", "海水溫度太低", "魚兒太多", "海藻太少"], "a": 0, "src": "課文"}, {"q": "關於〈美食島〉，下面哪一個敘述正確？", "opts": ["美食島上長滿了水果", "動物們都不喜歡美食島", "美食島很快就消失了", "有一些動物被特別的海藻纏住了"], "a": 3, "src": "課文"}, {"q": "〈寧靜的音樂會〉中，作者如何知道魚兒的心聲？", "opts": ["聽魚兒說話", "看魚兒寫的信", "讀魚兒的嘴脣", "請翻譯幫忙"], "a": 2, "src": "課文"}, {"q": "松鼠先生做麵包的過程中，心情有什麼轉變？", "opts": ["從悲傷難過轉為自暴自棄", "從信心滿滿轉為灰心不已", "從驕傲自大轉為謙虛有禮", "從充滿自信轉為得意洋洋"], "a": 1, "src": "課文", "why": "松鼠先生從信心滿滿，變得灰心不已。"}, {"q": "松鼠先生最後能成功做出好吃的麵包，下面哪一個「不是」原因？", "opts": ["不怕失敗", "願意不斷嘗試", "依照眼淚的鹹度調整", "擁有好的食譜"], "a": 3, "src": "課文"}, {"q": "哪一個句子中的「教養」，意思和其他三個不同？", "opts": ["他是位有「教養」的人，待人處事十分得體", "母親一個人扛起經濟和「教養」子女的重擔", "在父母用心的「教養」下，他成為彬彬有禮的少年", "父母的「教養」之恩，我永遠銘記在心"], "a": 0, "src": "明德113期末考古題"}, {"q": "下面「　」中的語詞，哪一個詞性和其他三個不同？", "opts": ["根本不「認識」她", "慢慢的「倒退」回來", "「匆匆」找了個騎樓", "電影的慢動作「重播」"], "a": 2, "src": "明德113期末考古題"}, {"q": "「擬人法」造句，哪一句「沒有」使用擬人法？", "opts": ["大地穿上美麗的衣裳，迎接春天的到來。", "春天來臨時，百花齊放，散發陣陣清香。", "春風輕輕的唱起歌，將春天喚醒。", "小草努力鑽出泥土，開心的搖擺著和春天打招呼。"], "a": 1, "src": "明德113期末考古題"}, {"q": "下面哪一個「　」中的語詞替換後，意思會改變？", "opts": ["這件衣服尺寸「剛好」→合適", "天空黑漆漆的，「好像」快下雨了→似乎", "這家店的商品一點都不「特別」→普通", "我想「試一試」他的身手→測試"], "a": 2, "src": "明德113期末考古題"}];
-/* ===== 模擬考（仿翰林期末考卷題型，交卷後才公布答案）===== */
+/* ===== 模擬考（仿翰林期末考卷題型；每題選完立即顯示對錯，交卷後算總分）===== */
 const MOCK_SECS=[['一、看注音寫國字',6],['二、寫出注音',2],['三、改錯字',6],['四、寫出部首並造詞',4],['五、選擇題',12],['六、素養養成題',5],['七、選詞填寫',4],['八、短語練習',2],['九、造句',3],['十、閱讀素養題',6]];
 let mk=null;
 function mkUniq(a){return a.filter((v,i)=>a.indexOf(v)===i)}
@@ -1244,7 +1244,7 @@ function mkBuild(){
 function mockIntro(){
   const best=load('au4cf-mock-best',null);
   $('#mockArea').innerHTML=`<div class="qcard"><p class="qask"><b>模擬考</b>：照學校期末考卷的題型和順序出題（國字注音、改錯字、部首造詞、選擇題、素養養成題、選詞填寫、短語練習、造句、閱讀素養題），共 50 題、每題 2 分。</p>
-   <p class="hint">作答時不會顯示對錯，全部寫完按「交卷」才公布分數和答案。每次出的題目都不一樣。範圍依上方選的課次。${best?`<br>最佳成績：<b>${best.sc} 分</b>（${best.t}）`:''}</p>
+   <p class="hint">每題選完會<b>立刻顯示對錯和正確答案</b>，答錯會附說明；全部寫完按「交卷」看總分。每次出的題目都不一樣。範圍依上方選的課次。${best?`<br>最佳成績：<b>${best.sc} 分</b>（${best.t}）`:''}</p>
    <div class="center"><button class="btn primary" id="mkGo">開始模擬考</button></div></div>`;
   $('#mkGo').onclick=()=>{mk={q:mkBuild(),ans:{},t0:Date.now(),done:false};mockRender()};
 }
@@ -1253,22 +1253,22 @@ function mockRender(){
   mk.q.forEach((x,i)=>{
     if(x.sec!==last){last=x.sec;h+=`<div class="groupHead">${MOCK_SECS[x.sec][0]}</div>`}
     if(x.ph)h+=x.ph;
-    const pick=mk.ans[i];
+    const pick=mk.ans[i],rv=mk.done||pick!==undefined;
     h+=`<div class="qcard mkq" id="mk${i}"><span class="prog">第 ${i+1} 題</span>${x.q}
       <div class="opts">${x.opts.map(o=>{
         let cls='opt',mark='';
-        if(mk.done){if(o===x.a){cls+=' ok';mark='✓ 正確答案'}else if(o===pick){cls+=' bad';mark='✗ 你選的'}}
+        if(rv){if(o===x.a){cls+=' ok';mark='✓ 正確答案'}else if(o===pick){cls+=' bad';mark='✗ 你選的'}}
         else if(o===pick){cls+=' sel';mark='● 已選'}
-        return `<button class="${cls}" data-mk="${i}" data-v="${esc(o)}" ${mk.done?'disabled':''} style="${x.long?'align-items:flex-start;text-align:left':''}"><span class="o1" style="font-size:${x.big?'28px':x.zy?'22px':'17px'}">${esc(o)}</span><span class="mark">${mark}</span></button>`}).join('')}</div>
-      ${mk.done&&(pick!==x.a)&&x.why?`<div class="fb bad">${x.why}</div>`:''}</div>`;
+        return `<button class="${cls}" data-mk="${i}" data-v="${esc(o)}" ${rv?'disabled':''} style="${x.long?'align-items:flex-start;text-align:left':''}"><span class="o1" style="font-size:${x.big?'28px':x.zy?'22px':'17px'}">${esc(o)}</span><span class="mark">${mark}</span></button>`}).join('')}</div>
+      ${rv&&(pick!==x.a)&&x.why?`<div class="fb bad">${x.why}</div>`:''}</div>`;
   });
   const cnt=Object.keys(mk.ans).length;
   const head=mk.done?mockScoreHtml():`<div class="qcard" style="position:sticky;top:0;z-index:5"><p class="qask" style="margin:0">已作答 <b id="mkCnt">${cnt}</b> / ${n} 題</p></div>`;
   $('#mockArea').innerHTML=head+h+(mk.done?`<div class="center"><button class="btn primary" id="mkAgain">再考一次（換新題目）</button></div>`:`<div class="center" id="mkSubmitBox"><button class="btn primary" id="mkSubmit">交卷</button></div>`);
   if(!mk.done){
-    document.querySelectorAll('[data-mk]').forEach(b=>b.onclick=()=>{const i=+b.dataset.mk;mk.ans[i]=b.dataset.v;
-      document.querySelectorAll(`[data-mk="${i}"]`).forEach(o=>{const on=o===b;o.classList.toggle('sel',on);o.querySelector('.mark').textContent=on?'● 已選':''});
-      $('#mkCnt').textContent=Object.keys(mk.ans).length;SFX.tick&&SFX.tick()});
+    document.querySelectorAll('[data-mk]').forEach(b=>b.onclick=()=>{const i=+b.dataset.mk;if(mk.ans[i]!==undefined)return;mk.ans[i]=b.dataset.v;const y=window.scrollY;mockRender();window.scrollTo(0,y);
+      try{(mk.ans[i]===mk.q[i].a?SFX.ok:SFX.bad)()}catch(e){}
+      });
     $('#mkSubmit').onclick=()=>{
       const left=n-Object.keys(mk.ans).length;
       if(left>0&&!mk.warned){mk.warned=true;$('#mkSubmitBox').insertAdjacentHTML('afterbegin',`<p class="hint">還有 ${left} 題沒寫，確定要交卷嗎？再按一次「交卷」就會交出。</p>`);return}

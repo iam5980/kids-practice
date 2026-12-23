@@ -1425,13 +1425,13 @@ function memEnd(win){
   $('#mAgain').onclick=memDeal;$('#mBack2').onclick=memIntro;
 }
 
-/* ===== 模擬考（交卷後才公布答案與分數）===== */
+/* ===== 模擬考（每題選完立即顯示對錯，交卷後看分數與檢討）===== */
 let ex=null;
 const EXPLAN=[['tf',12,2,'一、是非題'],['mc',17,2,'二、選擇題'],['pair',5,2,'三、配對題'],['sort',5,2,'四、分類題'],['order',5,2,'五、排順序'],['chart',6,2,'六、圖表判讀']];
 function examIntro(){
   if(ex&&ex.timer){clearInterval(ex.timer);ex.timer=null}
   const best=load('au4sf-exambest',null);
-  $('#examArea').innerHTML=`<div class="qcard"><p class="qask">模擬考要<b>全部作答完、按「交卷」之後</b>才會看到答案和分數，和真的考試一樣。</p>
+  $('#examArea').innerHTML=`<div class="qcard"><p class="qask">模擬考每題選完會<b>立刻顯示對錯和正確答案</b>，選了就不能再改；全部作答完按「交卷」看分數和檢討。</p>
     <div class="tblwrap"><table class="tbl"><tr><th>大題</th><th>題數</th><th>每題</th><th>小計</th></tr>
       ${EXPLAN.map(([k,n,p,t])=>`<tr><td>${t}</td><td class="n">${n}</td><td class="n">${p} 分</td><td class="n">${n*p} 分</td></tr>`).join('')}
       <tr><th>合計</th><th class="n">${EXPLAN.reduce((a,b)=>a+b[1],0)}</th><th></th><th class="n">${EXPLAN.reduce((a,b)=>a+b[1]*b[2],0)} 分</th></tr></table></div>
@@ -1499,9 +1499,13 @@ function examRender(){
   document.querySelectorAll('#examArea .opts').forEach(g=>{
     const qi=+g.dataset.q;
     g.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
-      ex.ans[qi]=+b.dataset.k;SFX.flip();
-      g.querySelectorAll('.opt').forEach(x=>x.classList.toggle('sel2',x===b));
-      g.querySelectorAll('.opt').forEach(x=>x.style.borderColor=x===b?'var(--rose-deep)':'');
+      if(qi in ex.ans)return;
+      const k=+b.dataset.k,it=ex.items[qi],right=k===it.a;ex.ans[qi]=k;
+      try{(right?SFX.ok:SFX.bad)()}catch(e){}
+      g.querySelectorAll('.opt').forEach((x,j)=>{x.disabled=true;
+        if(j===it.a){x.classList.add('ok');x.insertAdjacentHTML('beforeend','<span class="mark">✓ 正確</span>')}
+        else if(j===k){x.classList.add('bad');x.insertAdjacentHTML('beforeend','<span class="mark">✗ 你選的</span>')}});
+      g.insertAdjacentHTML('afterend',`<div class="fb ${right?'ok':'bad'}">${right?'✓ 答對':'✗ 答錯'}　<b>${esc(it.why||'')}</b></div>`);
       $('#exDone').textContent=Object.keys(ex.ans).length;
     });
   });

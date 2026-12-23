@@ -1372,7 +1372,7 @@ function memEnd(win){
 }
 
 
-/* ===== 模擬考（依期末考卷大題順序；全部點選作答，交卷後才公布）===== */
+/* ===== 模擬考（依期末考卷大題順序；全部點選作答，每題選完立即顯示對錯）===== */
 const MOCK_PLAN=[
   {k:'choice',n:'一、選擇題',c:10},
   {k:'fig',n:'二、看圖做做看',c:8},
@@ -1424,7 +1424,7 @@ function mockIntro(){
   const best=load('hw6mf-mockbest',null);
   $('#tab-mock').innerHTML=`<div class="card">
     <h2 style="margin:0;font-family:var(--kai);color:var(--orange)">期末模擬考</h2>
-    <p class="hint">照期末考卷的大題順序出題：選擇、看圖做做看、填填看、是非、應用題，共 50 題、每題 2 分。全部用點選作答，<b>交卷後才公布答案</b>。範圍跟著上面的單元按鈕。</p>
+    <p class="hint">照期末考卷的大題順序出題：選擇、看圖做做看、填填看、是非、應用題，共 50 題、每題 2 分。全部用點選作答，每題選完<b>立刻顯示對錯和正確答案</b>，全部寫完按「交卷」看總分。範圍跟著上面的單元按鈕。</p>
     <p class="hint">${best?`最佳成績：${best.sc} 分（${rmt(best.t)}）`:'還沒有成績，來考第一次吧！'}</p>
     <div class="bar"><button class="btn primary" type="button" id="mkGo">開始考試</button></div></div><div id="mkBox"></div>`;
   $('#mkGo').onclick=mockStart;
@@ -1435,24 +1435,27 @@ function mockStart(){
   mk={items,ans:items.map(()=>-1),t0:Date.now(),warned:false,done:false};
   mockRender();
 }
+function mockQ(it,i){const my=mk.ans[i];
+  if(!(my>=0))return `<div class="opts">${it.o.map((o,j)=>`<button class="opt" type="button" data-q="${i}" data-j="${j}"><span class="lab">${it.tf?'':'ABCD'[j]}</span><span>${esc(o)}</span></button>`).join('')}</div>`;
+  const r=it.o[my]===it.a;
+  return `<div class="opts">${it.o.map((o,j)=>`<div class="opt${o===it.a?' good':(j===my?' bad':'')}"><span class="lab">${it.tf?'':'ABCD'[j]}</span><span>${esc(o)}</span>${o===it.a?'<span class="hint">　✓ 正確答案</span>':(j===my?'<span class="hint">　✗ 你選的</span>':'')}</div>`).join('')}</div>${!r&&it.full?`<div class="fb n why">算法：${esc(it.full)}</div>`:''}`}
 function mockRender(){
   const n=mk.items.length,done=mk.ans.filter(x=>x>=0).length;
   let h=`<div class="card" style="position:sticky;top:env(safe-area-inset-top,0px);z-index:4"><div class="bar" style="justify-content:space-between"><b>已作答 ${done} / ${n}</b><button class="btn primary" type="button" id="mkSub">交卷</button></div><div id="mkWarn"></div></div>`;
   let last=-1;
   mk.items.forEach((it,i)=>{
     if(it.sec!==last){last=it.sec;h+=`<h3 style="font-family:var(--kai);color:var(--orange);margin:14px 0 4px">${MOCK_PLAN[it.sec].n}</h3>`}
-    h+=`<div class="card" id="mq${i}"><div class="qsrc">第 ${i+1} 題　${mk.ans[i]>=0?'● 已選':'○ 未作答'}</div>
+    const my=mk.ans[i],r=my>=0&&it.o[my]===it.a;
+    h+=`<div class="card" id="mq${i}"><div class="qsrc">第 ${i+1} 題　${my>=0?(r?'✓ 答對':'✗ 答錯'):'○ 未作答'}</div>
       ${it.fig?`<div class="figbox">${figSVG(it.fig)}</div>`:''}
       <div class="qtext">${esc(it.q)}</div>
-      <div class="opts">${it.o.map((o,j)=>`<button class="opt${mk.ans[i]===j?' sel':''}" type="button" data-q="${i}" data-j="${j}" aria-pressed="${mk.ans[i]===j}"><span class="lab">${it.tf?'':'ABCD'[j]}</span><span>${esc(o)}</span></button>`).join('')}</div></div>`;
+      ${mockQ(it,i)}</div>`;
   });
   $('#mkBox').innerHTML=h;
   document.querySelectorAll('#mkBox [data-q]').forEach(b=>b.onclick=()=>{
-    const i=+b.dataset.q,j=+b.dataset.j;mk.ans[i]=j;SFX.key&&SFX.key();
-    const card=$('#mq'+i);card.querySelectorAll('.opt').forEach((x,k)=>{x.classList.toggle('sel',k===j);x.setAttribute('aria-pressed',k===j)});
-    card.querySelector('.qsrc').textContent=`第 ${i+1} 題　● 已選`;
-    document.querySelector('#mkBox b').textContent=`已作答 ${mk.ans.filter(x=>x>=0).length} / ${mk.items.length}`;
-    mk.warned=false;$('#mkWarn').innerHTML='';
+    const i=+b.dataset.q,j=+b.dataset.j;if(mk.ans[i]>=0)return;mk.ans[i]=j;
+    const it=mk.items[i],r=it.o[j]===it.a;try{(r?SFX.ok:SFX.bad)()}catch(e){}
+    const y=window.scrollY;mockRender();window.scrollTo(0,y);
   });
   $('#mkSub').onclick=mockSubmit;
 }

@@ -1503,7 +1503,7 @@ function memEnd(win){
   const b2=$('#mBack2');if(b2)b2.onclick=memIntro;
 }
 
-/* ===== 模擬考（50 題、每題 2 分、全部點選作答；交卷後才公布答案）===== */
+/* ===== 模擬考（50 題、每題 2 分、全部點選作答；每題選完立即顯示對錯）===== */
 const MOCK_PLAN=[['一、選擇題','choice',10],['二、是非題','tf',6],['三、填填看','fill',10],['四、看圖回答','fig',10],['五、併式與應用題','word',8],['六、直式計算','vert',6]];
 const fmtN=x=>{const s=(Math.round(x*100)/100).toFixed(2);return s.replace(/\.?0+$/,'')};
 function numOpts(a){
@@ -1552,7 +1552,7 @@ function mockIntro(){
   $('#tab-mock').innerHTML=`<div class="card">
     <h2 style="margin:0;font-family:var(--kai);color:var(--orange)">模擬考</h2>
     <p class="hint">依期末考卷的大題順序出題：選擇、是非、填填看、看圖回答、併式與應用題、直式計算，預設 50 題、每題 2 分、滿分 100。全部點選作答。</p>
-    <p class="hint">作答時不會顯示對錯，按「交卷」才公布答案。範圍跟著上面的單元按鈕。${best?`　最佳成績：<b>${best.sc}</b> 分`:''}</p>
+    <p class="hint">每題選完會<b>立刻顯示對錯和正確答案</b>，全部寫完按「交卷」看總分。範圍跟著上面的單元按鈕。${best?`　最佳成績：<b>${best.sc}</b> 分`:''}</p>
     <div class="bar"><button class="btn primary" type="button" id="mkGo">開始考試</button></div></div>`;
   $('#mkGo').onclick=()=>{const secs=mockBuild();const n=secs.reduce((s,x)=>s+x.items.length,0);
     if(!n){toast('這個範圍沒有題目');return}
@@ -1561,23 +1561,23 @@ function mockIntro(){
 function mockRender(){
   let no=0;
   const h=mk.secs.map((sc,si)=>`<div class="card"><h3 style="margin:0 0 8px;font-family:var(--kai);color:var(--orange)">${esc(sc.name)}（${sc.items.length} 題）</h3>
-    ${sc.items.map((it,ii)=>{no++;const id=si+'-'+ii,my=mk.ans[id];
-      const res=mk.done?(my===it.a?'ok':'ng'):'';
+    ${sc.items.map((it,ii)=>{no++;const id=si+'-'+ii,my=mk.ans[id],rv=mk.done||my!==undefined;
+      const res=rv?(my===it.a?'ok':'ng'):'';
       return `<div class="mkq ${res}" data-id="${id}"><div class="qtext"><b>${no}.</b> ${esc(it.q)}</div>
         ${it.fig?`<div class="figbox">${figSVG(it.fig)}</div>`:''}
-        <div class="opts mko">${it.o.map((o,k)=>{let c='';if(mk.done){if(o===it.a)c=' good';else if(o===my)c=' bad'}else if(o===my)c=' sel';
-          return `<button class="opt${c}" type="button" data-o="${k}" ${mk.done?'disabled':''}><span class="lab">${it.tf?'':'ABCD'[k]}</span><span${/^[\d\s\/+\-×÷=.…]+$/.test(o)?' class="mono"':''}>${esc(o)}</span>${!mk.done&&o===my?'<span class="hint" style="margin-left:auto">● 已選</span>':''}${mk.done&&o===it.a?'<span style="margin-left:auto">✓ 正確答案</span>':''}${mk.done&&o===my&&o!==it.a?'<span style="margin-left:auto">✗ 你選的</span>':''}</button>`}).join('')}</div>
-        ${mk.done&&my!==it.a&&it.src.full?`<div class="hint">算式：${esc(it.src.full)}</div>`:''}
+        <div class="opts mko">${it.o.map((o,k)=>{let c='';if(rv){if(o===it.a)c=' good';else if(o===my)c=' bad'}else if(o===my)c=' sel';
+          return `<button class="opt${c}" type="button" data-o="${k}" ${rv?'disabled':''}><span class="lab">${it.tf?'':'ABCD'[k]}</span><span${/^[\d\s\/+\-×÷=.…]+$/.test(o)?' class="mono"':''}>${esc(o)}</span>${rv&&o===it.a?'<span style="margin-left:auto">✓ 正確答案</span>':''}${rv&&o===my&&o!==it.a?'<span style="margin-left:auto">✗ 你選的</span>':''}</button>`}).join('')}</div>
+        ${rv&&my!==it.a&&it.src.full?`<div class="hint">算式：${esc(it.src.full)}</div>`:''}
         ${mk.done&&!my?'<div class="hint" style="color:var(--bad)">這題沒有作答</div>':''}
       </div>`}).join('')}</div>`).join('');
   const cnt=Object.keys(mk.ans).length;
-  $('#tab-mock').innerHTML=(mk.done?mockSummary():`<div class="card mkbar"><b>已作答 ${cnt} / ${mk.n}</b><span class="hint">作答中不顯示對錯</span></div>`)+h+
+  $('#tab-mock').innerHTML=(mk.done?mockSummary():`<div class="card mkbar"><b>已作答 ${cnt} / ${mk.n}</b><span class="hint">選完立刻顯示對錯</span></div>`)+h+
     (mk.done?`<div class="bar" style="justify-content:center"><button class="btn primary" type="button" id="mkAgain">再考一次</button></div>`:
      `<div class="card">${mk.warned&&cnt<mk.n?`<div class="fb n">還有 ${mk.n-cnt} 題沒寫。確定要交卷的話，再按一次「交卷」。</div>`:''}
       <div class="bar" style="justify-content:center"><button class="btn primary" type="button" id="mkSub">交卷</button></div></div>`);
   if(!mk.done){
     document.querySelectorAll('#tab-mock .mkq').forEach(q=>q.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
-      const id=q.dataset.id,[si,ii]=id.split('-').map(Number);mk.ans[id]=mk.secs[si].items[ii].o[+b.dataset.o];SFX.key();
+      const id=q.dataset.id,[si,ii]=id.split('-').map(Number);if(mk.ans[id]!==undefined)return;const it=mk.secs[si].items[ii];mk.ans[id]=it.o[+b.dataset.o];try{(mk.ans[id]===it.a?SFX.ok:SFX.bad)()}catch(e){}
       const y=window.scrollY;mockRender();window.scrollTo(0,y)}));
     $('#mkSub').onclick=()=>{const c=Object.keys(mk.ans).length;
       if(c<mk.n&&!mk.warned){mk.warned=true;const y=window.scrollY;mockRender();window.scrollTo(0,y);return}

@@ -1432,7 +1432,7 @@ function litIntro(){
   };
 }
 
-/* ===== 模擬考：交卷後才公布答案和分數 ===== */
+/* ===== 模擬考：每題選完立即顯示對錯，交卷後算總分 ===== */
 let ek=null;
 const EX_TF=10,EX_MC=10,EX_HI=8;
 function examBuild(){
@@ -1448,7 +1448,7 @@ function examIntro(){
   const best=load('hw6nf-exam-best',null);
   $('#examArea').innerHTML=`<div class="qcard">
    <p class="qask">模擬考的題型和期末考卷一樣：<b>是非題 ${EX_TF} 題（每題 3 分）、選擇題 ${EX_MC} 題（每題 3 分）、圖表與素養題 ${EX_HI} 題（每題 5 分），滿分 100 分</b>。</p>
-   <p class="hint">模擬考<b>不會馬上公布答案</b>，整份寫完按「交卷」才會出現分數和詳解，中途可以回頭改答案。題目從整個期末考範圍（單元三＋單元四）隨機抽出，上面的課次按鈕這一關不作用。</p>
+   <p class="hint">每題選完會<b>立刻顯示對錯、正確答案和詳解</b>，選了就不能再改；整份寫完按「交卷」看總分。題目從整個期末考範圍（單元三＋單元四）隨機抽出，上面的課次按鈕這一關不作用。</p>
    ${best!=null?`<p class="hint">這台裝置最高分：<b>${best} 分</b></p>`:''}
    <button class="btn primary" id="eGo">開始模擬考</button></div>`;
   $('#eGo').onclick=examStart;
@@ -1485,11 +1485,23 @@ function examRender(){
   $('#eQuit').onclick=()=>{if(ek&&ek.timer)clearInterval(ek.timer);ek=null;examIntro()};
   examHud();
 }
+function examReveal(i){
+  ek.rv=ek.rv||{};if(ek.rv[i])return;ek.rv[i]=true;
+  const it=ek.items[i],q=it.q,k=(i in ek.ans)?ek.ans[i]:-1,right=k===q.a;
+  document.querySelectorAll(`#eq${i} .opt`).forEach(b=>{b.disabled=true;const j=+b.dataset.k;
+    if(j===q.a){b.classList.add('ok');b.insertAdjacentHTML('beforeend','<span class="mark">正解</span>')}
+    else if(j===k){b.classList.add('bad');b.insertAdjacentHTML('beforeend','<span class="mark">你選的</span>')}});
+  const card=document.getElementById('eq'+i),fb=document.createElement('div');
+  fb.className='fb '+(right?'ok':'bad');
+  fb.innerHTML=`<b>${right?`答對，得 ${it.pt} 分`:(k<0?'沒有作答，正確答案是 ':'答錯了，正確答案是 ')+(right?'':esc(ansTxt(q)))}</b>${q.e?'<br>'+esc(q.e):''}${q.s?`<span class="src">出處：${esc(q.s)}</span>`:''}`;
+  card.appendChild(fb);
+}
 function examPick(i,k){
-  if(!ek||ek.done)return;
-  ek.ans[i]=k;SFX.tick&&SFX.tick();
+  if(!ek||ek.done||(i in ek.ans))return;
+  ek.ans[i]=k;
+  try{(k===ek.items[i].q.a?SFX.ok:SFX.bad)()}catch(e){}
   document.querySelectorAll(`#eq${i} .opt`).forEach(b=>b.setAttribute('aria-pressed',+b.dataset.k===k));
-  examHud();
+  examReveal(i);examHud();
 }
 function examSubmit(){
   if(!ek||ek.done)return;
@@ -1507,13 +1519,7 @@ function examSubmit(){
   ek.items.forEach((it,i)=>{
     const q=it.q,k=(i in ek.ans)?ek.ans[i]:-1,right=k===q.a;
     if(right){score+=it.pt;ok++}else addWrong('模擬考',q.q,ansTxt(q),q.s||'',q.g);
-    document.querySelectorAll(`#eq${i} .opt`).forEach(b=>{b.disabled=true;const j=+b.dataset.k;
-      if(j===q.a){b.classList.add('ok');b.insertAdjacentHTML('beforeend','<span class="mark">正解</span>')}
-      else if(j===k){b.classList.add('bad');b.insertAdjacentHTML('beforeend','<span class="mark">你選的</span>')}});
-    const card=document.getElementById('eq'+i),fb=document.createElement('div');
-    fb.className='fb '+(right?'ok':'bad');
-    fb.innerHTML=`<b>${right?`答對，得 ${it.pt} 分`:(k<0?'沒有作答，正確答案是 ':'答錯了，正確答案是 ')+(right?'':esc(ansTxt(q)))}</b>${q.e?'<br>'+esc(q.e):''}${q.s?`<span class="src">出處：${esc(q.s)}</span>`:''}`;
-    card.appendChild(fb);
+    examReveal(i);
   });
   const t=Math.floor((Date.now()-ek.t0)/1000),n=ek.items.length;
   const best=load('hw6nf-exam-best',null),nb=(best==null||score>best);
