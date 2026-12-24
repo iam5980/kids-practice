@@ -1732,6 +1732,15 @@ var TVOCAB = {
 AppCore.injectCSS(); KidKit.injectCSS();
 (function () { var st = document.createElement("style"); st.textContent = ".hs-word{padding:12px 14px;margin:8px 0}.hs-wtop{font-size:1.15em}.hs-zh{color:#fbbf24;font-weight:700;margin-left:4px}.hs-word .explain{margin:6px 0;opacity:.95}.hs-sent{font-style:italic;opacity:.9}.hs-sent u{text-decoration-thickness:2px}"; document.head.appendChild(st); })();
 /* Key-point cards shown before each lesson */
+/* Your Town Project corrections (teacher-marked, 2026-12-24) */
+BANK = BANK.concat([
+  {L:"P2",ty:"fix",s:"First go straight on the Ray Road.",wrong:"the",a:"(no word)",w:["a","an"],exp:"Street and road names have no \"the\": go straight on Ray Road."},
+  {L:"P2",ty:"fix",s:"In my town, there is an 85°C café, PX Mart and a school.",wrong:"PX",a:"a PX",w:["an PX","the PX"],exp:"Put a / an before EVERY place: an 85°C café, a PX Mart, a school."},
+  {L:"P2",ty:"fix",s:"There is a 7-Eleven, a school, McDonald's.",wrong:"McDonald's",a:"and a McDonald's",w:["a McDonald's","an McDonald's"],exp:"Before the last place, add \"and a\": …, a school and a McDonald's."},
+  {L:"P2",ty:"fix",s:"You can play the video gane.",wrong:"gane",a:"game",w:["gaem","gam"],exp:"Spelling: g-a-m-e."},
+  {L:"P2",ty:"scramble",q:"Give directions. Build the sentence.",a:"Go straight. Turn left on Judith Road and you will see it on your right.",extra:["the"]},
+  {L:"P2",ty:"mc",q:"Which direction sentence is correct?",a:"Turn left on Ryan Road.",w:["Left on Ryan Road.","Turn left on the Ryan Road."],exp:"Start with the verb Turn; no \"the\" before a road name."}
+]);
 var NOTES = {
   P2: [
     "<b>Places in town:</b> bakery, drugstore, movie theater, museum, police station, fire station, hospital, library, stadium, office, restaurant.",
