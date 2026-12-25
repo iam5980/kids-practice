@@ -1570,10 +1570,12 @@ var LESSONS = [
   {id: "JV", name: "Juan Verdades", icon: "🍎", boss: "Bet Bandit"},
   {id: "UN", name: "The Universe", icon: "🌌", boss: "Black Hole Beast"},
   {id: "VN", name: "Viva New Jersey", icon: "🐕", boss: "Blackout Hound"},
-  {id: "CH", name: "⭐ Challenge", icon: "⭐", boss: "Story Sphinx"}
+  {id: "CH", name: "⭐ Challenge", icon: "⭐", boss: "Story Sphinx"},
+  {id: "MY", name: "🎯 My Mistakes", icon: "🎯", boss: "Mistake Mender"}
 ];
 var VOCAB = {
   CH: [],
+  MY: [],
   HA: [
     ["hatchet", "a small axe with a short handle"],
     ["quills", "the long, sharp, stiff needles on a porcupine"],
@@ -1992,7 +1994,17 @@ BANK = BANK.concat([
   {"L": "CH", "ty": "open", "q": "Compare Brian and Juan. Both faced a hard problem. How did each one solve it?", "a": "Brian stopped feeling sorry for himself and worked hard until he made fire. Juan could not lie, so he told the truth with a riddle and was rewarded.", "points": [["brian", "fire", "self-pity", "sorry"], ["juan", "truth", "honest", "riddle"]], "need": 2},
   {"L": "CH", "ty": "open", "q": "Why was Juan distressed when Araceli asked for the apples? What made him decide to pick them?", "a": "He knew he couldn't give her the apples without don Ignacio's permission, but he had fallen in love with her.", "points": [["permission", "don ignacio"], ["love", "fallen in love"]], "need": 2}
 ]);
+/* My Mistakes: Howard worksheet p.1–2 (2026-12-25) */
+BANK = BANK.concat([  {"L": "MY", "ty": "mc", "q": "Which spelling is correct? (to grow well, be very healthy)", "a": "flourish", "w": ["flourich", "flurish"], "exp": "f-l-o-u-r-i-s-h. It ends in -ish, like \"fish\"."},
+  {"L": "MY", "ty": "open", "q": "Explain in your own words what the bet between the two men was.", "a": "Don Arturo bet that he could make Juan tell a lie within two weeks. Each man bet his ranch, so the loser would give his ranch to the other.", "points": [["lie", "lied"], ["ranch", "ranches"], ["two weeks", "2 weeks"]], "need": 3, "exp": "Three key details: make Juan tell a LIE + within TWO WEEKS + each man bet his RANCH. Grammar: \"he could MAKE Juan tell a lie\" (could + base verb)."},
+  {"L": "MY", "ty": "mc", "q": "Complete the sentence: Don Arturo bet that he could ___ within two weeks.", "a": "make Juan tell a lie", "w": ["made Juan to lie", "make Juan lie to him for a year"], "exp": "could + base verb: could make (not could made)."},
+  {"L": "MY", "ty": "scramble", "q": "Copy from p.428: Why did don Arturo not believe don Ignacio?", "a": "There was never an employee who didn't lie to his boss.", "extra": ["employees"]},
+  {"L": "MY", "ty": "fill", "t": "Araceli's plan worked, but she was also ___ with him.", "a": "falling in love", "w": ["planning a plan", "getting angry"], "exp": "The surprise: Juan fell in love with Araceli, AND Araceli fell in love with Juan too."},
+  {"L": "MY", "ty": "fill", "t": "Araceli said that she wanted all the apples from ___.", "a": "el manzano real", "w": ["the market", "her father's ranch"], "exp": "el manzano real = the royal apple tree, don Ignacio's favorite tree."},
+  {"L": "MY", "ty": "open", "q": "Why was Juan Verdades distressed?", "a": "He was distressed because he couldn't give Araceli the apples without telling don Ignacio, and he could not lie.", "points": [["apples", "fulfill", "wish", "give"], ["lie", "lying", "ignacio", "truth"]], "need": 2, "exp": "Two parts: he wanted to give Araceli the apples, BUT then he must face don Ignacio, and he never lies."}
+]);
 var NOTES = {
+  MY: ["🎯 My Mistakes: questions Howard missed on the Reading Final Review Worksheet (p.1–2).", "<b>The bet:</b> make Juan tell a LIE · within TWO WEEKS · each man bet his RANCH.", "<b>The surprise:</b> Araceli planned to make Juan fall in love — but she fell in love with him too.", "<b>The problem:</b> Araceli asked for all the apples of el manzano real; Juan could not lie to don Ignacio, so he was distressed.", "<b>Spelling / copying:</b> flourish · \"There was never an employee who didn't lie to his boss.\""],
   CH: ["⭐ Challenge questions: inference, word meaning in context, author's craft and theme from Hatchet and Juan Verdades.", "Tip: look for the clue words in the sentence to work out what a word means."],
   HA: [
     "<b>Hatchet</b> by Gary Paulsen — <b>realistic fiction</b> (it could really happen, but Brian is not a real boy).",

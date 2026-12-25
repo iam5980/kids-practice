@@ -1569,10 +1569,12 @@ var LESSONS = [
   {id: "R", name: "Minerals and Rocks", icon: "🪨", boss: "Rock Golem"},
   {id: "S", name: "Soil", icon: "🌱", boss: "Mud Muncher"},
   {id: "F", name: "Resources from the Past", icon: "🦴", boss: "Fossil Phantom"},
-  {id: "CH", name: "⭐ Challenge", icon: "⭐", boss: "Brain Titan"}
+  {id: "CH", name: "⭐ Challenge", icon: "⭐", boss: "Brain Titan"},
+  {id: "MY", name: "🎯 My Mistakes", icon: "🎯", boss: "Mistake Mender"}
 ];
 var VOCAB = {
   CH: [],
+  MY: [],
   W: [
     ["flood", "an overflow of water onto land that is normally dry"],
     ["tornado", "a column of spinning wind that moves across the ground in a narrow path"],
@@ -1993,7 +1995,24 @@ BANK = BANK.concat([
   {"L": "CH", "ty": "open", "q": "How are tornadoes and hurricanes different? Give two differences.", "a": "Hurricanes are much bigger and last longer than tornadoes. Hurricanes form over warm oceans, but tornadoes form from thunderstorms over land.", "points": [["bigger", "larger"], ["longer", "last"], ["ocean", "oceans", "thunderstorm"]], "need": 2},
   {"L": "CH", "ty": "open", "q": "Should scientists keep developing new ways to use renewable energy? Give two reasons.", "a": "Yes. Fossil fuels are nonrenewable and will run out, and burning them causes pollution. Sun and wind can be replaced quickly.", "points": [["nonrenewable", "run out", "replace"], ["pollution", "acid rain"], ["sun", "solar", "wind", "water"]], "need": 2}
 ]);
+/* My Mistakes: Howard worksheet p.1–2 (2026-12-25) */
+BANK = BANK.concat([  {"L": "MY", "ty": "mc", "q": "Granite is which kind of rock?", "a": "igneous", "w": ["metamorphic", "sedimentary"], "exp": "Granite forms when magma cools slowly deep underground, so it is IGNEOUS. Tip: gneiss STARTS as granite — gneiss is metamorphic, granite is not."},
+  {"L": "MY", "ty": "mc", "q": "Which two rocks are igneous?", "a": "obsidian and granite", "w": ["gneiss and marble", "limestone and onyx"], "exp": "Igneous = cooled magma or lava: obsidian (cooled fast, glassy) and granite (cooled slowly, speckled)."},
+  {"L": "MY", "ty": "mc", "q": "Which rock is metamorphic?", "a": "marble", "w": ["granite", "obsidian"], "exp": "Marble forms when heat and pressure change limestone. Granite and obsidian are igneous."},
+  {"L": "MY", "ty": "open", "q": "What features help you identify igneous rocks?", "a": "Speckles or grains (crystals) help me identify igneous rock.", "points": [["speckles", "speckle", "grains", "grain", "crystals", "crystal", "glassy"]], "exp": "Look for speckles / mineral grains (crystals). Obsidian has no grains because it cooled fast and looks like glass."},
+  {"L": "MY", "ty": "mc", "q": "A rock has many small speckles of mineral grains. It is probably…", "a": "igneous", "w": ["sedimentary", "a fossil"], "exp": "Speckles (grains, crystals) are a clue for igneous rock. Layers are the clue for sedimentary rock."},
+  {"L": "MY", "ty": "open", "q": "What is the texture and permeability of clay soil?", "a": "Clay soil has a fine texture and low permeability.", "points": [["fine", "smooth", "small"], ["low"]], "need": 2, "exp": "Clay = tiny particles → FINE (smooth) texture → tiny pore spaces → water passes slowly → LOW permeability. Texture is fine or coarse, not high or low."},
+  {"L": "MY", "ty": "mc", "q": "Clay soil has ___ texture and ___ permeability.", "a": "fine … low", "w": ["coarse … high", "fine … high"], "exp": "Clay: small particles, fine texture, water moves slowly (low permeability)."},
+  {"L": "MY", "ty": "open", "q": "How are texture and pore spaces related?", "a": "The coarser the texture, the larger the pore spaces.", "points": [["coarser", "coarse", "bigger particles", "larger particles"], ["larger", "bigger"]], "need": 2, "exp": "Big pieces (coarse) leave big gaps between them (large pore spaces). Small pieces (fine) leave small gaps."},
+  {"L": "MY", "ty": "mc", "q": "Soil with a coarse texture has…", "a": "large pore spaces", "w": ["no pore spaces", "very small pore spaces"], "exp": "Coarse = big particles = big gaps = large pore spaces."},
+  {"L": "MY", "ty": "open", "q": "How is hardness tested?", "a": "Different objects are used to scratch the rock.", "points": [["scratch", "scratched", "scratching"]], "exp": "HARDNESS = scratch test (fingernail, coin, nail…). The white-tile test is STREAK, not hardness."},
+  {"L": "MY", "ty": "mc", "q": "Which one is a HARDNESS test?", "a": "Scratch the mineral with a fingernail, a coin or a nail.", "w": ["Rub the mineral on a white tile to see the color of its powder.", "Shine a light on the mineral to see how it reflects."], "exp": "Scratch = hardness. Powder on a tile = streak. Light = luster."},
+  {"L": "MY", "ty": "mc", "q": "Rubbing a mineral on a white tile shows its…", "a": "streak", "w": ["hardness", "luster"], "exp": "Streak = the color of the powder a mineral leaves on a white tile."},
+  {"L": "MY", "ty": "open", "q": "Why is sandy soil poor for growing plants?", "a": "Sandy soil is poor for growing plants because it has high permeability and low nutrients.", "points": [["high permeability", "water passes", "drains", "permeability"], ["nutrients", "nutrient"]], "need": 2, "exp": "Sand = big particles = COARSE texture = water runs right through (high permeability) and few nutrients stay for plants."},
+  {"L": "MY", "ty": "mc", "q": "Sandy soil has ___ texture.", "a": "coarse", "w": ["fine", "smooth"], "exp": "Sand has large particles, so its texture is coarse. Clay is the fine one."}
+]);
 var NOTES = {
+  MY: ["🎯 My Mistakes: questions Howard missed on the Final Review Worksheet (p.1–2).", "<b>Rock types:</b> Igneous = cooled magma/lava (granite, obsidian). Sedimentary = layers pressed together (limestone). Metamorphic = changed by heat + pressure (gneiss, marble).", "<b>Igneous clue:</b> speckles / grains (crystals). <b>Sedimentary clue:</b> layers.", "<b>Soil:</b> Clay = fine texture, small pore spaces, LOW permeability. Sand = coarse texture, large pore spaces, HIGH permeability, few nutrients.", "<b>Tests:</b> Hardness = scratch. Streak = powder color on a white tile. Luster = how light reflects."],
   CH: ["⭐ Challenge questions: harder thinking questions, all from the textbook — compare, infer, explain why.", "Tip: read every answer choice. The best answer must be true AND answer the question."],
   W: [
     "<b>Changes Caused by the Weather:</b> some weather changes Earth's surface very quickly.",
