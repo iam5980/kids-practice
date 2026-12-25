@@ -1568,9 +1568,11 @@ var LESSONS = [
   {id: "W", name: "Changes Caused by the Weather", icon: "🌪️", boss: "Storm Spinner"},
   {id: "R", name: "Minerals and Rocks", icon: "🪨", boss: "Rock Golem"},
   {id: "S", name: "Soil", icon: "🌱", boss: "Mud Muncher"},
-  {id: "F", name: "Resources from the Past", icon: "🦴", boss: "Fossil Phantom"}
+  {id: "F", name: "Resources from the Past", icon: "🦴", boss: "Fossil Phantom"},
+  {id: "CH", name: "⭐ Challenge", icon: "⭐", boss: "Brain Titan"}
 ];
 var VOCAB = {
+  CH: [],
   W: [
     ["flood", "an overflow of water onto land that is normally dry"],
     ["tornado", "a column of spinning wind that moves across the ground in a narrow path"],
@@ -1948,7 +1950,51 @@ BANK = BANK.concat([
   {L:"F",ty:"fill",t:"Renewable energy includes solar energy, energy from ___ water and air, nuclear energy, and heat energy from beneath Earth's crust.",a:"moving",w:["frozen","still"]},
   {L:"S",ty:"open",q:"What do you think pedologists, scientists who study soil, can learn by picking up a handful of soil?",a:"I think they can learn about the color, texture and permeability of the soil.",points:[["color","colour"],["texture"],["permeability","water","pore"]],need:2}
 ]);
+/* Challenge questions (harder, textbook content only) 2026-12-25 */
+BANK = BANK.concat([
+  {"L": "CH", "ty": "mc", "q": "Obsidian and basalt both formed from lava. Why does obsidian have no mineral grains at all?", "a": "It cooled so quickly that no grains could form.", "w": ["It cooled slowly deep underground.", "It was pressed together in layers."]},
+  {"L": "CH", "ty": "mc", "q": "A rock has colorful bands. It started out as granite. Which rock is it, and how did it form?", "a": "gneiss — heat and pressure changed the granite", "w": ["marble — limestone was pressed into layers", "basalt — lava cooled quickly"]},
+  {"L": "CH", "ty": "mc", "q": "Marble forms from ___, and quartzite forms from ___.", "a": "limestone … sandstone", "w": ["sandstone … limestone", "granite … shale"]},
+  {"L": "CH", "ty": "mc", "q": "A mineral can scratch gypsum, but a diamond can scratch it. What do you know about its hardness?", "a": "It is harder than gypsum but softer than diamond.", "w": ["It is softer than gypsum.", "It is harder than diamond."]},
+  {"L": "CH", "ty": "mc", "q": "Quartz can be many different colors. What does this tell a scientist?", "a": "Color alone cannot identify a mineral, so other properties must be tested.", "w": ["Quartz is not a real mineral.", "Color is the best way to identify quartz."]},
+  {"L": "CH", "ty": "mc", "q": "A cliff has three layers of sedimentary rock: top, middle and bottom. Which layer is the oldest, and why?", "a": "the bottom layer, because it was laid down first", "w": ["the top layer, because it is the hardest", "the middle layer, because it has the most fossils"]},
+  {"L": "CH", "ty": "mc", "q": "Why are you more likely to find a fossil in sedimentary rock than in metamorphic rock?", "a": "Sedimentary rock forms in layers that bury living things; heat and pressure in metamorphic rock usually destroy fossils.", "w": ["Metamorphic rock is too soft to hold fossils.", "Fossils only form in rocks made from lava."]},
+  {"L": "CH", "ty": "mc", "q": "Fern fossils have been found in Antarctica. What can scientists infer?", "a": "Antarctica was once much warmer.", "w": ["Ferns can grow in ice today.", "Antarctica was always covered by ocean."]},
+  {"L": "CH", "ty": "mc", "q": "A fish fossil is found high on a mountain. What does this tell you?", "a": "Water once covered that land.", "w": ["Fish used to live on mountains.", "The fossil was made last year."]},
+  {"L": "CH", "ty": "mc", "q": "You press a seashell into clay and take it out. Then you fill the hollow with plaster. The hollow is a ___ and the plaster shell is a ___.", "a": "mold … cast", "w": ["cast … mold", "imprint … amber"]},
+  {"L": "CH", "ty": "mc", "q": "Which of these is NOT a fossil?", "a": "a rock with colorful bands made by heat and pressure", "w": ["an insect trapped in amber", "wood that has been petrified"]},
+  {"L": "CH", "ty": "mc", "q": "One liter of natural gas takes millions of years to form. Why does this make it a nonrenewable resource?", "a": "We use it much faster than nature can replace it.", "w": ["It can be used again and again.", "It is made by the wind."]},
+  {"L": "CH", "ty": "mc", "q": "In 2007, about 8% of U.S. energy for electricity came from renewable resources. What does this tell you?", "a": "Most electricity still came from nonrenewable resources such as fossil fuels.", "w": ["Most electricity came from the sun and wind.", "Fossil fuels were not used at all."]},
+  {"L": "CH", "ty": "mc", "q": "Soil A: 35 mL of water poured in, 28 mL dripped out. Soil B: 35 mL poured in, 12 mL dripped out. Which soil has LOWER permeability?", "a": "Soil B, because it held 23 mL of water", "w": ["Soil A, because more water dripped out", "Both soils are the same"]},
+  {"L": "CH", "ty": "mc", "q": "Why do steep slopes often have thin soils, while flatlands have thicker soils?", "a": "Soil on steep slopes erodes quickly, but soil can build up on flat land.", "w": ["Steep slopes get no rain.", "Flatlands have no bedrock under them."]},
+  {"L": "CH", "ty": "mc", "q": "A desert plant grows poorly in clay soil. What is the best explanation?", "a": "Clay holds water too long, but desert plants need soil that drains quickly.", "w": ["Clay soil has too many large pore spaces.", "Clay soil has no minerals at all."]},
+  {"L": "CH", "ty": "mc", "q": "In sandy soil, minerals can be carried away. Why?", "a": "Water passes through sand so fast that it carries minerals below the reach of plant roots.", "w": ["Sand has no pore spaces.", "Sand holds water for a very long time."]},
+  {"L": "CH", "ty": "mc", "q": "Which statement about subsoil and topsoil is correct?", "a": "Topsoil is darker and has more humus than subsoil.", "w": ["Subsoil is darker and softer than topsoil.", "Topsoil is made only of bedrock."]},
+  {"L": "CH", "ty": "mc", "q": "A field is plowed just before a heavy rainstorm. What will most likely happen?", "a": "The rain will wash the loose soil away.", "w": ["The soil will turn into bedrock.", "Nothing, because rain cannot move soil."]},
+  {"L": "CH", "ty": "mc", "q": "Why do some cities flood even when no river is nearby?", "a": "Water drains cannot carry the rain away fast enough.", "w": ["Cities are built on sand.", "Tornadoes bring the water."]},
+  {"L": "CH", "ty": "mc", "q": "Floods destroy property. How can a flood also help nature?", "a": "It leaves new soil with nutrients that help plants grow.", "w": ["It removes all the soil.", "It stops plants from growing for 100 years."]},
+  {"L": "CH", "ty": "mc", "q": "Each of the following changes Earth's surface quickly EXCEPT…", "a": "weathering", "w": ["a landslide", "an avalanche"]},
+  {"L": "CH", "ty": "mc", "q": "A tornado can cause all of the following EXCEPT…", "a": "formation of moraines", "w": ["destroyed houses", "uprooted trees"]},
+  {"L": "CH", "ty": "mc", "q": "Scientists are finding that hurricanes are becoming more common. One reason is…", "a": "higher temperatures", "w": ["more earthquakes", "fewer clouds"]},
+  {"L": "CH", "ty": "mc", "q": "Why might it be risky to build a town on a soft hillside?", "a": "Heavy rain and gravity can cause a landslide onto the town.", "w": ["Hillsides never get rain.", "Tornadoes only form on hills."]},
+  {"L": "CH", "ty": "tf", "q": "Basalt has small mineral grains because it cooled more slowly than obsidian.", "a": true},
+  {"L": "CH", "ty": "tf", "q": "Marble has colorful bands like gneiss.", "a": false},
+  {"L": "CH", "ty": "tf", "q": "The rock cycle takes millions of years.", "a": true},
+  {"L": "CH", "ty": "tf", "q": "Any soil can thicken over time if it is left alone.", "a": true},
+  {"L": "CH", "ty": "tf", "q": "The eye of a hurricane is an area of very high pressure.", "a": false},
+  {"L": "CH", "ty": "tf", "q": "Tornadoes move across the ground in a wide path.", "a": false},
+  {"L": "CH", "ty": "tf", "q": "Polluted air from burning fossil fuels may cause acid rain.", "a": true},
+  {"L": "CH", "ty": "tf", "q": "Most of Earth's changes happen very quickly.", "a": false},
+  {"L": "CH", "ty": "order", "q": "Put the rock cycle in order, starting with granite.", "items": ["Granite is weathered and eroded into sediment.", "The sediment is pressed and cemented into sandstone.", "Heat and pressure change the sandstone into quartzite.", "The rock melts into magma, which cools into new igneous rock."]},
+  {"L": "CH", "ty": "order", "q": "How does coal form? Put the steps in order.", "items": ["Plants die and sink to the bottom of a swamp.", "Layers of mud and sand bury the plants.", "Heat and pressure slowly turn them into soft coal.", "More heat and pressure turn soft coal into hard coal."]},
+  {"L": "CH", "ty": "open", "q": "Explain how a granite mountain could one day become part of a sandstone layer. Use the words weathering and sediment.", "a": "Weathering breaks the granite into small pieces of sediment. Wind and water carry the sediment and lay it down in layers, and the layers are pressed and cemented into sandstone.", "points": [["weather", "weathering", "weathered"], ["sediment", "sediments"], ["press", "pressed", "cemented", "layer", "layers"]], "need": 2},
+  {"L": "CH", "ty": "open", "q": "Two soils have the same color. How could you test which one has higher permeability? What result would you expect for sand?", "a": "Pour the same amount of water into each soil and measure how much drips out. Sand lets water pass through quickly, so more water drips out.", "points": [["pour", "water"], ["measure", "drip", "drips out"], ["sand", "quick", "quickly", "fast"]], "need": 2},
+  {"L": "CH", "ty": "open", "q": "A fossil of a warm-climate plant is found in a cold tundra. What can you infer, and why?", "a": "The climate has gotten colder. The plant could only grow there when the land was warm long ago.", "points": [["colder", "cold"], ["warm", "warmer"], ["long ago", "climate changed", "changed"]], "need": 2},
+  {"L": "CH", "ty": "open", "q": "How are tornadoes and hurricanes different? Give two differences.", "a": "Hurricanes are much bigger and last longer than tornadoes. Hurricanes form over warm oceans, but tornadoes form from thunderstorms over land.", "points": [["bigger", "larger"], ["longer", "last"], ["ocean", "oceans", "thunderstorm"]], "need": 2},
+  {"L": "CH", "ty": "open", "q": "Should scientists keep developing new ways to use renewable energy? Give two reasons.", "a": "Yes. Fossil fuels are nonrenewable and will run out, and burning them causes pollution. Sun and wind can be replaced quickly.", "points": [["nonrenewable", "run out", "replace"], ["pollution", "acid rain"], ["sun", "solar", "wind", "water"]], "need": 2}
+]);
 var NOTES = {
+  CH: ["⭐ Challenge questions: harder thinking questions, all from the textbook — compare, infer, explain why.", "Tip: read every answer choice. The best answer must be true AND answer the question."],
   W: [
     "<b>Changes Caused by the Weather:</b> some weather changes Earth's surface very quickly.",
     "<b>Flood:</b> heavy rain makes rivers overflow — water carries soil away and covers land.",

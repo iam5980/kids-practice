@@ -1569,9 +1569,11 @@ var LESSONS = [
   {id: "HA", name: "Hatchet", icon: "🪓", boss: "Porcupine Prowler"},
   {id: "JV", name: "Juan Verdades", icon: "🍎", boss: "Bet Bandit"},
   {id: "UN", name: "The Universe", icon: "🌌", boss: "Black Hole Beast"},
-  {id: "VN", name: "Viva New Jersey", icon: "🐕", boss: "Blackout Hound"}
+  {id: "VN", name: "Viva New Jersey", icon: "🐕", boss: "Blackout Hound"},
+  {id: "CH", name: "⭐ Challenge", icon: "⭐", boss: "Story Sphinx"}
 ];
 var VOCAB = {
+  CH: [],
   HA: [
     ["hatchet", "a small axe with a short handle"],
     ["quills", "the long, sharp, stiff needles on a porcupine"],
@@ -1963,7 +1965,35 @@ BANK = BANK.concat([
   {"L": "HA", "ty": "mc", "q": "What was the most important rule of survival?", "a": "Feeling sorry for yourself didn't achieve anything.", "w": ["He had to reposition his nest to get a fire.", "It was now more of a resting doze where small sounds could wake him."]},
   {"L": "HA", "ty": "mc", "q": "What changed about Brian's sleep patterns?", "a": "It was now more of a resting doze where small sounds could wake him.", "w": ["Feeling sorry for yourself didn't achieve anything.", "He had to reposition his nest to get a fire."]}
 ]);
+/* Challenge questions (harder, textbook content only) 2026-12-25 */
+BANK = BANK.concat([
+  {"L": "CH", "ty": "mc", "q": "Why does Gary Paulsen tell Brian's fire-making slowly, almost minute by minute?", "a": "to show how hard and painstaking the work was", "w": ["to make the story shorter", "because Brian made fire on his first try"]},
+  {"L": "CH", "ty": "mc", "q": "\"His fingers gingerly touched a group of needles in his calf.\" What does gingerly mean?", "a": "carefully and gently, because it hurt", "w": ["quickly and roughly", "happily and proudly"]},
+  {"L": "CH", "ty": "mc", "q": "\"The birches stood there for a full half-minute before they registered on his mind.\" This means Brian…", "a": "suddenly noticed the birches and understood they could help", "w": ["wrote the birches in a notebook", "forgot about the birches"]},
+  {"L": "CH", "ty": "mc", "q": "\"Some sparks found fuel and grew, smoldered and caused the bark to take on a red glow.\" Smoldered means…", "a": "burned slowly with a glow but no big flame", "w": ["went out completely", "exploded with a loud bang"]},
+  {"L": "CH", "ty": "mc", "q": "Why didn't the grass and twigs catch the sparks?", "a": "They were not fine and fluffy enough to catch a spark.", "w": ["They were too wet from the lake.", "Brian used the wrong rock."]},
+  {"L": "CH", "ty": "mc", "q": "Brian blew on the red glow and it went out. What did he learn?", "a": "A fire needs air, but blowing too hard can blow the glow out.", "w": ["Fire does not need oxygen.", "Birchbark cannot burn."]},
+  {"L": "CH", "ty": "mc", "q": "How did the porcupine attack turn out to help Brian?", "a": "When he threw the hatchet at the porcupine, it hit the rock and made sparks.", "w": ["The porcupine showed him where to find food.", "The porcupine's quills were good tinder."]},
+  {"L": "CH", "ty": "mc", "q": "Which detail best shows that Hatchet is realistic fiction?", "a": "Everything that happens to Brian could happen to a real person.", "w": ["Brian talks to animals.", "The story was passed down for generations."]},
+  {"L": "CH", "ty": "mc", "q": "What did the dream about his father and Terry help Brian understand?", "a": "that the hatchet could help him make fire", "w": ["that he should walk home", "that the porcupine was his friend"]},
+  {"L": "CH", "ty": "mc", "q": "Why was the hatchet so important to Brian's survival?", "a": "It was his only tool, and it could make sparks for fire.", "w": ["It could call for help.", "It kept the mosquitoes away."]},
+  {"L": "CH", "ty": "mc", "q": "Juan Verdades is a folk tale. Which statement explains why?", "a": "It has no known author and was told from one generation to the next.", "w": ["It is a true story about Joe Hayes.", "It takes place in the future."]},
+  {"L": "CH", "ty": "mc", "q": "Why did don Arturo say his men were whitewashing the walls of his house?", "a": "so his family could stay at don Ignacio's ranch near Juan", "w": ["because his house was falling down", "so he could sell his ranch"]},
+  {"L": "CH", "ty": "mc", "q": "\"Don Arturo ran gleefully to tell don Ignacio what had happened.\" How did don Arturo feel?", "a": "very happy, because he thought he had won the bet", "w": ["very sad, because he lost his ranch", "angry at his daughter"]},
+  {"L": "CH", "ty": "mc", "q": "\"Don Ignacio was still vigorously shaking Juan's hand.\" What does this show about don Ignacio?", "a": "He was very pleased and proud of Juan.", "w": ["He was angry and wanted Juan to leave.", "He was too tired to stand."]},
+  {"L": "CH", "ty": "mc", "q": "Why did Juan tell don Ignacio the truth with a riddle about \"the fool\" instead of saying it plainly?", "a": "He could tell the truth and show he was ashamed at the same time.", "w": ["He wanted to trick don Ignacio.", "He forgot what had happened."]},
+  {"L": "CH", "ty": "mc", "q": "Araceli's plan worked, but something unexpected happened. What was it?", "a": "Araceli fell in love with Juan too.", "w": ["Juan told a lie.", "Don Ignacio sold the apple tree."]},
+  {"L": "CH", "ty": "mc", "q": "How did BOTH men end up happy at the end?", "a": "Don Ignacio won the bet because Juan told the truth, and the ranch stayed in don Arturo's family when Juan married Araceli.", "w": ["Both men lost their ranches.", "Don Arturo won the bet and kept both ranches."]},
+  {"L": "CH", "ty": "mc", "q": "Which sentence best states the theme of Juan Verdades?", "a": "Honesty is rewarded.", "w": ["Never make friends with a rancher.", "Apples are the best fruit."]},
+  {"L": "CH", "ty": "order", "q": "Hatchet: put the events in order.", "items": ["A growl and a rotten smell woke Brian in the night.", "A porcupine slapped eight quills into his leg.", "He threw the hatchet, and it made sparks on the rock wall.", "He dreamed about his father and his friend Terry.", "He struck the rock with the back of the hatchet and made a nest of birchbark.", "The sparks caught, and he had fire."]},
+  {"L": "CH", "ty": "order", "q": "Juan Verdades: put the events in order.", "items": ["Don Arturo bet his ranch that he could make Juan tell a lie.", "Araceli made Juan coffee and fresh tortillas every morning.", "Araceli asked for all the apples from el manzano real.", "Juan picked the apples because he had fallen in love.", "Juan practised lying to a dead tree wearing his hat and jacket.", "Juan told don Ignacio the truth with a riddle."]},
+  {"L": "CH", "ty": "open", "q": "Brian says the most important rule of survival is that feeling sorry for yourself doesn't work. Explain why, using details from the story.", "a": "When Brian cried and felt sorry for himself, nothing changed. His leg still hurt and he was still alone, so he had to act to survive.", "points": [["nothing changed", "didn't work", "doesn't work", "not work"], ["leg", "hurt", "alone", "hungry"], ["act", "do something", "fire", "survive"]], "need": 2},
+  {"L": "CH", "ty": "open", "q": "Describe three things Brian tried before he finally made fire. What worked in the end?", "a": "He tried grass and twigs, then his twenty-dollar bill, but they did not catch. Finally he shredded dry birchbark into fine fluff, and the sparks caught.", "points": [["grass", "twigs"], ["twenty", "20", "bill", "money"], ["birch", "birchbark", "bark"]], "need": 2},
+  {"L": "CH", "ty": "open", "q": "Compare Brian and Juan. Both faced a hard problem. How did each one solve it?", "a": "Brian stopped feeling sorry for himself and worked hard until he made fire. Juan could not lie, so he told the truth with a riddle and was rewarded.", "points": [["brian", "fire", "self-pity", "sorry"], ["juan", "truth", "honest", "riddle"]], "need": 2},
+  {"L": "CH", "ty": "open", "q": "Why was Juan distressed when Araceli asked for the apples? What made him decide to pick them?", "a": "He knew he couldn't give her the apples without don Ignacio's permission, but he had fallen in love with her.", "points": [["permission", "don ignacio"], ["love", "fallen in love"]], "need": 2}
+]);
 var NOTES = {
+  CH: ["⭐ Challenge questions: inference, word meaning in context, author's craft and theme from Hatchet and Juan Verdades.", "Tip: look for the clue words in the sentence to work out what a word means."],
   HA: [
     "<b>Hatchet</b> by Gary Paulsen — <b>realistic fiction</b> (it could really happen, but Brian is not a real boy).",
     "<b>Setting & problem:</b> Brian was flying to visit his father in northern Canada. The pilot had a heart attack, Brian crash-landed the plane, and now he is alone in the wilderness with only his <b>hatchet</b>.",
