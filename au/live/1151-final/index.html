@@ -35,7 +35,7 @@ body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,sans-serif;font-size:1
 /* =====================================================================
    app-core.js — shared core for the kids' exam-practice apps
    Canonical copy: github.com/iam5980/kids-practice/template/app-core.js
-   Version: 2026-11-08 (play layer: boss battle, word flip, sort game,
+   Version: 2026-12-25 (oral auto-scoring; play layer: boss battle, word flip, sort game,
             evidence hunt, sentence race; reports to SitePoints)
 
    HOW TO USE (for the Reading / Science / Grammar skills)
@@ -417,20 +417,87 @@ var AppCore = (function () {
      If recording is impossible, the student taps "I said my answer" to
      unlock Reveal, so practice can continue. Returns {destroy()}. */
   function oralCard(container, q, o) {
+    /* Auto-scored oral card (2026-12-25): the answer is heard with speech
+       recognition while recording, then scored at once — no self-scoring.
+       Score = key points (q.points, like openAnswer) or, if none, the share of
+       the model answer's content words the student said. Pass = 70% / 60%.
+       If speech recognition is missing or hears nothing, the old flow
+       (Reveal → Got it / Still learning) is used as a fallback. */
     o = o || {};
     container.innerHTML = "";
     var card = el("div", "ac-oral");
     if (q.mustKnow) card.appendChild(el("span", "ac-badge", "⭐ Exam Must-Know"));
     card.appendChild(el("div", "ac-oral-q", esc(q.q)));
     var row = el("div", "ac-row"), status = el("div", "ac-status"), out = el("div", "ac-oral-out");
-
     var hearQ = btn("🔊 Hear Question", "ac-ghost", function () { speak(q.q); });
     var recB = btn("🎙 Record", "ac-rec");
     var playB = btn("▶ My Voice", "ac-ghost"); playB.hidden = true;
     var saidB = btn("I said my answer", "ac-ghost"); saidB.hidden = true;
     var revealB = btn("👁 Reveal Answer", "ac-primary"); revealB.hidden = true;
-    var revealed = false;
-
+    var revealed = false, scored = false, heard = "", sr = null, srOn = false, srDone = null;
+    var canSR = speechSupported();
+    var STOP = " a an the is are am was were be to of and or in on at it its i you he she they we my your his her their our this that for with do does did can will so there".split(" ");
+    function startSR() {
+      if (!canSR) return;
+      heard = ""; srDone = null;
+      try {
+        var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        sr = new SR(); sr.lang = "en-US"; sr.continuous = true; sr.interimResults = true; sr.maxAlternatives = 1;
+        var fin = "";
+        sr.onresult = function (e) {
+          var t = "";
+          for (var i = e.resultIndex; i < e.results.length; i++) {
+            if (e.results[i].isFinal) fin += e.results[i][0].transcript + " "; else t += e.results[i][0].transcript;
+          }
+          heard = (fin + t).trim();
+        };
+        sr.onerror = function () {};
+        sr.onend = function () { srOn = false; if (srDone) { var f = srDone; srDone = null; f(); } };
+        sr.start(); srOn = true;
+      } catch (err) { srOn = false; }
+    }
+    function stopSR(then) {
+      if (srOn && sr) { srDone = then; try { sr.stop(); } catch (e) { srOn = false; then(); return; }
+        setTimeout(function () { if (srDone) { var f = srDone; srDone = null; f(); } }, 1500); }
+      else then();
+    }
+    function judge(text) {
+      var w = stems(text);
+      if (q.points && q.points.length) {
+        var pts = keyPoints(q), hits = scorePoints(text, pts), n = hits.filter(Boolean).length;
+        var need = q.need || (pts.length <= 2 ? pts.length : Math.ceil(pts.length * 0.7));
+        return { ok: n >= need, score: Math.round(n / pts.length * 10),
+          chips: pts.map(function (p, i) { return [p.label, hits[i]]; }) };
+      }
+      var seen = {}, words = stems(q.a).filter(function (x) {
+        if (!x || STOP.indexOf(x) >= 0 || seen[x]) return false; seen[x] = 1; return true; });
+      if (!words.length) return { ok: !!w.length, score: w.length ? 10 : 0, chips: [] };
+      var got = words.map(function (x) { return w.indexOf(x) >= 0; }), n = got.filter(Boolean).length;
+      var r = n / words.length;
+      return { ok: r >= (words.length > 12 ? 0.5 : 0.6), score: Math.round(r * 10),
+        chips: words.map(function (x, i) { return [x, got[i]]; }) };
+    }
+    function showModel() {
+      var m = el("div", "ac-model", "<b>📖 Model Answer</b><div>" + esc(q.a) + "</div>" +
+        (q.keywords && q.keywords.length ? "<div class='ac-kw'>Key words: " + q.keywords.map(esc).join(" · ") + "</div>" : ""));
+      m.appendChild(btn("🔊 Hear Model Answer", "ac-ghost", function () { speak(q.a); }));
+      out.appendChild(m);
+    }
+    function autoScore() {
+      if (!heard) {
+        status.textContent = canSR ? "I couldn't hear the words clearly. Record again, or reveal the answer and check yourself."
+                                   : "Auto-scoring needs Safari or Chrome. Reveal the answer and check yourself.";
+        revealB.hidden = revealed; return;
+      }
+      var j = judge(heard); out.innerHTML = ""; status.textContent = "✓ Scored automatically. Record again to practise more.";
+      var chips = j.chips.map(function (c) { return "<span class='ac-kp " + (c[1] ? "hit" : "miss") + "'>" + (c[1] ? "✓ " : "✗ ") + esc(c[0]) + "</span>"; }).join(" ");
+      out.appendChild(el("div", "ac-fb " + (j.ok ? "ok" : "bad"),
+        "<b>Score: " + j.score + " / 10</b> — " + (j.ok ? praise() : "Not quite — listen to the model and record again! 💪") +
+        "<div class='ac-exp'>🗣 I heard: “" + esc(heard) + "”</div>" + (chips ? "<div class='ac-kps'>" + chips + "</div>" : "")));
+      showModel(); revealed = true; revealB.hidden = true; saidB.hidden = true;
+      if (!scored) { scored = true; if (o.onSelfScore) o.onSelfScore(j.ok); }
+      else status.textContent = "New try scored. (Your first try is the one that counts.)";
+    }
     var R = recorder({
       maxSecs: o.maxSecs || 60,
       onTick: function (s, m) { status.textContent = "● Recording " + s + "s / " + m + "s"; },
@@ -439,28 +506,29 @@ var AppCore = (function () {
         if (s === "asking") { status.textContent = "⏳ Asking for the microphone…"; recB.disabled = true; }
         if (s === "recording") { recB.disabled = false; recB.innerHTML = "⏹ Stop"; }
         if (s === "ready") {
-          recB.disabled = false; recB.innerHTML = "🎙 Record Again";
-          status.textContent = "✓ Recorded. Listen to yourself, then reveal the answer.";
-          playB.hidden = false; revealB.hidden = revealed;
+          recB.disabled = false; recB.innerHTML = "🎙 Record Again"; playB.hidden = false;
+          status.textContent = "⏳ Scoring…"; stopSR(autoScore);
         }
-        if (s === "idle") { recB.disabled = false; recB.innerHTML = "🎙 Record"; }
+        if (s === "idle") { recB.disabled = false; recB.innerHTML = "🎙 Record"; if (srOn) stopSR(function () {}); }
       },
       onError: function (msg) {
         status.textContent = msg;
         if (!R.hasClip()) saidB.hidden = revealed;
       }
     });
-    recB.addEventListener("click", function () { R.toggle(); });     // direct tap → getUserMedia
-    playB.addEventListener("click", function () { R.play(); });      // direct tap → audio.play()
+    recB.addEventListener("click", function () {            // direct tap → getUserMedia + speech
+      var was = R.state && R.state();
+      R.toggle();
+      if (was !== "recording" && was !== "asking") startSR();
+    });
+    playB.addEventListener("click", function () { R.play(); });
     saidB.addEventListener("click", function () { saidB.hidden = true; revealB.hidden = false; });
     revealB.addEventListener("click", function () {
-      revealed = true; revealB.hidden = true; saidB.hidden = true;
-      var m = el("div", "ac-model", "<b>📖 Model Answer</b><div>" + esc(q.a) + "</div>" +
-        (q.keywords && q.keywords.length ? "<div class='ac-kw'>Key words: " + q.keywords.map(esc).join(" · ") + "</div>" : ""));
-      m.appendChild(btn("🔊 Hear Model Answer", "ac-ghost", function () { speak(q.a); }));
-      out.appendChild(m);
+      revealed = true; revealB.hidden = true; saidB.hidden = true; showModel();
+      if (scored) return;
       var self = el("div", "ac-row");
       function pick(ok) {
+        if (scored) return; scored = true;
         self.innerHTML = "<div class='ac-fb " + (ok ? "ok" : "bad") + "'>" +
           (ok ? "Great job! ✓" : "Keep practising — try it again later.") + "</div>";
         if (o.onSelfScore) o.onSelfScore(ok);
@@ -469,14 +537,14 @@ var AppCore = (function () {
       self.appendChild(btn("✗ Still learning", "ac-ghost", function () { pick(false); }));
       out.appendChild(self);
     });
-
     [hearQ, recB, playB, saidB, revealB].forEach(function (b) { row.appendChild(b); });
     card.appendChild(row); card.appendChild(status); card.appendChild(out);
     container.appendChild(card);
-    return { destroy: function () { R.reset(); stopSpeech(); } };
+    return { destroy: function () { R.reset(); stopSpeech(); if (srOn && sr) { try { sr.abort(); } catch (e) {} } } };
   }
 
-  /* ---------- answer normalising (for Check) ---------- */
+  
+/* ---------- answer normalising (for Check) ---------- */
   function norm(s) {
     return String(s == null ? "" : s).toLowerCase()
       .replace(/[’‘`]/g, "'").replace(/[“”]/g, '"')
@@ -1663,22 +1731,22 @@ var SORTS = {
 };
 var ORAL_EST = false;
 var ORAL = [
-  {L:"M3",mustKnow:true,q:"What do you and your friend like to do for fun? (use too)",a:"I play volleyball. Ryan does, too.",keywords:["I play …","Ryan does, too"]},
-  {L:"M3",mustKnow:true,q:"How do you and your classmate go to school? (use but)",a:"I go to school by car, but Bryan goes to school by bus.",keywords:["by car","but","goes"]},
-  {L:"M3",mustKnow:true,ctx:CLOCKS,q:"When do Bonnie and Abby write their homework?",a:"Bonnie writes her homework at 6:45, but Abby writes her homework at 7:00.",keywords:["writes","at 6:45","but","at 7:00"]},
-  {L:"M3",mustKnow:true,q:"How does your teacher go to school?",a:"Tr. Matt goes to school by subway.",keywords:["goes to school","by subway"]},
-  {L:"MP",mustKnow:true,ctx:MAP,q:"Where is the gas station? Look at the map.",a:"The gas station is on Queen Street.",keywords:["on Queen Street","no \"the\""]},
-  {L:"MP",mustKnow:true,ctx:MAP,q:"Where is the supermarket? Look at the map.",a:"It is next to the bank.",keywords:["next to","the bank"]},
-  {L:"MP",mustKnow:true,ctx:MAP,q:"How do you get to the bank? Start at the smiley face.",a:"Go straight on Elm Street. Turn left on Queen Street and go straight. Turn right on Market Street. Then you will see it on your left.",keywords:["go straight on Elm Street","turn left on Queen Street","turn right on Market Street","on your left"]},
-  {L:"MP",mustKnow:true,ctx:MAP,q:"How do you get to the pizza restaurant? Start at the smiley face.",a:"Go straight on Elm Street. Turn left on Queen Street and go straight. Turn left on Market Street. Then you will see it on your right.",keywords:["go straight on Elm Street","turn left on Queen Street","turn left on Market Street","on your right"]},
-  {L:"P2",mustKnow:true,q:"What is the name of your town?",a:"This is my town. It is called Howard Town.",keywords:["This is my town","called"]},
-  {L:"P2",mustKnow:true,q:"What is your town like?",a:"My town is very beautiful and new.",keywords:["My town is","beautiful","new"]},
-  {L:"P2",mustKnow:true,q:"What are the places in your town? (all)",a:"In Howard Town, there is an 85°C café, a PX Mart, a 50 Lan, a FamilyMart, a 7-Eleven, a school and a McDonald's.",keywords:["there is","a / an before each place","and a … (last place)"]},
-  {L:"P2",mustKnow:true,q:"What is your favorite place in the town and why?",a:"My favorite place in my town is PX Mart because you can play games there.",keywords:["My favorite place","because"]},
-  {L:"P2",mustKnow:true,q:"Where are the places in your town located? (all)",a:"The FamilyMart is next to the 85°C café. The school is between PX Mart and 50 Lan.",keywords:["next to","between … and …"]},
-  {L:"P2",mustKnow:true,q:"Choose a starting point on your 3D map. How do you get to one of the places in your town?",a:"To get to the 85°C café, first go straight on Ray Road. Turn left on Ryan Road. Go straight. Turn left on Judith Road and you will see it on your right.",keywords:["go straight on … Road (no the)","Turn left on …","you will see it on your right"]},
-  {L:"P2",q:"Where does a firefighter work? What does a chef do?",a:"A firefighter works in a fire station. A chef cooks food in a restaurant.",keywords:["works in","fire station","restaurant"]},
-  {L:"M3",q:"What can you do at a post office, a bank and a train station?",a:"I can send a letter at the post office. I can keep money in the bank. I can get on a train at the train station.",keywords:["send a letter","keep money","get on a train"]}
+  {L:"M3",mustKnow:true,q:"What do you and your friend like to do for fun? (use too)",a:"I play volleyball. Ryan does, too.",keywords:["I play …","Ryan does, too"],points:[["too"], ["does", "do"]],need:2},
+  {L:"M3",mustKnow:true,q:"How do you and your classmate go to school? (use but)",a:"I go to school by car, but Bryan goes to school by bus.",keywords:["by car","but","goes"],points:[["go to school", "goes to school"], ["by"], ["but"]],need:3},
+  {L:"M3",mustKnow:true,ctx:CLOCKS,q:"When do Bonnie and Abby write their homework?",a:"Bonnie writes her homework at 6:45, but Abby writes her homework at 7:00.",keywords:["writes","at 6:45","but","at 7:00"],points:[["writes", "write"], ["6 45", "six forty five", "645", "6 forty five"], ["7", "seven"], ["but"]],need:3},
+  {L:"M3",mustKnow:true,q:"How does your teacher go to school?",a:"Tr. Matt goes to school by subway.",keywords:["goes to school","by subway"],points:[["goes to school", "go to school"], ["by"]],need:2},
+  {L:"MP",mustKnow:true,ctx:MAP,q:"Where is the gas station? Look at the map.",a:"The gas station is on Queen Street.",keywords:["on Queen Street","no \"the\""],points:[["queen street"]],need:1},
+  {L:"MP",mustKnow:true,ctx:MAP,q:"Where is the supermarket? Look at the map.",a:"It is next to the bank.",keywords:["next to","the bank"],points:[["next to the bank", "next to bank"]],need:1},
+  {L:"MP",mustKnow:true,ctx:MAP,q:"How do you get to the bank? Start at the smiley face.",a:"Go straight on Elm Street. Turn left on Queen Street and go straight. Turn right on Market Street. Then you will see it on your left.",keywords:["go straight on Elm Street","turn left on Queen Street","turn right on Market Street","on your left"],points:[["go straight"], ["elm street"], ["turn left"], ["queen street"], ["turn right"], ["market street"], ["on your left", "your left"]],need:5},
+  {L:"MP",mustKnow:true,ctx:MAP,q:"How do you get to the pizza restaurant? Start at the smiley face.",a:"Go straight on Elm Street. Turn left on Queen Street and go straight. Turn left on Market Street. Then you will see it on your right.",keywords:["go straight on Elm Street","turn left on Queen Street","turn left on Market Street","on your right"],points:[["go straight"], ["elm street"], ["turn left"], ["queen street"], ["market street"], ["on your right", "your right"]],need:4},
+  {L:"P2",mustKnow:true,q:"What is the name of your town?",a:"This is my town. It is called Howard Town.",keywords:["This is my town","called"],points:[["my town"], ["called"]],need:2},
+  {L:"P2",mustKnow:true,q:"What is your town like?",a:"My town is very beautiful and new.",keywords:["My town is","beautiful","new"],points:[["my town is"], ["beautiful", "new", "big", "small", "busy", "quiet", "clean", "nice", "fun"]],need:2},
+  {L:"P2",mustKnow:true,q:"What are the places in your town? (all)",a:"In Howard Town, there is an 85°C café, a PX Mart, a 50 Lan, a FamilyMart, a 7-Eleven, a school and a McDonald's.",keywords:["there is","a / an before each place","and a … (last place)"],points:[["there is", "there are"], ["school", "cafe", "café", "mart", "park", "station", "restaurant"], ["and a", "and an"]],need:2},
+  {L:"P2",mustKnow:true,q:"What is your favorite place in the town and why?",a:"My favorite place in my town is PX Mart because you can play games there.",keywords:["My favorite place","because"],points:[["favorite place", "favourite place"], ["because"]],need:2},
+  {L:"P2",mustKnow:true,q:"Where are the places in your town located? (all)",a:"The FamilyMart is next to the 85°C café. The school is between PX Mart and 50 Lan.",keywords:["next to","between … and …"],points:[["next to"], ["between"]],need:2},
+  {L:"P2",mustKnow:true,q:"Choose a starting point on your 3D map. How do you get to one of the places in your town?",a:"To get to the 85°C café, first go straight on Ray Road. Turn left on Ryan Road. Go straight. Turn left on Judith Road and you will see it on your right.",keywords:["go straight on … Road (no the)","Turn left on …","you will see it on your right"],points:[["go straight"], ["turn left", "turn right"], ["on your right", "on your left"]],need:2},
+  {L:"P2",q:"Where does a firefighter work? What does a chef do?",a:"A firefighter works in a fire station. A chef cooks food in a restaurant.",keywords:["works in","fire station","restaurant"],points:[["fire station"], ["cook", "cooks"], ["restaurant"]],need:2},
+  {L:"M3",q:"What can you do at a post office, a bank and a train station?",a:"I can send a letter at the post office. I can keep money in the bank. I can get on a train at the train station.",keywords:["send a letter","keep money","get on a train"],points:[["send a letter", "send letters", "mail"], ["money"], ["train"]],need:2}
 ];
 /* Teacher W9-W16 Live English words (1151-Beethoven-Vocabulary-Final, Our World 3) */
 var TVOCAB = {

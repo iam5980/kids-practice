@@ -35,7 +35,7 @@ body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,sans-serif;font-size:1
 /* =====================================================================
    app-core.js — shared core for the kids' exam-practice apps
    Canonical copy: github.com/iam5980/kids-practice/template/app-core.js
-   Version: 2026-11-08 (play layer: boss battle, word flip, sort game,
+   Version: 2026-12-25 (oral auto-scoring; play layer: boss battle, word flip, sort game,
             evidence hunt, sentence race; reports to SitePoints)
 
    HOW TO USE (for the Reading / Science / Grammar skills)
@@ -417,20 +417,87 @@ var AppCore = (function () {
      If recording is impossible, the student taps "I said my answer" to
      unlock Reveal, so practice can continue. Returns {destroy()}. */
   function oralCard(container, q, o) {
+    /* Auto-scored oral card (2026-12-25): the answer is heard with speech
+       recognition while recording, then scored at once — no self-scoring.
+       Score = key points (q.points, like openAnswer) or, if none, the share of
+       the model answer's content words the student said. Pass = 70% / 60%.
+       If speech recognition is missing or hears nothing, the old flow
+       (Reveal → Got it / Still learning) is used as a fallback. */
     o = o || {};
     container.innerHTML = "";
     var card = el("div", "ac-oral");
     if (q.mustKnow) card.appendChild(el("span", "ac-badge", "⭐ Exam Must-Know"));
     card.appendChild(el("div", "ac-oral-q", esc(q.q)));
     var row = el("div", "ac-row"), status = el("div", "ac-status"), out = el("div", "ac-oral-out");
-
     var hearQ = btn("🔊 Hear Question", "ac-ghost", function () { speak(q.q); });
     var recB = btn("🎙 Record", "ac-rec");
     var playB = btn("▶ My Voice", "ac-ghost"); playB.hidden = true;
     var saidB = btn("I said my answer", "ac-ghost"); saidB.hidden = true;
     var revealB = btn("👁 Reveal Answer", "ac-primary"); revealB.hidden = true;
-    var revealed = false;
-
+    var revealed = false, scored = false, heard = "", sr = null, srOn = false, srDone = null;
+    var canSR = speechSupported();
+    var STOP = " a an the is are am was were be to of and or in on at it its i you he she they we my your his her their our this that for with do does did can will so there".split(" ");
+    function startSR() {
+      if (!canSR) return;
+      heard = ""; srDone = null;
+      try {
+        var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        sr = new SR(); sr.lang = "en-US"; sr.continuous = true; sr.interimResults = true; sr.maxAlternatives = 1;
+        var fin = "";
+        sr.onresult = function (e) {
+          var t = "";
+          for (var i = e.resultIndex; i < e.results.length; i++) {
+            if (e.results[i].isFinal) fin += e.results[i][0].transcript + " "; else t += e.results[i][0].transcript;
+          }
+          heard = (fin + t).trim();
+        };
+        sr.onerror = function () {};
+        sr.onend = function () { srOn = false; if (srDone) { var f = srDone; srDone = null; f(); } };
+        sr.start(); srOn = true;
+      } catch (err) { srOn = false; }
+    }
+    function stopSR(then) {
+      if (srOn && sr) { srDone = then; try { sr.stop(); } catch (e) { srOn = false; then(); return; }
+        setTimeout(function () { if (srDone) { var f = srDone; srDone = null; f(); } }, 1500); }
+      else then();
+    }
+    function judge(text) {
+      var w = stems(text);
+      if (q.points && q.points.length) {
+        var pts = keyPoints(q), hits = scorePoints(text, pts), n = hits.filter(Boolean).length;
+        var need = q.need || (pts.length <= 2 ? pts.length : Math.ceil(pts.length * 0.7));
+        return { ok: n >= need, score: Math.round(n / pts.length * 10),
+          chips: pts.map(function (p, i) { return [p.label, hits[i]]; }) };
+      }
+      var seen = {}, words = stems(q.a).filter(function (x) {
+        if (!x || STOP.indexOf(x) >= 0 || seen[x]) return false; seen[x] = 1; return true; });
+      if (!words.length) return { ok: !!w.length, score: w.length ? 10 : 0, chips: [] };
+      var got = words.map(function (x) { return w.indexOf(x) >= 0; }), n = got.filter(Boolean).length;
+      var r = n / words.length;
+      return { ok: r >= (words.length > 12 ? 0.5 : 0.6), score: Math.round(r * 10),
+        chips: words.map(function (x, i) { return [x, got[i]]; }) };
+    }
+    function showModel() {
+      var m = el("div", "ac-model", "<b>📖 Model Answer</b><div>" + esc(q.a) + "</div>" +
+        (q.keywords && q.keywords.length ? "<div class='ac-kw'>Key words: " + q.keywords.map(esc).join(" · ") + "</div>" : ""));
+      m.appendChild(btn("🔊 Hear Model Answer", "ac-ghost", function () { speak(q.a); }));
+      out.appendChild(m);
+    }
+    function autoScore() {
+      if (!heard) {
+        status.textContent = canSR ? "I couldn't hear the words clearly. Record again, or reveal the answer and check yourself."
+                                   : "Auto-scoring needs Safari or Chrome. Reveal the answer and check yourself.";
+        revealB.hidden = revealed; return;
+      }
+      var j = judge(heard); out.innerHTML = ""; status.textContent = "✓ Scored automatically. Record again to practise more.";
+      var chips = j.chips.map(function (c) { return "<span class='ac-kp " + (c[1] ? "hit" : "miss") + "'>" + (c[1] ? "✓ " : "✗ ") + esc(c[0]) + "</span>"; }).join(" ");
+      out.appendChild(el("div", "ac-fb " + (j.ok ? "ok" : "bad"),
+        "<b>Score: " + j.score + " / 10</b> — " + (j.ok ? praise() : "Not quite — listen to the model and record again! 💪") +
+        "<div class='ac-exp'>🗣 I heard: “" + esc(heard) + "”</div>" + (chips ? "<div class='ac-kps'>" + chips + "</div>" : "")));
+      showModel(); revealed = true; revealB.hidden = true; saidB.hidden = true;
+      if (!scored) { scored = true; if (o.onSelfScore) o.onSelfScore(j.ok); }
+      else status.textContent = "New try scored. (Your first try is the one that counts.)";
+    }
     var R = recorder({
       maxSecs: o.maxSecs || 60,
       onTick: function (s, m) { status.textContent = "● Recording " + s + "s / " + m + "s"; },
@@ -439,28 +506,29 @@ var AppCore = (function () {
         if (s === "asking") { status.textContent = "⏳ Asking for the microphone…"; recB.disabled = true; }
         if (s === "recording") { recB.disabled = false; recB.innerHTML = "⏹ Stop"; }
         if (s === "ready") {
-          recB.disabled = false; recB.innerHTML = "🎙 Record Again";
-          status.textContent = "✓ Recorded. Listen to yourself, then reveal the answer.";
-          playB.hidden = false; revealB.hidden = revealed;
+          recB.disabled = false; recB.innerHTML = "🎙 Record Again"; playB.hidden = false;
+          status.textContent = "⏳ Scoring…"; stopSR(autoScore);
         }
-        if (s === "idle") { recB.disabled = false; recB.innerHTML = "🎙 Record"; }
+        if (s === "idle") { recB.disabled = false; recB.innerHTML = "🎙 Record"; if (srOn) stopSR(function () {}); }
       },
       onError: function (msg) {
         status.textContent = msg;
         if (!R.hasClip()) saidB.hidden = revealed;
       }
     });
-    recB.addEventListener("click", function () { R.toggle(); });     // direct tap → getUserMedia
-    playB.addEventListener("click", function () { R.play(); });      // direct tap → audio.play()
+    recB.addEventListener("click", function () {            // direct tap → getUserMedia + speech
+      var was = R.state && R.state();
+      R.toggle();
+      if (was !== "recording" && was !== "asking") startSR();
+    });
+    playB.addEventListener("click", function () { R.play(); });
     saidB.addEventListener("click", function () { saidB.hidden = true; revealB.hidden = false; });
     revealB.addEventListener("click", function () {
-      revealed = true; revealB.hidden = true; saidB.hidden = true;
-      var m = el("div", "ac-model", "<b>📖 Model Answer</b><div>" + esc(q.a) + "</div>" +
-        (q.keywords && q.keywords.length ? "<div class='ac-kw'>Key words: " + q.keywords.map(esc).join(" · ") + "</div>" : ""));
-      m.appendChild(btn("🔊 Hear Model Answer", "ac-ghost", function () { speak(q.a); }));
-      out.appendChild(m);
+      revealed = true; revealB.hidden = true; saidB.hidden = true; showModel();
+      if (scored) return;
       var self = el("div", "ac-row");
       function pick(ok) {
+        if (scored) return; scored = true;
         self.innerHTML = "<div class='ac-fb " + (ok ? "ok" : "bad") + "'>" +
           (ok ? "Great job! ✓" : "Keep practising — try it again later.") + "</div>";
         if (o.onSelfScore) o.onSelfScore(ok);
@@ -469,14 +537,14 @@ var AppCore = (function () {
       self.appendChild(btn("✗ Still learning", "ac-ghost", function () { pick(false); }));
       out.appendChild(self);
     });
-
     [hearQ, recB, playB, saidB, revealB].forEach(function (b) { row.appendChild(b); });
     card.appendChild(row); card.appendChild(status); card.appendChild(out);
     container.appendChild(card);
-    return { destroy: function () { R.reset(); stopSpeech(); } };
+    return { destroy: function () { R.reset(); stopSpeech(); if (srOn && sr) { try { sr.abort(); } catch (e) {} } } };
   }
 
-  /* ---------- answer normalising (for Check) ---------- */
+  
+/* ---------- answer normalising (for Check) ---------- */
   function norm(s) {
     return String(s == null ? "" : s).toLowerCase()
       .replace(/[’‘`]/g, "'").replace(/[“”]/g, '"')
@@ -1640,16 +1708,16 @@ var SORTS = {
 };
 var ORAL_EST = false;
 var ORAL = [
-  {L:"PF",mustKnow:true,q:"What is your hobby? How long have you been playing the violin?",a:"I like playing the violin. I have been playing the violin since I was five.",keywords:["I like playing …","I have been playing …","since I was five"]},
-  {L:"PF",mustKnow:true,q:"What is something you learn outside of Ming Der? How long have you been taking violin lessons?",a:"I take violin lessons outside of Ming Der. I have been taking violin lessons for seven years.",keywords:["I take … lessons","I have been taking …","for seven years"]},
-  {L:"PF",mustKnow:true,q:"What is a chore you do at home? How long have you been cleaning your room?",a:"I clean my room. I have been cleaning my room since I was ten.",keywords:["I clean my room","I have been cleaning …","since I was ten"]},
-  {L:"RC",q:"Retell the story of chocolate.",a:"The Olmecs and the Mayas made chocolate drinks first. Then the Aztecs added spices so that it would taste better. When the Spanish tried it, it was too bitter, so they added sugar. In 1528 they took the seeds and recipe back to Spain so that they could drink chocolate there.",keywords:["Olmecs and Mayas","Aztecs added spices","Spanish added sugar","so that"]},
-  {L:"RC",q:"Why did the Aztecs add spices to chocolate?",a:"The Aztecs added spices so that it would taste better.",keywords:["so that","taste better"]},
-  {L:"RC",q:"Why did the Spanish mix chocolate with sugar?",a:"Without sugar it was extremely bitter, so the Spanish mixed it with sugar so that it would taste sweeter.",keywords:["bitter","so that","sweeter"]},
-  {L:"RC",q:"How was chocolate used as money?",a:"The Mayas could buy a rabbit with ten seeds. By 1500, the Aztecs paid thirty seeds for a rabbit.",keywords:["seeds","rabbit","ten / thirty"]},
-  {L:"GC",q:"Tell me something you did so that something good would happen. Use so that.",a:"I did my homework early so that I could play games.",keywords:["so that","could"]},
-  {L:"GC",q:"How do you make a chocolate milkshake?",a:"First, find the ingredients. Then put ice cream, milk and cocoa powder into a blender. Mix the ingredients well. Finally, pour the milkshake into two glasses.",keywords:["ingredients","mix","pour"]},
-  {L:"PP",q:"What were you doing yesterday at 7 p.m.?",a:"At 7 p.m., I was writing homework while I was eating dinner.",keywords:["I was …-ing","while"]}
+  {L:"PF",mustKnow:true,q:"What is your hobby? How long have you been playing the violin?",a:"I like playing the violin. I have been playing the violin since I was five.",keywords:["I like playing …","I have been playing …","since I was five"],points:[["like playing", "love playing", "hobby"], ["have been playing", "been playing"], ["since", "for"]],need:2},
+  {L:"PF",mustKnow:true,q:"What is something you learn outside of Ming Der? How long have you been taking violin lessons?",a:"I take violin lessons outside of Ming Der. I have been taking violin lessons for seven years.",keywords:["I take … lessons","I have been taking …","for seven years"],points:[["lesson", "lessons"], ["have been taking", "been taking"], ["for", "since"]],need:2},
+  {L:"PF",mustKnow:true,q:"What is a chore you do at home? How long have you been cleaning your room?",a:"I clean my room. I have been cleaning my room since I was ten.",keywords:["I clean my room","I have been cleaning …","since I was ten"],points:[["clean my room", "cleaning my room", "chore"], ["have been cleaning", "been cleaning"], ["since", "for"]],need:2},
+  {L:"RC",q:"Retell the story of chocolate.",a:"The Olmecs and the Mayas made chocolate drinks first. Then the Aztecs added spices so that it would taste better. When the Spanish tried it, it was too bitter, so they added sugar. In 1528 they took the seeds and recipe back to Spain so that they could drink chocolate there.",keywords:["Olmecs and Mayas","Aztecs added spices","Spanish added sugar","so that"],points:[["olmec", "olmecs", "maya", "mayas"], ["aztec", "aztecs", "spice", "spices"], ["spanish", "sugar"], ["spain", "1528"]],need:3},
+  {L:"RC",q:"Why did the Aztecs add spices to chocolate?",a:"The Aztecs added spices so that it would taste better.",keywords:["so that","taste better"],points:[["spice", "spices"], ["so that"], ["taste better", "better"]],need:2},
+  {L:"RC",q:"Why did the Spanish mix chocolate with sugar?",a:"Without sugar it was extremely bitter, so the Spanish mixed it with sugar so that it would taste sweeter.",keywords:["bitter","so that","sweeter"],points:[["sugar"], ["bitter"], ["so that", "sweeter", "sweet"]],need:2},
+  {L:"RC",q:"How was chocolate used as money?",a:"The Mayas could buy a rabbit with ten seeds. By 1500, the Aztecs paid thirty seeds for a rabbit.",keywords:["seeds","rabbit","ten / thirty"],points:[["seeds", "seed"], ["rabbit"]],need:2},
+  {L:"GC",q:"Tell me something you did so that something good would happen. Use so that.",a:"I did my homework early so that I could play games.",keywords:["so that","could"],points:[["so that"]],need:1},
+  {L:"GC",q:"How do you make a chocolate milkshake?",a:"First, find the ingredients. Then put ice cream, milk and cocoa powder into a blender. Mix the ingredients well. Finally, pour the milkshake into two glasses.",keywords:["ingredients","mix","pour"],points:[["first"], ["then"], ["blender", "ice cream", "milk"], ["finally", "pour"]],need:3},
+  {L:"PP",q:"What were you doing yesterday at 7 p.m.?",a:"At 7 p.m., I was writing homework while I was eating dinner.",keywords:["I was …-ing","while"],points:[["i was", "we were"], ["while", "when", "at 7", "at seven"]],need:1}
 ];
 /* Teacher W9-W16 Live English words (1151-Orchid-Vocabulary-Final, Our World 6) */
 var TVOCAB = {
