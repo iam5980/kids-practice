@@ -2070,24 +2070,37 @@ BANK = BANK.concat([
   {L:"PY",ty:"open",src:"wb",q:"What is the difference between traits that are inherited and traits that are not inherited? Give examples.",a:"Inherited traits come from parents, like eye color. Traits that are not inherited are learned or caused by the environment, like riding a bike or a scar.",points:[["parents"],["learned","learn","environment"],["eye","hair","bike","read","scar"]],need:2}
 ]);
 
-/* Oral practice — Estimated from the lessons (no teacher Oral sheet yet). */
-var ORAL_EST = true;
+/* Oral practice — only the four Study Guide oral topics: vertebrates, invertebrates, parts of animals, seeds (2026-12-27). */
+var ORAL_EST = false;
 var ORAL = [
-  {L: "AP", q: "What is a structure? Give one example.", a: "A structure is a part of an animal that helps it get what it needs. For example, a fish has fins to swim.", keywords: ["part of an animal", "helps it", "fins / legs / wings"]},
-  {L: "AP", q: "How do fish and whales get oxygen?", a: "Fish use gills to take in oxygen from the water. Whales use lungs, so they come up to the surface to breathe air.", keywords: ["gills", "lungs", "oxygen"]},
-  {L: "AP", q: "Name two ways animals move.", a: "Animals can walk, crawl, swim, fly, slither or glide. A snake slithers and a bird flies.", keywords: ["crawl", "slither", "fly / swim"]},
-  {L: "AP", q: "How does a porcupine keep safe?", a: "A porcupine has sharp quills that keep other animals away.", keywords: ["quills", "sharp", "keep away"]},
-  {L: "CA", q: "What is the difference between a vertebrate and an invertebrate?", a: "A vertebrate has a backbone. An invertebrate does not have a backbone.", keywords: ["backbone", "vertebrate", "invertebrate"]},
-  {L: "CA", q: "Name the five groups of vertebrates.", a: "Fish, amphibians, reptiles, birds and mammals.", keywords: ["fish", "amphibians", "reptiles", "birds", "mammals"]},
-  {L: "CA", q: "What makes a mammal a mammal?", a: "A mammal has hair or fur, and the mother feeds her young milk.", keywords: ["hair or fur", "milk"]},
-  {L: "CA", q: "What is an arthropod? Give an example.", a: "An arthropod is an invertebrate with an exoskeleton and joints on its legs, like a spider or an insect.", keywords: ["exoskeleton", "joints", "spider / insect"]},
-  {L: "PL", q: "What does a seed need to germinate?", a: "A seed needs water, air and the right temperature to germinate.", keywords: ["water", "air", "temperature"]},
-  {L: "PL", q: "What are the three parts of a seed?", a: "A seed has a covering, stored food and an embryo. The covering protects the seed, and the embryo uses the stored food to grow.", keywords: ["covering", "stored food", "embryo"]},
-  {L: "PL", q: "What is the function of a seed?", a: "The function of a seed is reproduction. A seed can grow into a new plant.", keywords: ["reproduction", "new plant"]},
-  {L: "PL", q: "What does a seed need to grow?", a: "A seed needs water, air and nutrients to grow.", keywords: ["water", "air", "nutrients"]},
-  {L: "PL", q: "Name two fruits that have seeds in them.", a: "A strawberry and a kiwi have seeds in them.", keywords: ["strawberry / kiwi / peach / apple"]},
-  {L: "CA", q: "Name three groups of invertebrates.", a: "Three groups of invertebrates are arthropods, mollusks and worms. Sponges, jellies, and sea stars and urchins are invertebrates too.", keywords: ["arthropods", "mollusks", "worms / sponges / jellies"]},
-  {L: "AP", q: "What is an exoskeleton?", a: "An exoskeleton is a hard covering on the outside of an invertebrate. It protects it from harm.", keywords: ["hard covering", "outside", "protects"]}
+  {L: "CA", topic: "Vertebrates", q: "What is a vertebrate? Give two examples.", a: "A vertebrate is an animal with a backbone. A tiger and a shark are vertebrates.", keywords: ["backbone", "tiger / shark / frog / bird"]},
+  {L: "CA", topic: "Vertebrates", q: "Name the five groups of vertebrates.", a: "The five groups of vertebrates are fish, amphibians, reptiles, birds and mammals.", keywords: ["fish", "amphibians", "reptiles", "birds", "mammals"]},
+  {L: "CA", topic: "Vertebrates", q: "What makes a mammal a mammal? Give an example.", a: "A mammal has hair or fur, and the mother feeds her young milk. A tiger is a mammal.", keywords: ["hair / fur", "milk", "tiger / porcupine / elephant"]},
+  {L: "CA", topic: "Vertebrates", q: "What makes a bird a bird? Give an example.", a: "A bird has a beak, feathers, two wings and two legs. A penguin is a bird.", keywords: ["beak", "feathers", "wings"]},
+  {L: "CA", topic: "Vertebrates", q: "How is a fish different from an amphibian?", a: "A fish lives its whole life in water and breathes with gills. An amphibian, like a frog, lives part of its life in water and part on land.", keywords: ["water", "gills", "land"]},
+  {L: "CA", topic: "Vertebrates", q: "What is a reptile? Give an example.", a: "A reptile is a vertebrate with scaly skin. A snake and a chameleon are reptiles.", keywords: ["scales / scaly skin", "snake / chameleon / crocodile / turtle"]},
+  {L: "CA", topic: "Invertebrates", q: "What is an invertebrate? Give two examples.", a: "An invertebrate is an animal without a backbone. A snail and a crab are invertebrates.", keywords: ["no backbone / without a backbone", "snail / crab / spider / worm"]},
+  {L: "CA", topic: "Invertebrates", q: "Name three groups of invertebrates.", a: "Three groups of invertebrates are arthropods, mollusks and worms. Sponges, jellies, and sea stars and urchins are invertebrates too.", keywords: ["arthropods", "mollusks", "worms / sponges / jellies / sea stars"]},
+  {L: "CA", topic: "Invertebrates", q: "What is an arthropod? Give an example.", a: "An arthropod has its skeleton on the outside of its body and joints on its legs. A spider, a beetle and a lobster are arthropods.", keywords: ["outside / exoskeleton", "joints", "spider / beetle / lobster / insect"]},
+  {L: "CA", topic: "Invertebrates", q: "What is a mollusk? Give an example.", a: "A mollusk has a soft body and no backbone, and it usually has a shell. A snail and a squid are mollusks.", keywords: ["soft body", "shell", "snail / squid / oyster"]},
+  {L: "CA", topic: "Invertebrates", q: "What is an exoskeleton?", a: "An exoskeleton is a hard outer covering on some invertebrates. It covers, supports and protects the body.", keywords: ["hard", "outer / outside", "protects"]},
+  {L: "CA", topic: "Invertebrates", q: "What is a sponge? Why is it an animal?", a: "A sponge is a simple sea animal with a body full of holes. It cannot make its own food, so it takes in food from the water.", keywords: ["holes", "cannot make its own food", "water"]},
+  {L: "CA", topic: "Invertebrates", q: "What is a jelly?", a: "A jelly is a sea animal with a soft body and no bones. Some jellies have long tentacles that can sting.", keywords: ["soft body", "no bones / no backbone", "tentacles / sting"]},
+  {L: "AP", topic: "Parts of animals", q: "What is a structure? Give one example.", a: "A structure is a part of an animal that helps it get what it needs. A fish has fins to swim.", keywords: ["part of an animal", "helps", "fins / legs / wings"]},
+  {L: "AP", topic: "Parts of animals", q: "How do animals get oxygen?", a: "Fish use gills to take in oxygen from the water. People and whales use lungs to take in oxygen from the air.", keywords: ["gills", "lungs", "oxygen"]},
+  {L: "AP", topic: "Parts of animals", q: "What parts help a fish live in water?", a: "A fish has fins to swim. It has gills to breathe in the water.", keywords: ["fins", "gills"]},
+  {L: "AP", topic: "Parts of animals", q: "How does a porcupine keep safe?", a: "A porcupine has sharp quills. The quills keep other animals away.", keywords: ["quills", "sharp", "keep away"]},
+  {L: "AP", topic: "Parts of animals", q: "How does a bird use its beak?", a: "A bird uses its beak to pick up food and water.", keywords: ["beak", "food", "water"]},
+  {L: "AP", topic: "Parts of animals", q: "How does an elephant use its trunk?", a: "The trunk is the elephant's long nose. It uses its trunk to pick up water and plants.", keywords: ["trunk / nose", "water", "plants"]},
+  {L: "AP", topic: "Parts of animals", q: "How does a chameleon catch insects?", a: "A chameleon uses its long tongue to catch insects.", keywords: ["tongue", "insects"]},
+  {L: "AP", topic: "Parts of animals", q: "Where does a kangaroo carry its baby?", a: "A kangaroo carries its baby in a pouch. The pouch is like a pocket on the mother's body.", keywords: ["pouch", "pocket"]},
+  {L: "PL", topic: "Seeds", q: "What are the three parts of a seed?", a: "A seed has a covering, stored food and an embryo. The covering protects the seed.", keywords: ["covering", "stored food", "embryo"]},
+  {L: "PL", topic: "Seeds", q: "What is the function of a seed?", a: "The function of a seed is to grow into a new plant.", keywords: ["new plant", "grow"]},
+  {L: "PL", topic: "Seeds", q: "What is an embryo?", a: "An embryo is the young plant inside a seed. It uses the stored food to grow.", keywords: ["young plant", "inside", "stored food"]},
+  {L: "PL", topic: "Seeds", q: "What does a seed need to germinate?", a: "A seed needs water, air and the right temperature to germinate. When a seed germinates, it starts to grow.", keywords: ["water", "air", "temperature / warm"]},
+  {L: "PL", topic: "Seeds", q: "Name two fruits that have seeds in them.", a: "A strawberry and a kiwi have seeds in them.", keywords: ["strawberry / kiwi / apple / peach / watermelon"]},
+  {L: "PL", topic: "Seeds", q: "How does a dandelion spread its seeds?", a: "The wind blows the dandelion seeds away. The seeds land in new places and grow.", keywords: ["wind", "blow / blows", "new places"]},
+  {L: "PL", topic: "Seeds", q: "Which plants make seeds in cones?", a: "Conifers make seeds inside cones. A pine tree is a conifer.", keywords: ["conifers", "cones", "pine tree"]}
 ];
 
 /* ===== App code ===== */
@@ -2247,7 +2260,7 @@ function spellItems(L) {
 }
 function oralItems(L) {
   if (!HAS_ORAL) return [];
-  return ORAL.filter(function (o) { return L === "ALL" || o.L === L; }).map(function (o) { return {L: o.L, ty: "oral", q: o.q, a: o.a, keywords: o.keywords, mustKnow: o.mustKnow}; });
+  return ORAL.filter(function (o) { return L === "ALL" || o.L === L; }).map(function (o) { return {L: o.L, ty: "oral", q: o.q, a: o.a, keywords: o.keywords, mustKnow: o.mustKnow, topic: o.topic}; });
 }
 function vocabItems(L) {
   var all = VOCAB[L], out = [];
@@ -2308,7 +2321,7 @@ function home() {
     AppCore.sentenceRace(root, {key: KEY + "-race", seconds: 90, items: it, onHome: home});
   }));
   if (BANK.some(function (q) { return q.ty === "evid"; })) g.appendChild(AppCore.btn("🔎 Find the Proof", "ac-primary", function () { pickLesson("🔎 Find the Proof — which story?", proof, true, false, function (id) { return BANK.some(function (q) { return q.L === id && q.ty === "evid"; }); }); }));
-  if (HAS_ORAL) g.appendChild(AppCore.btn("🎤 Oral Practice", "ac-primary", function () { pickLesson("🎤 Oral Practice — which lesson?", oral, true); }));
+  if (HAS_ORAL) g.appendChild(AppCore.btn("🎤 Oral Practice", "ac-primary", oralPick));
   g.appendChild(AppCore.btn("🎧 Listening", "ac-primary", function () { pickLesson("🎧 Listening — which lesson?", listening, true); }));
   g.appendChild(AppCore.btn("🔤 Spelling", "ac-primary", function () { pickLesson("🔤 Spelling — which lesson?", spelling, true, false, function (id) { return spellItems(id).length > 0; }); }));
   root.appendChild(g);
@@ -2440,6 +2453,27 @@ function proof(L) {
   it = AppCore.shuffle(it).slice(0, 10);
   run(it, {title: "🔎 " + labelOf(L), gameKey: KEY + "-proof-" + L, boss: AppCore.bossFor(it.length, "Riddle Raven"), again: function () { proof(L); }});
 }
+var ORAL_TOPICS = [["Vertebrates", "🦴"], ["Invertebrates", "🐌"], ["Parts of animals", "🦁"], ["Seeds", "🌱"]];
+function oralPick() {
+  root.innerHTML = "";
+  root.appendChild(AppCore.btn("⬅ Back", "ac-ghost", home));
+  root.appendChild(el("h2", "hs-h2", "🎤 Oral Practice"));
+  root.appendChild(el("p", "ac-hint", "Oral test: answer two questions in complete English sentences. Topics: vertebrates, invertebrates, parts of animals and seeds."));
+  root.appendChild(AppCore.btn("🎯 Exam style: 2 random questions", "ac-finish hs-wide", function () { oralT("EXAM"); }));
+  ORAL_TOPICS.forEach(function (tp) {
+    var n = ORAL.filter(function (o) { return o.topic === tp[0]; }).length;
+    root.appendChild(AppCore.btn(tp[1] + " " + tp[0] + " (" + n + ")", "ac-primary hs-wide", function () { oralT(tp[0]); }));
+  });
+  root.appendChild(AppCore.btn("🌍 All topics (" + ORAL.length + ")", "ac-primary hs-wide", function () { oralT("ALL"); }));
+}
+function oralT(T) {
+  var it = oralItems("ALL");
+  if (T === "EXAM") {
+    var tps = AppCore.shuffle(ORAL_TOPICS.map(function (x) { return x[0]; })).slice(0, 2);
+    it = tps.map(function (tp) { return AppCore.shuffle(it.filter(function (o) { return o.topic === tp; }))[0]; });
+  } else it = AppCore.shuffle(T === "ALL" ? it : it.filter(function (o) { return o.topic === T; }));
+  run(it, {title: "🎤 " + (T === "EXAM" ? "Exam style" : T === "ALL" ? "All oral topics" : T), gameKey: KEY + "-oral-" + T.replace(/\W/g, ""), again: function () { oralT(T); }, oral: true});
+}
 function oral(L) {
   var it = AppCore.shuffle(oralItems(L));
   run(it, {title: "🎤 " + labelOf(L), gameKey: KEY + "-oral-" + L, again: function () { oral(L); }, oral: true});
@@ -2481,7 +2515,7 @@ function run(items, o) {
     root.innerHTML = "";
     root.appendChild(AppCore.drillBar({title: o.title + " · " + (i + 1) + " / " + items.length, onBack: home, onFinish: end, game: G}));
     var card = el("div", "hs-card"); root.appendChild(card);
-    var tag = q.vocab ? "Vocabulary" : q.tv ? "Teacher's word list" : q.ty === "oral" ? "Oral" + (typeof ORAL_EST !== "undefined" && ORAL_EST ? " · Estimated — confirm with teacher" : "") : {listen: "Listening", spell: "Spelling", evid: "Find the evidence", scramble: "Build the sentence", mc: "Multiple choice", tf: "True or False", fill: Array.isArray(q.a) ? "Outline" : "Fill in the blank", order: "Put in order", open: "Critical thinking", multi: "Choose all that apply", fix: "Find the mistake and fix it", cloze: "Cloze Activity", match: "Vocabulary matching", label: "Label the diagram"}[q.ty];
+    var tag = q.vocab ? "Vocabulary" : q.tv ? "Teacher's word list" : q.ty === "oral" ? "Oral" + (q.topic ? " · Study Guide topic: " + q.topic : "") + (typeof ORAL_EST !== "undefined" && ORAL_EST ? " · Estimated — confirm with teacher" : "") : {listen: "Listening", spell: "Spelling", evid: "Find the evidence", scramble: "Build the sentence", mc: "Multiple choice", tf: "True or False", fill: Array.isArray(q.a) ? "Outline" : "Fill in the blank", order: "Put in order", open: "Critical thinking", multi: "Choose all that apply", fix: "Find the mistake and fix it", cloze: "Cloze Activity", match: "Vocabulary matching", label: "Label the diagram"}[q.ty];
     if (q.sec) tag = q.sec + " · " + tag;
     card.appendChild(el("div", "hs-tag", lessonById(q.L).icon + " " + esc(lessonById(q.L).name) + " · " + tag));
     if (q.ctx) card.appendChild(el("div", "hs-ctx", q.ctx));
