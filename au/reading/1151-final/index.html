@@ -1918,23 +1918,27 @@ var TVOCAB = {
   ]
 };
 
-/* Oral practice — Estimated from the stories (no teacher Oral sheet yet). */
+/* Oral practice — Estimated from the two stories (checked against the textbook, 2026-12-27). No teacher oral sheet yet. */
 var ORAL_EST = true;
 var ORAL = [
-  {L: "CB", q: "What things did Charlie McButton like?", a: "Charlie liked electronic things like handsets, bots and computer games.", keywords: ["handsets", "bots", "computer games"]},
-  {L: "CB", q: "What happened to the power in Charlie's town?", a: "A thunderstorm came and a lightning bolt struck an electrical tower, so the power went out.", keywords: ["thunderstorm", "lightning bolt", "tower"]},
-  {L: "CB", q: "Why did Charlie have to sit in the time-out chair?", a: "He pounced on his sister's doll and plucked out its battery, and she cried.", keywords: ["doll", "battery", "sister"]},
-  {L: "CB", q: "What did Charlie and Isabel Jane do together?", a: "They played hide-and-go-seek, built a blanket fort and pretended to be a wizard and a troll.", keywords: ["hide-and-go-seek", "blanket fort", "wizard", "troll"]},
-  {L: "CB", q: "What did Charlie learn in the story?", a: "He learned that trying new things, like playing with his sister without power, can be fun.", keywords: ["new things", "sister", "fun"]},
-  {L: "PP", q: "What was Prudy's problem?", a: "Prudy collected everything, and her room was full of clutter.", keywords: ["collected everything", "clutter", "room"]},
+  {L: "CB", q: "What did Charlie McButton like?", a: "Charlie liked computer games and electronic things like handsets and bots. He did not like it when the power went out.", keywords: ["computer games", "handsets / bots / electronic"]},
+  {L: "CB", q: "Why did the power go out?", a: "A thunderstorm came to town. A lightning bolt struck an electrical tower, so the power went out.", keywords: ["thunderstorm", "lightning bolt", "electrical tower"]},
+  {L: "CB", q: "What did Charlie's mother tell him to do?", a: "She told him to read a book, clean his room, sing a song or model clay.", keywords: ["read a book", "clean his room", "sing a song / model clay"]},
+  {L: "CB", q: "Why couldn't Charlie play his handheld game?", a: "It ran on one triple-A battery. The battery was gone from his backup device.", keywords: ["battery", "triple-A / AAA"]},
+  {L: "CB", q: "Where did Charlie find a battery?", a: "He found it in his sister Isabel Jane's talking doll. He pounced on the doll and took out the battery.", keywords: ["Isabel Jane", "doll", "pounced / took"]},
+  {L: "CB", q: "What happened after Charlie took the battery?", a: "Isabel Jane cried and hid in the tub. Charlie had to sit in the time-out chair.", keywords: ["cried", "tub", "time-out chair"]},
+  {L: "CB", q: "What did Charlie and Isabel Jane do together?", a: "They played hide-and-go-seek and built a big blanket fort. Charlie was the great wizard McSmells.", keywords: ["hide-and-go-seek", "blanket fort", "wizard"]},
+  {L: "CB", q: "What did Charlie learn at the end?", a: "He learned that he could have fun without power. He liked playing with his sister.", keywords: ["fun", "without power", "sister"]},
+  {L: "CB", q: "What genre is When Charlie McButton Lost Power? How do you know?", a: "It is a narrative poem. It tells a funny story, and the lines rhyme.", keywords: ["narrative poem", "story", "rhyme"]},
+  {L: "PP", q: "What was Prudy's problem?", a: "Prudy collected everything and could not throw anything away. Her room was full of clutter.", keywords: ["collected everything", "throw anything away", "clutter"]},
   {L: "PP", q: "What did Prudy's friends collect?", a: "Egbert collected butterflies, Belinda collected stamps, and Harold collected tin foil.", keywords: ["butterflies", "stamps", "tin foil"]},
-  {L: "PP", q: "What happened when Prudy brought home the silver gum wrapper?", a: "The walls bulged, the door strained, and her room exploded.", keywords: ["bulge", "strain", "exploded"]},
-  {L: "PP", q: "How did Prudy solve her problem?", a: "She looked for inspiration and built The Prudy Museum of Indescribable Wonderment.", keywords: ["inspiration", "museum"]},
-  {L: "PP", q: "Do you have a collection? What would you put in a museum?", a: "Yes, I collect stickers. I would put my stickers in a museum so everyone could see them.", keywords: ["I collect", "because"]},
-  {L: "SK", q: "What is a compound word? Give an example.", a: "A compound word is two smaller words joined together, like toothbrush.", keywords: ["two words", "joined", "example"]},
-  {L: "SK", q: "Tell me the plural of child, mouse and foot.", a: "Children, mice and feet.", keywords: ["children", "mice", "feet"]},
-  {L: "EM", q: "What are the parts of an email?", a: "An email has a To line, a subject, a message, and sometimes CC, BCC or an attachment.", keywords: ["to", "subject", "attachment"]},
-  {L: "EM", q: "What is the difference between a formal and an informal email?", a: "A formal email is official, like to a teacher. An informal email is relaxed and friendly, like to a friend.", keywords: ["formal", "informal", "friend"]}
+  {L: "PP", q: "What did Prudy's dad think of her collections?", a: "Her dad was very tidy and did not like clutter. He suggested hauling it all to the dump.", keywords: ["tidy", "clutter", "dump"]},
+  {L: "PP", q: "What happened when Prudy brought home a silver gum wrapper?", a: "The walls bulged and the door strained at the hinges. Then the room exploded with a big BANG!", keywords: ["bulged", "hinges / strained", "exploded / BANG"]},
+  {L: "PP", q: "Where did Prudy look for inspiration?", a: "She visited an art collection, a fish collection and a rock collection. She also went to the library to find ideas.", keywords: ["art / fish / rock collection", "library", "ideas"]},
+  {L: "PP", q: "How did Prudy solve her problem?", a: "She built the Prudy Museum of Indescribable Wonderment. Now her collections were neat and orderly, and everyone appreciated them.", keywords: ["museum", "neat and orderly", "appreciated"]},
+  {L: "PP", q: "Did Prudy stop collecting at the end?", a: "No, she did not. She could never really stop collecting!", keywords: ["no", "never", "collecting"]},
+  {L: "PP", q: "Why is Prudy's Problem a fantasy?", a: "It has make-believe events that could not happen. For example, a room cannot really explode.", keywords: ["make-believe", "could not happen", "explode"]},
+  {L: "PP", q: "Do you have a collection? What would you put in a museum?", a: "Yes, I collect stickers. I would put my stickers in a museum so everyone could see them.", keywords: ["I collect", "museum"]}
 ];
 
 /* ===== App code ===== */
@@ -2256,7 +2260,7 @@ function home() {
     AppCore.sentenceRace(root, {key: KEY + "-race", seconds: 90, items: it, onHome: home});
   }));
   if (BANK.some(function (q) { return q.ty === "evid"; })) g.appendChild(AppCore.btn("🔎 Find the Proof", "ac-primary", function () { pickLesson("🔎 Find the Proof — which story?", proof, true, false, function (id) { return BANK.some(function (q) { return q.L === id && q.ty === "evid"; }); }); }));
-  if (HAS_ORAL) g.appendChild(AppCore.btn("🎤 Oral Practice", "ac-primary", function () { pickLesson("🎤 Oral Practice — which lesson?", oral, true); }));
+  if (HAS_ORAL) g.appendChild(AppCore.btn("🎤 Oral Practice", "ac-primary", function () { pickLesson("🎤 Oral Practice — which story?", oral, true, false, function (id) { return ORAL.some(function (o) { return o.L === id; }); }); }));
   g.appendChild(AppCore.btn("🎧 Listening", "ac-primary", function () { pickLesson("🎧 Listening — which lesson?", listening, true); }));
   g.appendChild(AppCore.btn("🔤 Spelling", "ac-primary", function () { pickLesson("🔤 Spelling — which lesson?", spelling, true, false, function (id) { return spellItems(id).length > 0; }); }));
   root.appendChild(g);

@@ -1893,26 +1893,9 @@ var SORTS = {
     {t: "chef", bin: 3}, {t: "secretary", bin: 4}, {t: "businessman", bin: 4}, {t: "businesswoman", bin: 4}]}
 };
 
-/* Oral practice — Estimated from Unit 2 and Unit 4 (no teacher Oral sheet yet). Answer in full sentences. */
-var ORAL_EST = true;
-var ORAL = [
-  {L: "JB", q: "What does your mom or dad do?", a: "My mom is a nurse. She works at a hospital.", keywords: ["is a", "works at"]},
-  {L: "JB", q: "What do you want to be? Where will you work?", a: "I want to be a chef. I will work at a restaurant.", keywords: ["chef / doctor / …", "restaurant / hospital / …"]},
-  {L: "JB", q: "Where does a firefighter work?", a: "A firefighter works at a fire station.", keywords: ["works", "fire station"]},
-  {L: "WY", q: "Why does a doctor like his job?", a: "Because he likes helping people.", keywords: ["Because", "likes", "helping people"]},
-  {L: "WY", q: "When do you take a bath?", a: "I take a bath every night.", keywords: ["I take a bath", "time word"]},
-  {L: "WY", q: "When is your birthday? How do you celebrate it?", a: "My birthday is in July. I usually have a party with my family.", keywords: ["in + month", "usually"]},
-  {L: "SP", q: "What do you usually do on Saturday mornings? What are you doing now?", a: "I usually clean my room on Saturday mornings. Now I am talking to you.", keywords: ["usually", "am …ing"]},
-  {L: "SP", q: "How do you usually go to school? Is today different?", a: "I usually go to school by car, but today I am walking.", keywords: ["usually", "but today", "am …ing"]},
-  {L: "WE", q: "What's the weather like today?", a: "It's sunny and hot today.", keywords: ["It's", "sunny / cloudy / raining / windy"]},
-  {L: "WE", q: "Imagine it's November. What's the weather like? What are you wearing?", a: "It's cold. I'm wearing a jacket and boots.", keywords: ["It's cold", "I'm wearing"]},
-  {L: "GT", q: "What are you going to be when you grow up?", a: "I'm going to be a scientist.", keywords: ["I'm going to be"]},
-  {L: "GT", q: "Tell me one thing you are going to do and one thing you aren't going to do this weekend.", a: "I'm going to ride my bike. I'm not going to watch TV.", keywords: ["I'm going to", "I'm not going to"]},
-  {L: "GQ", q: "Are you going to have a party next weekend?", a: "No, I'm not. I'm going to visit my grandma.", keywords: ["Yes, I am / No, I'm not", "going to"]},
-  {L: "GQ", q: "Your friend says, \"I'm bored.\" Give an idea.", a: "How about going swimming? Let's go swimming!", keywords: ["How about …ing", "Let's"]},
-  {L: "PQ", q: "Ask me if I am going to live in Spain next year.", a: "Are you going to live in Spain next year?", keywords: ["Are you going to", "live"]},
-  {L: "PQ", q: "Is it going to rain later? Answer with a short answer.", a: "Yes, it is. / No, it isn't.", keywords: ["it is / it isn't"]}
-];
+/* Grammar has no oral test: its oral is the Live English oral (au/live/1151-final). */
+var ORAL_EST = false;
+var ORAL = [];
 
 /* ===== App code ===== */
 AppCore.injectCSS(); KidKit.injectCSS();
@@ -2242,12 +2225,12 @@ function home() {
     AppCore.sentenceRace(root, {key: KEY + "-race", seconds: 90, items: it, onHome: home});
   }));
   if (BANK.some(function (q) { return q.ty === "evid"; })) g.appendChild(AppCore.btn("🔎 Find the Proof", "ac-primary", function () { pickLesson("🔎 Find the Proof — which story?", proof, true, false, function (id) { return BANK.some(function (q) { return q.L === id && q.ty === "evid"; }); }); }));
-  if (HAS_ORAL) g.appendChild(AppCore.btn("🎤 Oral Practice", "ac-primary", function () { pickLesson("🎤 Oral Practice — which lesson?", oral, true); }));
+  g.appendChild(AppCore.btn("🎤 Oral = Live English ↗", "ac-primary", function () { location.href = "../../live/1151-final/?oral"; }));
   g.appendChild(AppCore.btn("🎧 Listening", "ac-primary", function () { pickLesson("🎧 Listening — which lesson?", listening, true); }));
   g.appendChild(AppCore.btn("🔤 Spelling", "ac-primary", function () { pickLesson("🔤 Spelling — which lesson?", spelling, true, false, function (id) { return spellItems(id).length > 0; }); }));
   root.appendChild(g);
   var n = 0; LESSONS.forEach(function (l) { n += pool(l.id).length; });
-  root.appendChild(el("p", "hs-note", "Question bank: " + n + " questions" + (HAS_ORAL ? " + " + ORAL.length + " oral questions" : "") + ". Scope: " + APP.scope));
+  root.appendChild(el("p", "hs-note", "Question bank: " + n + " questions" + (HAS_ORAL && ORAL.length ? " + " + ORAL.length + " oral questions" : "") + ". Scope: " + APP.scope));
 }
 function unitIntro(L) {
   window.scrollTo(0, 0); root.innerHTML = "";
