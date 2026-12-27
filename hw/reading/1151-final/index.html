@@ -2196,6 +2196,7 @@ function home() {
   root.innerHTML = "";
   root.appendChild(el("div", "hs-hero", "<h1>" + APP.title + "</h1><p>" + APP.sub + "</p>"));
   root.appendChild(el("div", "hs-path", "<b>How to study</b><br>① 📒 Learn the words → ② 📖 Read the key points and practise each lesson → ③ 📘📗📙 Final Review A, B, C → ④ 🎲 Random Final Review until you get 3 stars!"));
+  var nb = el("a", "ac-btn ac-primary", "📒 Key Notes 重點筆記（表格＋圖）"); nb.href = "notes.html"; nb.style.cssText = "display:block;text-align:center;margin:10px 0;font-size:1.1rem;padding:14px;text-decoration:none"; root.appendChild(nb);
   var map = el("div"); root.appendChild(map);
   var lv = [];
   LESSONS.forEach(function (l) {
