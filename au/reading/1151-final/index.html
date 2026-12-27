@@ -1569,9 +1569,11 @@ var LESSONS = [
   {id: "CB", name: "When Charlie McButton Lost Power", icon: "⚡", boss: "Blackout Beast"},
   {id: "PP", name: "Prudy's Problem", icon: "🧸", boss: "Clutter Monster"},
   {id: "SK", name: "Prudy Word Work", icon: "🔤", boss: "Plural Pirate"},
-  {id: "EM", name: "Email Words (W9–W16 vocabulary)", icon: "✉️", boss: "Spam Goblin"}
+  {id: "EM", name: "Email Words (W9–W16 vocabulary)", icon: "✉️", boss: "Spam Goblin"},
+  {id: "MY", name: "My Mistakes", icon: "🎯", boss: "Mistake Mender"}
 ];
 var VOCAB = {
+  MY: [],
   CB: [], PP: [], EM: [],
   SK: [
     ["sunglasses", "glasses that protect your eyes from the sun"],
@@ -1918,6 +1920,40 @@ var TVOCAB = {
   ]
 };
 
+/* 🎯 My Mistakes — from Audrey's 12/23 practice exams A/B (graded 12/25–27) */
+BANK = BANK.concat([  {"ty": "fill", "t": "The ___ of this email is “Game on Saturday”.", "a": "subject", "w": ["format", "attachment"], "exp": "subject 主旨 = what the email is about. format 格式 = how the email should look.", "L": "MY"},
+  {"ty": "fill", "t": "What is the correct email ___? (To, Subject, Hello…, Love…)", "a": "format", "w": ["subject", "attachment"], "exp": "format 格式 = the right way to set out an email.", "L": "MY"},
+  {"ty": "fill", "t": "He tied up the present with a ___.", "a": "ribbon", "w": ["clutter", "souvenir"], "exp": "ribbon 緞帶. clutter = a messy pile of things.", "L": "MY"},
+  {"ty": "tf", "q": "Charlie stayed bored all day long.", "a": false, "exp": "False. He played with Isabel Jane and forgot to be bored.", "L": "MY"},
+  {"ty": "tf", "q": "When you BCC someone, everyone can see their email address.", "a": false, "exp": "False. BCC = blind carbon copy: the address is HIDDEN. 密件副本，別人看不到。", "L": "MY"},
+  {"ty": "mc", "q": "You want to send a copy, but keep that person's email address hidden. What do you use?", "a": "BCC", "w": ["CC", "To"], "exp": "Hidden → BCC (B = blind 看不見). CC = everyone can see.", "L": "MY"},
+  {"ty": "tf", "q": "Deer is the same in the singular and the plural.", "a": true, "exp": "True. one deer, two deer.", "L": "MY"},
+  {"ty": "tf", "q": "The plural of mouse is mouses.", "a": false, "exp": "False. one mouse → two mice.", "L": "MY"},
+  {"ty": "tf", "q": "“Collection” is a compound word.", "a": false, "exp": "False. A compound word = two small words joined (rail + road). Collection is one word.", "L": "MY"},
+  {"ty": "tf", "q": "Charlie made a quick decision that showed a real lack of vision.", "a": true, "exp": "True. He grabbed the battery without thinking ahead. lack of vision = 沒想清楚後果。", "L": "MY"},
+  {"ty": "fill", "t": "My mom heard me sneaking out because my bedroom door's ___ squeak.", "a": "hinges", "w": ["scrutinize", "avalanche"], "exp": "hinges 門的鉸鏈 — the metal parts that let a door open and squeak.", "L": "MY"},
+  {"ty": "fill", "t": "The police will ___ the crime scene carefully for clues.", "a": "scrutinize", "w": ["strained", "barely"], "exp": "scrutinize 仔細檢查 = look very carefully.", "L": "MY"},
+  {"ty": "fill", "t": "We ___ have enough time to read the story! There is no way we can answer all the questions.", "a": "barely", "w": ["scattered", "bulged"], "exp": "barely 幾乎不 = only just; almost not.", "L": "MY"},
+  {"ty": "fill", "t": "The ___ wore an old straw hat.", "a": "scarecrow", "w": ["football", "lawnmower"], "exp": "scarecrow 稻草人 — it stands in a field and wears a straw hat.", "L": "MY"},
+  {"ty": "fill", "t": "Carlo has 20 ___ of string.", "a": "feet", "w": ["foot", "foots"], "exp": "one foot → two feet.", "L": "MY"},
+  {"ty": "mc", "q": "What does “gadget” mean?", "a": "a small tool or device that does something useful", "w": ["a small area surrounded by a fence", "to jump or move quickly to catch something"], "exp": "gadget 小裝置, like Charlie's handheld game.", "L": "MY"},
+  {"ty": "fill", "t": "They had an early ___ before going to the theater.", "a": "supper", "w": ["chattering", "attachment"], "exp": "supper 晚餐 = an evening meal.", "L": "MY"},
+  {"ty": "fill", "t": "She spent the morning ___ away to her friends.", "a": "chattering", "w": ["supper", "fungi"], "exp": "chattering 嘰嘰喳喳地聊天 = talking a lot.", "L": "MY"},
+  {"ty": "mc", "q": "An email to your best friend can be…", "a": "informal", "w": ["official", "formal"], "exp": "Friend → informal (relaxed, friendly). Principal or teacher → formal.", "L": "MY"},
+  {"ty": "mc", "q": "Where did Dad suggest hauling everything?", "a": "to the dump", "w": ["to the thrift shop", "to Neptune"], "exp": "“Why don't we haul it all to the dump?” he suggested. dump 垃圾場", "L": "MY"},
+  {"ty": "mc", "q": "Which item goes with Prudy's Mom?", "a": "an old mushroom", "w": ["stamps", "butterflies"], "exp": "Mom found an old mushroom at the thrift shop. Belinda = stamps, Egbert = butterflies.", "L": "MY"},
+  {"ty": "tf", "q": "Charlie thinks it is GOOD that Isabel put her foot on his knee.", "a": false, "exp": "The good things: she didn't have fleas, and she'd secretly eat up his peas.", "L": "MY"},
+  {"ty": "order", "q": "Comic strip: put the captions in order.", "items": ["The walls in Prudy's room started to bulge.", "The door started to strain at the hinges.", "BANG! The room exploded!"], "L": "MY"},
+  {"ty": "order", "q": "Put the story events in order.", "items": ["A lightning bolt makes the power go out.", "Charlie tries to play with clay.", "His gadget has no battery.", "He takes the battery from Isabel Jane's doll.", "Charlie sits in the time-out chair.", "Charlie and Isabel Jane play hide-and-go-seek and build a fort.", "The power comes back with a big surge."], "L": "MY"},
+  {"ty": "open", "q": "Name two places Prudy visited for inspiration.", "a": "She visited an art collection, a fish collection, a rock collection and the library.", "points": [["art"], ["fish"], ["rock"], ["library"]], "need": 2, "L": "MY"},
+  {"ty": "open", "q": "What brilliant plan did Prudy come up with? Answer with a complete sentence.", "a": "She built the Prudy Museum of Indescribable Wonderment.", "points": [["museum"], ["built", "build", "made", "make", "opened", "open"]], "need": 2, "L": "MY"},
+  {"ty": "open", "q": "Why did the power go out?", "a": "A lightning bolt struck an electrical tower.", "points": [["lightning"], ["tower"]], "need": 2, "L": "MY"},
+  {"ty": "open", "q": "What did Charlie do to Isabel Jane's doll? Use the past tense.", "a": "Charlie took the battery out of Isabel Jane's doll.", "points": [["took", "pulled", "plucked"], ["battery"]], "need": 2, "L": "MY"},
+  {"ty": "open", "q": "Name two things Charlie and Isabel Jane did together without power.", "a": "They played hide-and-go-seek and built a big blanket fort.", "points": [["hide"], ["fort"], ["wizard", "troll"]], "need": 2, "L": "MY"},
+  {"ty": "open", "q": "Did Charlie like to model clay? Copy the sentence from the story.", "a": "No. He could only make snowmen and snails, and it got under his nails.", "points": [["snowmen", "snails"], ["nails"]], "need": 2, "L": "MY"},
+  {"ty": "fix", "s": "She's room was too full of things.", "wrong": "She's", "a": "Her", "w": ["Hers", "She"], "exp": "Her room = 她的房間. She's = she is.", "L": "MY"},
+  {"ty": "mc", "q": "Which spelling is correct? (to understand a situation)", "a": "realize", "w": ["reazile", "relize"], "exp": "re-al-ize: r-e-a-l-i-z-e.", "L": "MY"}
+]);
 /* Oral practice — Estimated from the two stories (checked against the textbook, 2026-12-27). No teacher oral sheet yet. */
 var ORAL_EST = true;
 var ORAL = [

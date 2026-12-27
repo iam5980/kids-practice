@@ -1569,9 +1569,11 @@ var LESSONS = [
   {id: "CA", name: "Classifying Animals", icon: "🐢", boss: "Backbone Beast"},
   {id: "PL", name: "Plant Life Cycles", icon: "🌻", boss: "Seed Snatcher"},
   {id: "AL", name: "Animal Life Cycles", icon: "🐸", boss: "Tadpole Titan"},
-  {id: "PY", name: "From Parents to Young", icon: "👪", boss: "Trait Troll"}
+  {id: "PY", name: "From Parents to Young", icon: "👪", boss: "Trait Troll"},
+  {id: "MY", name: "My Mistakes", icon: "🎯", boss: "Mistake Mender"}
 ];
 var VOCAB = {
+  MY: [],
   AP: [
     ["animal", "a living thing that can move and must eat other living things for food"],
     ["structure", "a part of an animal that helps it get what it needs, like legs, fins or wings"],
@@ -2070,6 +2072,40 @@ BANK = BANK.concat([
   {L:"PY",ty:"open",src:"wb",q:"What is the difference between traits that are inherited and traits that are not inherited? Give examples.",a:"Inherited traits come from parents, like eye color. Traits that are not inherited are learned or caused by the environment, like riding a bike or a scar.",points:[["parents"],["learned","learn","environment"],["eye","hair","bike","read","scar"]],need:2}
 ]);
 
+/* 🎯 My Mistakes — from Audrey's 12/23 practice exams A/B (graded 12/25–27) */
+BANK = BANK.concat([  {"ty": "mc", "q": "structures that take in oxygen from water", "a": "gills", "w": ["lungs", "muscles"], "exp": "water → gills 鰓. air → lungs 肺.", "L": "MY"},
+  {"ty": "mc", "q": "Which plant structure makes seeds?", "a": "flower", "w": ["embryo", "fruit"], "exp": "The flower MAKES seeds. The fruit HOLDS seeds. The embryo is inside a seed.", "L": "MY"},
+  {"ty": "mc", "q": "What can fur do for an animal?", "a": "shield it from the cold", "w": ["help it breathe water", "help it make food"], "exp": "Fur keeps an animal warm. 毛皮保暖。", "L": "MY"},
+  {"ty": "mc", "q": "What does the female part of a flower make?", "a": "tiny eggs", "w": ["pollen", "cones"], "exp": "female 雌 → tiny eggs. male 雄 → pollen.", "L": "MY"},
+  {"ty": "mc", "q": "Animals use all the structures below to get oxygen EXCEPT…", "a": "eyes", "w": ["gills", "lungs"], "exp": "EXCEPT = 「不是」哪一個. Eyes are for seeing, not breathing.", "L": "MY"},
+  {"ty": "fill", "t": "Animals are hatched from eggs or born ___.", "a": "live", "w": ["adults", "die"], "exp": "born live 胎生 (like mammals).", "L": "MY"},
+  {"ty": "order", "q": "Put the frog life cycle in order.", "items": ["egg", "tadpole", "young frog", "adult frog"], "L": "MY"},
+  {"ty": "fill", "t": "Birds ___ from eggs.", "a": "hatch", "w": ["born", "live"], "exp": "hatch 孵出: h-a-t-c-h.", "L": "MY"},
+  {"ty": "mc", "q": "A snail is a(n)…", "a": "invertebrate", "w": ["vertebrate", "mammal"], "exp": "No backbone → invertebrate.", "L": "MY"},
+  {"ty": "mc", "q": "A turtle is a(n)…", "a": "vertebrate", "w": ["invertebrate", "insect"], "exp": "A turtle has a backbone → vertebrate (a reptile).", "L": "MY"},
+  {"ty": "fill", "t": "any of the hard parts inside a human or animal that make up its frame = ___", "a": "bone", "w": ["group", "structure"], "exp": "Write the WORD, not a number.", "L": "MY"},
+  {"ty": "fill", "t": "a vertebrate with scaly skin, like a snake or turtle = ___", "a": "reptile", "w": ["mammal", "structure"], "exp": "scaly skin → reptile 爬蟲類.", "L": "MY"},
+  {"ty": "order", "q": "Put the steps of germination in order.", "items": ["The seed soaks up water.", "It swells and breaks its covering.", "The embryo grows out of the seed.", "It grows into a seedling."], "L": "MY"},
+  {"ty": "open", "q": "Name two ways seeds travel.", "a": "The wind blows them, and animals carry them on their fur or eat the fruit.", "points": [["wind"], ["animal", "animals", "fur", "squirrel", "bird", "eat"], ["water", "fall", "falls"]], "need": 2, "L": "MY"},
+  {"ty": "open", "q": "How might long legs help a bird that lives in a pond environment?", "a": "Long legs help the bird walk in the water and catch fish.", "points": [["walk", "wade", "stand"], ["water"], ["fish", "food", "catch"]], "need": 2, "L": "MY"},
+  {"ty": "open", "q": "How can a flower's sweet smell help it to become pollinated?", "a": "The sweet smell attracts bees. They carry pollen to other flowers.", "points": [["attract", "attracts", "bring", "brings"], ["bee", "bees", "animals", "insects"], ["pollen"]], "need": 2, "L": "MY"},
+  {"ty": "fill", "t": "The skaters were ___ over the ice.", "a": "gliding", "w": ["slither", "muscles"], "exp": "glide 滑行 → gliding.", "L": "MY"},
+  {"ty": "mc", "q": "Classify: strong muscles; lightweight bones", "a": "birds", "w": ["reptiles", "fish"], "exp": "Light bones help birds fly.", "L": "MY"},
+  {"ty": "tf", "q": "All seeds have the same job: to grow into a new plant.", "a": true, "exp": "True. That is the function of a seed.", "L": "MY"},
+  {"ty": "tf", "q": "Conifers make seeds inside flowers.", "a": false, "exp": "False. Conifers make seeds inside CONES.", "L": "MY"},
+  {"ty": "tf", "q": "Birds breathe air with gills.", "a": false, "exp": "False. Birds breathe with lungs.", "L": "MY"},
+  {"ty": "fill", "t": "Seeds form when an egg joins with ___.", "a": "pollen", "w": ["water", "nectar"], "exp": "egg + pollen → seed.", "L": "MY"},
+  {"ty": "fill", "t": "Vertebrates that have scaly skin and breathe through lungs are called ___.", "a": "reptiles", "w": ["mammals", "amphibians"], "exp": "scaly skin + lungs → reptiles.", "L": "MY"},
+  {"ty": "fill", "t": "The young plant inside a seed is called an ___.", "a": "embryo", "w": ["egg", "seedling"], "exp": "embryo 胚 = the baby plant inside the seed.", "L": "MY"},
+  {"ty": "fill", "t": "a very young plant that has grown from a seed = ___", "a": "seedling", "w": ["cone", "nut"], "exp": "seedling 幼苗.", "L": "MY"},
+  {"ty": "fill", "t": "a common, bright yellow wild flower = ___", "a": "dandelion", "w": ["pollination", "cone"], "exp": "dandelion 蒲公英.", "L": "MY"},
+  {"ty": "mc", "q": "Which word means “an animal with no backbone”?", "a": "invertebrate", "w": ["mollusk", "spider"], "exp": "A mollusk is ONE kind of invertebrate. The word that means “no backbone” is invertebrate.", "L": "MY"},
+  {"ty": "mc", "q": "A frog belongs to which animal group?", "a": "amphibian", "w": ["reptile", "fish"], "exp": "Frogs live in water and on land → amphibian.", "L": "MY"},
+  {"ty": "open", "q": "What characteristics do lions have that help scientists classify them?", "a": "Lions have a backbone, fur, and feed milk to their young, so they are mammals.", "points": [["backbone"], ["fur", "hair"], ["milk"], ["mammal", "mammals"]], "need": 3, "L": "MY"},
+  {"ty": "open", "q": "Why do mammals care for their young until they can get food on their own, and reptiles and fish do not?", "a": "Young mammals are born small and cannot find food by themselves. Young reptiles and fish look like their parents and can find food on their own.", "points": [["small", "cannot", "can't", "helpless"], ["look like", "on their own", "find food", "by themselves"]], "need": 2, "L": "MY"},
+  {"ty": "open", "q": "What is the difference between a vertebrate and an invertebrate? Give an example of each.", "a": "A vertebrate has a backbone, like a dog. An invertebrate has no backbone, like an insect.", "points": [["backbone"], ["dog", "cat", "fish", "bird", "tiger", "snake", "frog", "lion", "shark"], ["insect", "spider", "snail", "worm", "crab", "jelly", "squid", "beetle"]], "need": 3, "L": "MY"},
+  {"ty": "open", "q": "How is a bird's life cycle different from a mammal's?", "a": "A bird hatches from an egg. A mammal is born live and is fed by its parents.", "points": [["hatch", "hatches", "egg"], ["born", "milk", "fed"]], "need": 2, "L": "MY"}
+]);
 /* Oral practice — only the four Study Guide oral topics: vertebrates, invertebrates, parts of animals, seeds (2026-12-27). */
 var ORAL_EST = false;
 var ORAL = [

@@ -1572,9 +1572,11 @@ var LESSONS = [
   {id: "WE", name: "What's the weather like?", icon: "⛅", boss: "Storm Sprite"},
   {id: "GT", name: "Going to: yes and no", icon: "🎯", boss: "Plan Pirate"},
   {id: "GQ", name: "Going to: questions + Let's talk", icon: "🗺️", boss: "Quiz Wizard"},
-  {id: "PQ", name: "Pop Quiz Fix-Up: going to", icon: "📝", boss: "Mistake Monster"}
+  {id: "PQ", name: "Pop Quiz Fix-Up: going to", icon: "📝", boss: "Mistake Monster"},
+  {id: "MY", name: "My Mistakes", icon: "🎯", boss: "Mistake Mender"}
 ];
 var VOCAB = {
+  MY: [],
   JB: [
     ["chef", "a person who cooks food in a restaurant"],
     ["doctor", "a person who helps sick people get better"],
@@ -1893,6 +1895,31 @@ var SORTS = {
     {t: "chef", bin: 3}, {t: "secretary", bin: 4}, {t: "businessman", bin: 4}, {t: "businesswoman", bin: 4}]}
 };
 
+/* 🎯 My Mistakes — from Audrey's 12/23 practice exams A/B (graded 12/25–27) */
+BANK = BANK.concat([  {"ty": "mc", "q": "It usually rains in the summer, but this year it's ___ in the winter, too.", "a": "raining", "w": ["rains", "rain"], "exp": "it's = it is → is + -ing. (this year = now, so use -ing)", "L": "MY"},
+  {"ty": "mc", "q": "How often does she visit her grandma?", "a": "She usually visits her twice a month.", "w": ["She usually visit her twice a month.", "She is usually visiting her twice a month."], "exp": "she + usually → visits (加 s).", "L": "MY"},
+  {"ty": "mc", "q": "My cousin Julia is going to ___ with the Bolshoi Ballet.", "a": "dance", "w": ["dances", "dancing"], "exp": "going to + 原形動詞: going to dance.", "L": "MY"},
+  {"ty": "mc", "q": "What are you doing? — I'm ___ TV!", "a": "watching", "w": ["watch", "watches"], "exp": "I'm (I am) + -ing → watching.", "L": "MY"},
+  {"ty": "mc", "q": "Why does the businessman like his job?", "a": "Because he likes to make money.", "w": ["Because I like to make money.", "Because he like to make money."], "exp": "Talk about HIM → he likes.", "L": "MY"},
+  {"ty": "mc", "q": "What are the firemen going to do?", "a": "The firemen are going to put out the fire.", "w": ["The firemen is going to put out the fire.", "The firemen going to put out the fire."], "exp": "firemen = they → are going to.", "L": "MY"},
+  {"ty": "tf", "q": "We say “in the summer” and “on Fridays”.", "a": true, "exp": "in + season / month; on + day.", "L": "MY"},
+  {"ty": "fill", "t": "Jane usually drives to work, but today she is ___.", "a": "walking", "w": ["walks", "walk"], "exp": "today she is + -ing → walking.", "L": "MY"},
+  {"ty": "fill", "t": "a woman who works in business and makes money = ___", "a": "businesswoman", "w": ["business", "secretary"], "exp": "person = businesswoman / businessman. business = the work itself.", "L": "MY"},
+  {"ty": "fix", "s": "Kevin study English every evening.", "wrong": "study", "a": "studies", "w": ["studys", "studying"], "exp": "he + every evening → studies (y → ies).", "L": "MY"},
+  {"ty": "scramble", "q": "What are the workers going to do? (dig the road)", "a": "The workers are going to dig the road.", "extra": ["is"], "L": "MY"},
+  {"ty": "scramble", "q": "Build the sentence.", "a": "I usually go on vacation in winter.", "extra": ["going"], "L": "MY"},
+  {"ty": "scramble", "q": "What is he going to do on Wednesday?", "a": "He is going to go swimming on Wednesday.", "extra": ["goes"], "L": "MY"},
+  {"ty": "scramble", "q": "Write the question: you / live in Spain next year", "a": "Are you going to live in Spain next year?", "extra": ["do"], "L": "MY"},
+  {"ty": "scramble", "q": "Write the question: Judy and Jolin / fight with each other", "a": "Are Judy and Jolin going to fight with each other?", "extra": ["Is"], "L": "MY"},
+  {"ty": "scramble", "q": "Write the question: it / rain later", "a": "Is it going to rain later?", "extra": ["Does"], "L": "MY"},
+  {"ty": "mc", "q": "Which sentence is correct?", "a": "Alice is going to sweep the floor.", "w": ["Alice is going to sweeps the floor.", "Alice going to sweep the floor."], "exp": "is + going to + 原形動詞.", "L": "MY"},
+  {"ty": "mc", "q": "What does your uncle do?", "a": "He is a doctor.", "w": ["He goes to work by bus.", "At home."], "exp": "What does he do? = What is his JOB?", "L": "MY"},
+  {"ty": "tf", "q": "In a going-to question, only am / is / are moves to the front.", "a": true, "exp": "He is going to… → Is he going to…?", "L": "MY"},
+  {"ty": "tf", "q": "“Are you going to swim? — No, I don't.” is correct.", "a": false, "exp": "Are you…? → Yes, I am. / No, I'm not.", "L": "MY"},
+  {"ty": "tf", "q": "“She is going to sleep” talks about the future (a plan).", "a": true, "exp": "be going to = a plan for later.", "L": "MY"},
+  {"ty": "mc", "q": "Are you going to ride your bike next weekend? — No, ___", "a": "I'm not.", "w": ["I don't.", "I amn't."], "exp": "Are you…? → No, I'm not.", "L": "MY"},
+  {"ty": "fill", "t": "___ are playing volleyball now.", "a": "They", "w": ["Their", "There"], "exp": "They = 他們. Their = 他們的. There = 那裡.", "L": "MY"}
+]);
 /* Grammar has no oral test: its oral is the Live English oral (au/live/1151-final). */
 var ORAL_EST = false;
 var ORAL = [];
