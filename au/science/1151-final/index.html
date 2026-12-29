@@ -2374,6 +2374,12 @@ function home() {
     if (id === "LIT") return setsMenu();
     unitIntro(id);
   }});
+  var lab = AppCore.btn("🐙 Animal Groups Lab — learn, match, sort, listen until mastered", "ac-primary", groupsLab);
+  lab.style.cssText = "display:block;width:100%;margin:12px 0;font-size:1.15rem;background:#C55A11;border-color:#C55A11";
+  root.appendChild(lab);
+  var plab = AppCore.btn("🌱 Plant Words Lab — embryo, germinate, seedling, flower, fruit", "ac-primary", plantLab);
+  plab.style.cssText = "display:block;width:100%;margin:12px 0;font-size:1.15rem;background:#2E7D32;border-color:#2E7D32";
+  root.appendChild(plab);
   root.appendChild(el("h2", "hs-h2", "⭐ Bonus practice"));
   var g = el("div", "hs-games");
   g.appendChild(AppCore.btn("🃏 Word Flip", "ac-primary", function () { pickLesson("🃏 Word Flip — which lesson?", flip, true); }));
@@ -2728,6 +2734,351 @@ function run(items, o) {
   }
   show();
 }
+/* ===== 🐙 Animal Groups Lab (added 2026-12-29): learn → match → sort → listen until mastered → spell ===== */
+var GSVG = (function () {
+  function s(b) { return '<svg viewBox="0 0 100 80" width="92" height="74" xmlns="http://www.w3.org/2000/svg">' + b + '</svg>'; }
+  return {
+    sponges: s('<path d="M30 75 L34 22 Q50 12 66 22 L70 75Z" fill="#F4C542" stroke="#9A7B12" stroke-width="2"/><circle cx="44" cy="34" r="4" fill="#9A7B12"/><circle cx="56" cy="44" r="4" fill="#9A7B12"/><circle cx="43" cy="55" r="4" fill="#9A7B12"/><circle cx="57" cy="64" r="3.5" fill="#9A7B12"/><circle cx="50" cy="20" r="5" fill="#fff" stroke="#9A7B12"/>'),
+    jellies: s('<path d="M22 40 Q50 0 78 40Z" fill="#F7A8D8" stroke="#B0417E" stroke-width="2"/><path d="M30 40 q-4 12 2 22 q4 8-2 16 M42 40 q4 12-2 22 q-4 10 2 16 M58 40 q-4 12 2 22 q4 10-2 16 M70 40 q4 12-2 22 q-4 8 2 16" fill="none" stroke="#B0417E" stroke-width="2"/>'),
+    worms: s('<path d="M12 58 q12-24 24 0 q12 24 24 0 q12-24 24 0" fill="none" stroke="#C97B84" stroke-width="10" stroke-linecap="round"/><circle cx="85" cy="55" r="2" fill="#333"/>'),
+    "sea stars and urchins": s('<path d="M30 8 L36 30 L58 30 L40 43 L47 66 L30 52 L13 66 L20 43 L2 30 L24 30Z" fill="#F39C5A" stroke="#A04D12" stroke-width="2"/><circle cx="75" cy="50" r="13" fill="#6C3483"/>' + [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map(function (a) { var r = a * Math.PI / 180; return '<line x1="' + (75 + 12 * Math.cos(r)) + '" y1="' + (50 + 12 * Math.sin(r)) + '" x2="' + (75 + 22 * Math.cos(r)) + '" y2="' + (50 + 22 * Math.sin(r)) + '" stroke="#6C3483" stroke-width="2"/>'; }).join('')),
+    mollusks: s('<path d="M10 68 Q40 74 62 68 L62 60 Q40 64 14 62Z" fill="#B7D77A" stroke="#5B7D1E" stroke-width="2"/><circle cx="46" cy="44" r="20" fill="#E0B07A" stroke="#7A4E1E" stroke-width="2"/><path d="M46 44 m-12 0 a12 12 0 1 1 12 12 a7 7 0 1 1 -6 -7" fill="none" stroke="#7A4E1E" stroke-width="2"/><path d="M60 62 L72 40 M64 62 L80 44" stroke="#5B7D1E" stroke-width="2"/><circle cx="72" cy="39" r="2.5" fill="#333"/><circle cx="80" cy="43" r="2.5" fill="#333"/>'),
+    arthropods: s('<ellipse cx="50" cy="48" rx="24" ry="15" fill="#E74C3C" stroke="#922B21" stroke-width="2"/><path d="M28 44 L14 36 L8 42 M28 52 L12 56 M72 44 L86 36 L92 42 M72 52 L88 56 M34 60 L26 72 M66 60 L74 72 M42 62 L38 74 M58 62 L62 74" stroke="#922B21" stroke-width="3" fill="none"/><path d="M34 36 L26 18 Q20 14 22 24 M66 36 L74 18 Q80 14 78 24" stroke="#922B21" stroke-width="3" fill="none"/><circle cx="44" cy="40" r="2.5" fill="#fff"/><circle cx="56" cy="40" r="2.5" fill="#fff"/>'),
+    insects: s('<ellipse cx="50" cy="46" rx="20" ry="24" fill="#E53935" stroke="#7B1F1F" stroke-width="2"/><line x1="50" y1="22" x2="50" y2="70" stroke="#222" stroke-width="2"/><circle cx="50" cy="20" r="9" fill="#222"/><circle cx="41" cy="40" r="4" fill="#222"/><circle cx="59" cy="40" r="4" fill="#222"/><circle cx="42" cy="56" r="4" fill="#222"/><circle cx="58" cy="56" r="4" fill="#222"/><path d="M31 36 L18 30 M30 48 L16 48 M31 60 L18 68 M69 36 L82 30 M70 48 L84 48 M69 60 L82 68" stroke="#222" stroke-width="2.5"/>' + '<text x="88" y="12" font-size="11" font-weight="bold" fill="#FFD27F" text-anchor="end">6 legs</text>')
+  };
+})();
+var GROUPS = [
+  {g: "sponges", zh: "海綿動物", hook: "Stay in ONE place. Body FULL OF HOLES.", ex: "sponges", trap: "A sponge is an animal, not a plant."},
+  {g: "jellies", zh: "水母", hook: "No bones. Long TENTACLES that STING.", ex: "jellyfish", trap: "A jellyFISH is NOT a fish! It is a jelly."},
+  {g: "worms", zh: "蠕蟲", hook: "Long, soft body. NO legs. Lives in the soil.", ex: "earthworm", trap: "More than ONE MILLION kinds of worms."},
+  {g: "sea stars and urchins", zh: "海星和海膽", hook: "SPINY skin. Many have FIVE arms.", ex: "sea star, sea urchin", trap: "A sea star is NOT a fish. Spell it: u-r-c-h-i-n-s."},
+  {g: "mollusks", zh: "軟體動物", hook: "SOFT body. Many have a SHELL.", ex: "snail, squid, octopus, clam", trap: "Squid and octopuses are MOLLUSKS, not jellies!"},
+  {g: "arthropods", zh: "節肢動物", hook: "JOINTED legs and a hard EXOSKELETON. The BIGGEST group.", ex: "crab, lobster, spider", trap: "Insects are arthropods, too."},
+  {g: "insects", zh: "昆蟲", hook: "SIX legs.", ex: "ladybug, beetle, mosquito, ant", trap: "Count the legs: 6 legs = insect. A spider has 8 legs."}
+];
+var GVERT = [
+  {g: "mammals", hook: "Fur or hair. Babies drink milk."}, {g: "birds", hook: "Feathers and wings. Lay eggs."},
+  {g: "reptiles", hook: "Dry, scaly skin. Lay eggs on land."}, {g: "amphibians", hook: "Start in water, then live on land."},
+  {g: "fish", hook: "Live in water. Gills and fins."}
+];
+function gInfo(g) { return GROUPS.filter(function (x) { return x.g === g; })[0] || GVERT.filter(function (x) { return x.g === g; })[0]; }
+var GLISTEN = [
+  ["These simple sea animals stay in one place. Their bodies are full of holes.", "sponges", ["jellies", "worms", "sea stars and urchins"]],
+  ["Sponges belong to this group.", "sponges", ["mollusks", "jellies", "worms"]],
+  ["These sea animals have no bones. Their long tentacles can sting.", "jellies", ["fish", "mollusks", "sponges"]],
+  ["Jellyfish belong to this group. They float in the sea.", "jellies", ["fish", "mollusks", "sea stars and urchins"]],
+  ["This sea animal is soft and has tentacles that sting. Is a jellyfish a fish? No! It belongs to this group.", "jellies", ["fish", "worms", "sponges"]],
+  ["Earthworms belong to this group. There are more than one million kinds.", "worms", ["sponges", "insects", "mollusks"]],
+  ["These animals have long, soft bodies and no legs. They live in the soil.", "worms", ["mollusks", "sponges", "insects"]],
+  ["These sea animals have spiny skin. Many of them have five arms.", "sea stars and urchins", ["fish", "arthropods", "jellies"]],
+  ["Sea stars and sea urchins belong to this group.", "sea stars and urchins", ["fish", "jellies", "mollusks"]],
+  ["These invertebrates have soft bodies, and many of them have a shell.", "mollusks", ["jellies", "worms", "arthropods"]],
+  ["Squid and octopuses belong to this group.", "mollusks", ["jellies", "fish", "worms"]],
+  ["Snails and squid belong to this group.", "mollusks", ["jellies", "insects", "worms"]],
+  ["These invertebrates have jointed legs and a hard exoskeleton. They are the biggest group of invertebrates.", "arthropods", ["mollusks", "sea stars and urchins", "worms"]],
+  ["Crabs, lobsters and spiders belong to this group.", "arthropods", ["mollusks", "fish", "sea stars and urchins"]],
+  ["These invertebrates have six legs. Ladybugs and beetles are in this group.", "insects", ["worms", "mollusks", "jellies"]],
+  ["Ladybugs, beetles and mosquitoes belong to this group.", "insects", ["worms", "sponges", "mollusks"]],
+  ["These animals have fur or hair, and they feed their babies milk.", "mammals", ["birds", "reptiles", "amphibians"]],
+  ["These animals have feathers and wings, and they lay eggs.", "birds", ["mammals", "reptiles", "insects"]],
+  ["These animals have dry, scaly skin and lay eggs on land.", "reptiles", ["amphibians", "fish", "mammals"]],
+  ["These animals start life in water and later live on land. Their skin is smooth and wet.", "amphibians", ["reptiles", "fish", "worms"]],
+  ["These animals live in water, breathe with gills and swim with fins.", "fish", ["jellies", "amphibians", "mollusks"]]
+];
+var GL_KEY = KEY + "-glab";
+function glGet() { try { return JSON.parse(localStorage.getItem(GL_KEY) || "{}"); } catch (e) { return {}; } }
+function glSet(k, v) { var d = glGet(); d[k] = Math.max(d[k] || 0, v); try { localStorage.setItem(GL_KEY, JSON.stringify(d)); } catch (e) {} }
+function glCard(x, big) {
+  var c = el("div", "hs-card");
+  c.style.cssText = "display:flex;gap:12px;align-items:center;margin:8px 0;padding:10px 12px;" + (big ? "border:3px solid #1F3864" : "");
+  var pic = el("div", "", GSVG[x.g] || ""); pic.style.cssText = "flex:0 0 auto";
+  var tx = el("div", "sp-read", "<b style=\"font-size:1.25rem;color:#FF8A80\">" + esc(x.g) + "</b> <span style=\"color:#FFD27F\">" + esc(x.zh || "") + "</span><br>" +
+    "<b>" + esc(x.hook) + "</b><br>Examples: " + esc(x.ex || "") + (x.trap ? '<br><span style="color:#FFB199">⚠ ' + esc(x.trap) + "</span>" : ""));
+  c.appendChild(pic); c.appendChild(tx);
+  c.appendChild(AppCore.btn("🔊", "ac-ghost", function () { AppCore.speak(x.g + ". " + x.hook + " For example: " + (x.ex || "") + ". " + (x.trap || "")); }));
+  return c;
+}
+function groupsLab() {
+  AppCore.stopSpeech(); window.scrollTo(0, 0); root.innerHTML = "";
+  var d = glGet();
+  root.appendChild(AppCore.btn("⬅ Back", "ac-ghost", home));
+  root.appendChild(el("h2", "hs-h2", "🐙 Animal Groups Lab"));
+  root.appendChild(el("p", "hs-note", "Listening test tip: listen for the <b>key clue</b> (holes, sting, no legs, spiny, shell, jointed legs, six legs) or the <b>example animal</b>. Do the steps in order. Step 4 keeps going until you get every clue right <b>two times</b>.<br>家長提示：第 4 步答錯的題目會在後面再出現，要連續答對兩次才算記住。"));
+  var steps = [
+    ["1 📖 Learn the 7 invertebrate groups", "learn", glLearn],
+    ["2 🃏 Match group ↔ clue", "match", glMatch],
+    ["3 🧺 Sort the animals", "sort", glSort],
+    ["4 🎧 Listen until mastered", "listen", glListen],
+    ["5 🔤 Spell the group names", "spell", glSpell],
+    ["⚡ Trap check: is it a fish?", "trap", glTrap]
+  ];
+  steps.forEach(function (s) {
+    var st = d[s[1]] || 0;
+    var b = AppCore.btn(s[0] + "  " + (st >= 3 ? "⭐⭐⭐" : st === 2 ? "⭐⭐" : st === 1 ? "⭐" : ""), "ac-primary", s[2]);
+    b.style.cssText = "display:block;width:100%;text-align:left;margin:8px 0;font-size:1.1rem";
+    root.appendChild(b);
+  });
+}
+function glStars(pct) { return pct >= 90 ? 3 : pct >= 70 ? 2 : pct > 0 ? 1 : 0; }
+function glLearn() {
+  window.scrollTo(0, 0); root.innerHTML = "";
+  root.appendChild(AppCore.btn("⬅ Lab", "ac-ghost", groupsLab));
+  root.appendChild(el("h2", "hs-h2", "📖 Invertebrates: 7 groups"));
+  root.appendChild(el("p", "hs-note", "Invertebrates have NO backbone. Tap 🔊 to hear each card. Say the group name out loud, then cover the card and say its clue."));
+  GROUPS.forEach(function (x) { root.appendChild(glCard(x)); });
+  root.appendChild(el("h2", "hs-h2", "Vertebrates (backbone): 5 groups"));
+  var v = el("div", "hs-note sp-read", GVERT.map(function (x) { return "<b>" + x.g + "</b>: " + x.hook; }).join("<br>") + '<br><span style="color:#B00020">⚠ penguin = bird · stingray = fish · sea turtle = reptile</span>');
+  root.appendChild(v);
+  var nb = AppCore.btn("I read all 7 cards ✅ → Step 2", "ac-primary", function () { glSet("learn", 3); glMatch(); });
+  root.appendChild(nb);
+}
+function glMatch() {
+  window.scrollTo(0, 0); root.innerHTML = "";
+  root.appendChild(AppCore.btn("⬅ Lab", "ac-ghost", groupsLab));
+  root.appendChild(el("p", "ac-hint", "Match each group with its clue. Flip two cards at a time!"));
+  var box = el("div"); root.appendChild(box);
+  var pairs = GROUPS.map(function (x) { return [x.g, x.hook]; }).concat([["amphibians", "start in water, then live on land"]]);
+  AppCore.memory(box, {key: KEY + "-glab-mem", pairs: pairs, size: 8, onHome: groupsLab});
+  glSet("match", 2);
+}
+function glSort() {
+  var items = [
+    ["snail", 4], ["squid", 4], ["octopus", 4], ["clam", 4], ["jellyfish", 1], ["earthworm", 2], ["sponge", 0],
+    ["sea star", 3], ["sea urchin", 3], ["crab", 5], ["lobster", 5], ["spider", 5], ["ladybug", 6], ["beetle", 6], ["mosquito", 6], ["ant", 6]
+  ].map(function (p) { var x = GROUPS[p[1]]; return {t: p[0], bin: p[1], exp: x.g + ": " + x.hook + (p[0] === "jellyfish" ? " A jellyfish is NOT a fish." : p[0] === "squid" || p[0] === "octopus" ? " Squid and octopuses are mollusks." : p[0] === "spider" ? " A spider has 8 legs, so it is not an insect." : "")}; });
+  window.scrollTo(0, 0); root.innerHTML = "";
+  AppCore.sortGame(root, {key: KEY + "-glab-sort", title: "🧺 Which invertebrate group?", bins: GROUPS.map(function (x) { return x.g; }), items: items, onHome: groupsLab,
+    onDone: function (log) { var ok = log.filter(function (x) { return x.ok; }).length; glSet("sort", glStars(log.length ? Math.round(ok * 100 / log.length) : 0)); }});
+}
+function glListen() {
+  mastery({key: KEY + "-glab-listen", boss: "Group Ghost", icon: "🎧", star: "listen", back: groupsLab, prompt: "🎧 Listen. Which animal group is it?",
+    items: GLISTEN.map(function (x) { return {say: x[0], a: x[1], w: x[2]}; }),
+    after: function (fb, it) { var info = gInfo(it.a); if (info && info.zh) fb.appendChild(glCard(info, true)); else if (info) fb.appendChild(el("div", "hs-note sp-read", "<b>" + esc(info.g) + "</b>: " + esc(info.hook))); }});
+}
+function glSpell() {
+  var words = AppCore.shuffle(["mollusks", "urchins", "arthropods", "sponges", "jellies", "insects", "worms", "amphibians", "reptiles", "mammals"]);
+  var i = 0, log = [], G = AppCore.game(KEY + "-glab-spell");
+  function show() {
+    if (i >= words.length) return finish();
+    window.scrollTo(0, 0); root.innerHTML = "";
+    var w = words[i];
+    root.appendChild(AppCore.drillBar({title: "🔤 Spell " + (i + 1) + " / " + words.length, onBack: groupsLab, onFinish: finish, game: G}));
+    var info = gInfo(w === "urchins" ? "sea stars and urchins" : w);
+    var card = el("div", "hs-card"); root.appendChild(card);
+    card.appendChild(el("p", "hs-q", "🔊 Listen and spell the group: " + (info ? "<br><small>" + esc(info.hook) + "</small>" : "")));
+    card.appendChild(AppCore.btn("🔊 Play", "ac-primary", function () { AppCore.speak(w); }));
+    try { AppCore.speak(w); } catch (e) {}
+    var box = el("div"); card.appendChild(box); var fb = el("div"); card.appendChild(fb);
+    AppCore.tiles(box, {answer: w, unit: "letter"}, {onResult: function (ok, given) {
+      G.record(ok); log.push({q: "Spell: " + w, given: given, correct: w, ok: ok, item: w});
+      fb.innerHTML = '<div class="ac-fb ' + (ok ? "ok" : "bad") + '">' + (ok ? "✓ " + AppCore.praise() : "The spelling is <b>" + esc(w) + "</b>: " + esc(w.toUpperCase().split("").join("-"))) + "</div>";
+      fb.appendChild(AppCore.btn("Next ➡", "ac-primary", function () { i++; show(); }));
+    }});
+  }
+  function finish() {
+    root.innerHTML = "";
+    var ok = log.filter(function (x) { return x.ok; }).length; glSet("spell", glStars(log.length ? Math.round(ok * 100 / log.length) : 0));
+    root.appendChild(AppCore.resultView(log, {game: G, onAgain: glSpell, onHome: groupsLab, onRetryWrong: glSpell}));
+  }
+  show();
+}
+function glTrap() {
+  var it = [
+    {ty: "tf", q: "A jellyfish is a fish.", a: false, exp: "False. A jellyfish has no bones. It belongs to the jellies group."},
+    {ty: "tf", q: "A sea star is a fish.", a: false, exp: "False. A sea star has spiny skin and five arms. It is in the sea stars and urchins group."},
+    {ty: "tf", q: "A squid is a mollusk.", a: true, exp: "True. A squid has a soft body. Squid and octopuses are mollusks."},
+    {ty: "tf", q: "An earthworm is in the worms group.", a: true, exp: "True. There are more than one million kinds of worms."},
+    {ty: "tf", q: "A spider is an insect.", a: false, exp: "False. A spider has 8 legs. It is an arthropod, but not an insect."},
+    {ty: "tf", q: "Sponges can walk around.", a: false, exp: "False. Sponges stay in one place. Their bodies are full of holes."},
+    {ty: "tf", q: "A stingray is a fish.", a: true, exp: "True. A stingray has a backbone. It is a fish."},
+    {ty: "tf", q: "A penguin is a bird.", a: true, exp: "True. A penguin has feathers and a backbone."},
+    {ty: "mc", q: "Which one is NOT a fish?", a: "jellyfish", w: ["shark", "trout"], exp: "A jellyfish is a jelly, not a fish."},
+    {ty: "mc", q: "Which one is a mollusk?", a: "octopus", w: ["jellyfish", "sea star"], exp: "An octopus has a soft body. It is a mollusk."},
+    {ty: "mc", q: "Which animal has spiny skin and five arms?", a: "a sea star", w: ["a squid", "a jellyfish"], exp: "Spiny skin + five arms = sea stars and urchins."},
+    {ty: "mc", q: "Which animal stays in one place and is full of holes?", a: "a sponge", w: ["a worm", "a jellyfish"], exp: "Sponges stay in one place."}
+  ].map(function (x) { return Object.assign({L: "CA"}, x); });
+  run(AppCore.shuffle(it), {title: "⚡ Trap check", gameKey: KEY + "-glab-trap", boss: AppCore.bossFor(it.length, "Trap Troll"), again: glTrap});
+  glSet("trap", 1);
+}
+
+/* ===== 🌱 Plant Words Lab (added 2026-12-29 after Version C: embryo/germinate/seedling/flower/fruit mix-ups) ===== */
+var PSTEPS = [
+  ["🌰", "seed", "A seed has a tiny baby plant inside."],
+  ["🫘", "embryo", "The EMBRYO is the tiny young plant INSIDE the seed."],
+  ["💧", "germinate", "With water and air, the seed GERMINATES: it begins to grow."],
+  ["🌱", "seedling", "A SEEDLING is a young plant with a stem and leaves, OUTSIDE the seed."],
+  ["🪴", "adult plant", "The seedling grows into an adult plant."],
+  ["🌼", "flower", "The FLOWER is the part that MAKES seeds. Its male part makes POLLEN."],
+  ["🐝", "pollination", "POLLINATION: pollen moves from the male part to the female part."],
+  ["🍎", "fruit", "The FRUIT HOLDS the new seeds. Then the cycle starts again."]
+];
+var PNOSEED = [["🍄", "spores", "Ferns and mushrooms do NOT make seeds. They make tiny SPORES."], ["🌷", "bulb", "Tulips and onions grow from a BULB under the soil."], ["🌲", "cones", "Pine trees (conifers) make seeds inside CONES."], ["🌼", "dandelion", "A DANDELION is a flower with bright yellow petals. Its seeds float away in the wind."], ["🍂", "decompose", "DECOMPOSE = to rot and break down. NOT to grow!"]];
+var PDEF = [
+  ["The tiny young plant INSIDE a seed is called the ___.", "embryo", ["seedling", "seed", "pollen"], "embryo 胚 = inside the seed. seedling = outside, with a stem and leaves."],
+  ["A young plant with a stem and leaves is a ___.", "seedling", ["embryo", "flower", "bulb"], "seedling 幼苗 = already out of the seed, has a stem and leaves."],
+  ["When a seed gets water and air, it begins to ___.", "germinate", ["decompose", "pollinate", "hatch"], "germinate 發芽 = begin to grow. decompose = rot. hatch = come out of an egg."],
+  ["To begin to grow from a seed = ___", "germinate", ["decompose", "hatch", "pollinate"], "germinate = to begin to grow from a seed."],
+  ["The ___ is the part of the plant that MAKES seeds.", "flower", ["fruit", "embryo", "root"], "flower MAKES seeds. fruit HOLDS seeds."],
+  ["After pollination, the new seeds are held inside the ___.", "fruit", ["flower", "root", "embryo"], "fruit 果實 HOLDS the seeds. (The flower MAKES them.)"],
+  ["a plant structure that holds seeds = ___", "fruit", ["flower", "embryo", "bulb"], "fruit = a plant structure that holds seeds."],
+  ["The male part of a flower makes a yellow powder called ___.", "pollen", ["pollination", "nectar", "spores"], "pollen 花粉 is a THING. pollination 授粉 is the MOVING."],
+  ["Moving pollen from the male part to the female part is called ___.", "pollination", ["pollen", "germination", "decompose"], "pollination 授粉 = moving the pollen."],
+  ["Ferns and mushrooms do not make seeds. They make tiny ___.", "spores", ["bulbs", "cones", "embryos"], "spores 孢子：ferns and mushrooms."],
+  ["Tulips and onions grow from a ___ under the soil.", "bulb", ["spore", "cone", "fruit"], "bulb 球莖：tulips and onions."],
+  ["Pine trees make their seeds inside ___.", "cones", ["fruit", "bulbs", "flowers"], "cones 毬果：pine trees are conifers."],
+  ["A ___ is a flower with bright, yellow petals. Its seeds float away in the wind.", "dandelion", ["pollen", "seedling", "tulip"], "dandelion 蒲公英."],
+  ["Ferns and mushrooms grow from ___.", "spores", ["bulbs", "seeds", "cones"], "Ferns and mushrooms grow from SPORES, not bulbs and not seeds."],
+  ["The function of a seed is ___.", "reproduction", ["to make nectar", "to catch insects", "to make pollen"], "A seed is for REPRODUCTION: it grows into a new plant. Flowers make nectar."],
+  ["Which part of a flower makes pollen?", "the male part", ["the female part", "the fruit", "the root"], "MALE part → pollen. FEMALE part → tiny eggs."],
+  ["What grows into a new tulip plant?", "a bulb", ["a spore", "a cone", "a seedling"], "Tulips and onions grow from a BULB. Ferns and mushrooms use spores."],
+  ["Where are new seeds made?", "inside fruit, after pollination", ["inside the stored food", "inside the root", "inside the embryo"], "First pollination, then the new seeds grow inside the FRUIT."],
+  ["Which comes first?", "germinated seed", ["seedling", "adult plant", "flower"], "seed → GERMINATED SEED → seedling → adult plant."],
+  ["What is a seedling?", "a young plant with a stem and leaves", ["a seed in its covering", "an adult plant with flowers", "the tiny plant inside a seed"], "seedling = young plant with a stem and leaves. The tiny plant inside a seed is the embryo."],
+  ["Lizards flatten their bodies and hide ___.", "under rocks", ["in a pouch", "in a nest", "in a hole they dig"], "lizard → under rocks. kangaroo → pouch. bird → nest. groundhog → digs holes."]
+];
+function mastery(spec) {
+  var q = AppCore.shuffle(spec.items.map(function (x) { return Object.assign({need: 1, streak: 0}, x); }));
+  var total = q.length, mastered = 0, log = [], D = AppCore.dealer(), G = AppCore.game(spec.key, {boss: AppCore.bossFor(total, spec.boss)});
+  function show() {
+    if (!q.length) return finish();
+    window.scrollTo(0, 0); root.innerHTML = "";
+    var it = q[0];
+    root.appendChild(AppCore.drillBar({title: spec.icon + " Mastered " + mastered + " / " + total, onBack: spec.back, onFinish: finish, game: G}));
+    var bar = el("div"); bar.style.cssText = "height:12px;background:#e4e9f2;border-radius:6px;margin:6px 0 12px";
+    var fill = el("div"); fill.style.cssText = "height:12px;border-radius:6px;background:#2E8B57;width:" + Math.round(mastered * 100 / total) + "%"; bar.appendChild(fill); root.appendChild(bar);
+    var card = el("div", "hs-card"); root.appendChild(card);
+    card.appendChild(el("p", "hs-q", (it.show ? esc(it.show) : spec.prompt) + (it.need > 1 ? '<br><span style="color:#FFB199">(again — get it right 2 times)</span>' : "")));
+    if (it.say) {
+      var pr = el("div", "ac-row"); card.appendChild(pr);
+      pr.appendChild(AppCore.btn("🔊 Play", "ac-primary", function () { AppCore.speak(it.say); }));
+      pr.appendChild(AppCore.btn("🐢 Slow", "ac-ghost", function () { AppCore.speak(it.say, {rate: 0.7}); }));
+      try { AppCore.speak(it.say); } catch (e) {}
+    }
+    var r = D.place(it.a, it.w), opts = el("div", "hs-opts"), fb = el("div"); card.appendChild(opts); card.appendChild(fb);
+    r.choices.forEach(function (c, k) {
+      var b = AppCore.btn("<b>" + "ABCD"[k] + "</b> " + esc(c), "hs-opt", function () {
+        var ok = k === r.answer; G.record(ok);
+        Array.prototype.forEach.call(opts.children, function (x, j) { x.disabled = true; if (j === r.answer) x.classList.add("hs-ok"); else if (x === b) x.classList.add("hs-bad"); });
+        log.push({q: it.show || ("🎧 " + it.say), given: c, correct: it.a, ok: ok, item: it});
+        q.shift();
+        if (ok) { it.streak++; if (it.streak >= it.need) mastered++; else q.splice(Math.min(2, q.length), 0, it); }
+        else { it.need = 2; it.streak = 0; q.splice(Math.min(3, q.length), 0, it); }
+        fb.innerHTML = '<div class="ac-fb ' + (ok ? "ok" : "bad") + '">' + (ok ? "✓ " + AppCore.praise() : "Not quite — it is <b>" + esc(it.a) + "</b>. You will see it again soon.") +
+          (it.say ? '<div class="ac-exp">You heard: ' + esc(it.say) + "</div>" : "") + (it.exp ? '<div class="ac-exp">' + esc(it.exp) + "</div>" : "") + "</div>";
+        if (spec.after) spec.after(fb, it);
+        fb.appendChild(AppCore.btn(q.length ? "Next ➡" : "See my score", "ac-primary", show));
+      });
+      opts.appendChild(b);
+    });
+  }
+  function finish() {
+    root.innerHTML = "";
+    var pct = Math.round(mastered * 100 / total);
+    glSet(spec.star, glStars(pct));
+    root.appendChild(el("p", "hs-note", "<b>Mastered " + mastered + " / " + total + ".</b> " + (pct >= 100 ? "🎉 All mastered!" : "Do it again to master the rest.")));
+    root.appendChild(AppCore.resultView(log, {game: G, onAgain: function () { mastery(spec); }, onHome: spec.back, onRetryWrong: function () { mastery(spec); }}));
+  }
+  show();
+}
+function plantLab() {
+  AppCore.stopSpeech(); window.scrollTo(0, 0); root.innerHTML = "";
+  var d = glGet();
+  root.appendChild(AppCore.btn("⬅ Back", "ac-ghost", home));
+  root.appendChild(el("h2", "hs-h2", "🌱 Plant Words Lab"));
+  root.appendChild(el("p", "hs-note", "Remember the story: <b>seed → embryo inside → germinate (germinated seed) → seedling → adult plant → flower → pollination → fruit</b>. Step 4 keeps going until you get every question right <b>two times</b>.<br>家長提示：embryo（種子裡）和 seedling（長出來、有莖和葉）最常混；flower 製造種子，fruit 裝種子。"));
+  [["1 📖 Learn the plant story", "plearn", plLearn], ["2 🧩 Put the life cycle in order", "porder", plOrder], ["3 🃏 Match word ↔ meaning", "pmatch", plMatch], ["4 ✏️ Fill the blank until mastered", "pfill", plFill], ["5 🔤 Spell the plant words", "pspell", plSpell]].forEach(function (s) {
+    var st = d[s[1]] || 0;
+    var b = AppCore.btn(s[0] + "  " + (st >= 3 ? "⭐⭐⭐" : st === 2 ? "⭐⭐" : st === 1 ? "⭐" : ""), "ac-primary", s[2]);
+    b.style.cssText = "display:block;width:100%;text-align:left;margin:8px 0;font-size:1.1rem";
+    root.appendChild(b);
+  });
+}
+function plRow(x, n) {
+  var c = el("div", "hs-card");
+  c.style.cssText = "display:flex;gap:12px;align-items:center;margin:6px 0;padding:10px 12px";
+  c.appendChild(el("div", "", '<span style="font-size:2.4rem">' + x[0] + "</span>"));
+  c.appendChild(el("div", "sp-read", (n ? "<b>" + n + ".</b> " : "") + '<b style="font-size:1.2rem;color:#FF8A80">' + esc(x[1]) + "</b><br>" + esc(x[2])));
+  return c;
+}
+function plLearn() {
+  window.scrollTo(0, 0); root.innerHTML = "";
+  root.appendChild(AppCore.btn("⬅ Plant Lab", "ac-ghost", plantLab));
+  root.appendChild(el("h2", "hs-h2", "📖 The life cycle of a flowering plant"));
+  PSTEPS.forEach(function (x, i) { root.appendChild(plRow(x, i + 1)); if (i < PSTEPS.length - 1) root.appendChild(el("div", "", '<div style="text-align:center;font-size:1.4rem">⬇</div>')); });
+  root.appendChild(el("p", "hs-note sp-read", '<b>Inside or outside?</b> embryo = INSIDE the seed. seedling = OUTSIDE, with a stem and leaves.<br><b>Make or hold?</b> The flower MAKES seeds. The fruit HOLDS seeds.<br><b>Thing or moving?</b> pollen = the yellow powder. pollination = moving the pollen.'));
+  root.appendChild(el("h2", "hs-h2", "Other plant words"));
+  PNOSEED.forEach(function (x) { root.appendChild(plRow(x)); });
+  root.appendChild(AppCore.btn("🔊 Read the whole story", "ac-ghost", function () { AppCore.speak(PSTEPS.map(function (x) { return x[2]; }).join(" ")); }));
+  root.appendChild(AppCore.btn("I read it ✅ → Step 2", "ac-primary", function () { glSet("plearn", 3); plOrder(); }));
+}
+function plOrder() {
+  var it = [{show: "Put the life cycle in order.", items: ["seed", "germinate", "seedling", "adult plant", "flower", "pollination", "fruit"]},
+            {show: "Number the stages in the correct order.", items: ["seed", "germinated seed", "seedling", "adult plant"]},
+            {show: "Where is each one? Put them in order, from inside the seed to the new seeds.", items: ["embryo", "seedling", "flower", "fruit"]}];
+  var i = 0, log = [], G = AppCore.game(KEY + "-plab-order");
+  function show() {
+    if (i >= it.length) return finish();
+    window.scrollTo(0, 0); root.innerHTML = "";
+    root.appendChild(AppCore.drillBar({title: "🧩 Order " + (i + 1) + " / " + it.length, onBack: plantLab, onFinish: finish, game: G}));
+    var card = el("div", "hs-card"); root.appendChild(card);
+    card.appendChild(el("p", "hs-q", esc(it[i].show)));
+    var box = el("div"), fb = el("div"); card.appendChild(box); card.appendChild(fb);
+    AppCore.tiles(box, {answer: it[i].items.join(" → "), unit: "item", items: it[i].items}, {onResult: function (ok, given) {
+      G.record(ok); log.push({q: it[i].show, given: given, correct: it[i].items.join(" → "), ok: ok, item: it[i]});
+      fb.innerHTML = '<div class="ac-fb ' + (ok ? "ok" : "bad") + '">' + (ok ? "✓ " + AppCore.praise() : "The order is:") + '<div class="ac-ans"><b>' + esc(it[i].items.join(" → ")) + "</b></div></div>";
+      fb.appendChild(AppCore.btn("Next ➡", "ac-primary", function () { i++; show(); }));
+    }});
+  }
+  function finish() {
+    root.innerHTML = "";
+    var ok = log.filter(function (x) { return x.ok; }).length; glSet("porder", glStars(log.length ? Math.round(ok * 100 / log.length) : 0));
+    root.appendChild(AppCore.resultView(log, {game: G, onAgain: plOrder, onHome: plantLab, onRetryWrong: plOrder}));
+  }
+  show();
+}
+function plMatch() {
+  window.scrollTo(0, 0); root.innerHTML = "";
+  root.appendChild(AppCore.btn("⬅ Plant Lab", "ac-ghost", plantLab));
+  root.appendChild(el("p", "ac-hint", "Match each word with its meaning. Flip two cards at a time!"));
+  var box = el("div"); root.appendChild(box);
+  AppCore.memory(box, {key: KEY + "-plab-mem", size: 8, onHome: plantLab, pairs: [
+    ["embryo", "tiny young plant INSIDE a seed"], ["seedling", "young plant with a stem and leaves"], ["germinate", "to begin to grow from a seed"],
+    ["flower", "MAKES seeds"], ["fruit", "HOLDS seeds"], ["pollen", "yellow powder from the male part"], ["pollination", "moving pollen to the female part"],
+    ["spores", "ferns and mushrooms"], ["bulb", "tulips and onions"], ["cones", "pine trees"], ["decompose", "to rot and break down"]]});
+  glSet("pmatch", 2);
+}
+function plFill() {
+  mastery({key: KEY + "-plab-fill", boss: "Seed Sprite", icon: "✏️", star: "pfill", back: plantLab,
+    items: PDEF.map(function (x) { return {show: x[0], a: x[1], w: x[2], exp: x[3]}; })});
+}
+function plSpell() {
+  var words = AppCore.shuffle(["embryo", "germinate", "seedling", "pollination", "pollen", "dandelion", "spores", "flower", "fruit", "cones"]);
+  var i = 0, log = [], G = AppCore.game(KEY + "-plab-spell");
+  var hint = {embryo: "tiny young plant inside a seed", germinate: "to begin to grow from a seed", seedling: "young plant with a stem and leaves", pollination: "moving pollen", pollen: "yellow powder", dandelion: "yellow flower, seeds float in the wind", spores: "ferns and mushrooms make these", flower: "the part that makes seeds", fruit: "holds the seeds", cones: "pine trees make seeds inside these"};
+  function show() {
+    if (i >= words.length) return finish();
+    window.scrollTo(0, 0); root.innerHTML = "";
+    var w = words[i];
+    root.appendChild(AppCore.drillBar({title: "🔤 Spell " + (i + 1) + " / " + words.length, onBack: plantLab, onFinish: finish, game: G}));
+    var card = el("div", "hs-card"); root.appendChild(card);
+    card.appendChild(el("p", "hs-q", "🔊 Listen and spell: <br><small>" + esc(hint[w]) + "</small>"));
+    card.appendChild(AppCore.btn("🔊 Play", "ac-primary", function () { AppCore.speak(w); }));
+    try { AppCore.speak(w); } catch (e) {}
+    var box = el("div"), fb = el("div"); card.appendChild(box); card.appendChild(fb);
+    AppCore.tiles(box, {answer: w, unit: "letter"}, {onResult: function (ok, given) {
+      G.record(ok); log.push({q: "Spell: " + w, given: given, correct: w, ok: ok, item: w});
+      fb.innerHTML = '<div class="ac-fb ' + (ok ? "ok" : "bad") + '">' + (ok ? "✓ " + AppCore.praise() : "The spelling is <b>" + esc(w) + "</b>: " + esc(w.toUpperCase().split("").join("-"))) + "</div>";
+      fb.appendChild(AppCore.btn("Next ➡", "ac-primary", function () { i++; show(); }));
+    }});
+  }
+  function finish() {
+    root.innerHTML = "";
+    var ok = log.filter(function (x) { return x.ok; }).length; glSet("pspell", glStars(log.length ? Math.round(ok * 100 / log.length) : 0));
+    root.appendChild(AppCore.resultView(log, {game: G, onAgain: plSpell, onHome: plantLab, onRetryWrong: plSpell}));
+  }
+  show();
+}
+
 home();
 
 </script>
