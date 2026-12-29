@@ -1918,7 +1918,11 @@ BANK = BANK.concat([  {"ty": "mc", "q": "It usually rains in the summer, but thi
   {"ty": "tf", "q": "“Are you going to swim? — No, I don't.” is correct.", "a": false, "exp": "Are you…? → Yes, I am. / No, I'm not.", "L": "MY"},
   {"ty": "tf", "q": "“She is going to sleep” talks about the future (a plan).", "a": true, "exp": "be going to = a plan for later.", "L": "MY"},
   {"ty": "mc", "q": "Are you going to ride your bike next weekend? — No, ___", "a": "I'm not.", "w": ["I don't.", "I amn't."], "exp": "Are you…? → No, I'm not.", "L": "MY"},
-  {"ty": "fill", "t": "___ are playing volleyball now.", "a": "They", "w": ["Their", "There"], "exp": "They = 他們. Their = 他們的. There = 那裡.", "L": "MY"}
+  {"ty": "fill", "t": "___ are playing volleyball now.", "a": "They", "w": ["Their", "There"], "exp": "They = 他們. Their = 他們的. There = 那裡.", "L": "MY"},
+  {"ty": "fix", "s": "Are she going to cook dinner tonight?", "wrong": "Are", "a": "Is", "w": ["Am", "Does"], "exp": "主詞 she → Is she going to…? going to 後面接原形 cook，所以 cook 是對的。", "L": "MY"},
+  {"ty": "mc", "q": "Is your uncle a chef? (Yes) — Answer in a full sentence.", "a": "Yes, he is a chef.", "w": ["Yes, he is.", "Yes, he does a chef."], "exp": "題目要完整句：Yes, he is + a chef. 只有標 (short answer) 才寫 Yes, he is.", "L": "MY"},
+  {"ty": "mc", "q": "Where does a firefighter work?", "a": "A firefighter works in a fire station.", "w": ["They work in the fire station.", "A firefighter work in a fire station."], "exp": "a firefighter 是單數 → works。回答主詞要和問題一樣。", "L": "MY"},
+  {"ty": "fix", "s": "She usually watches a movie on thursdays.", "wrong": "thursdays", "a": "Thursdays", "w": ["thursday", "Thursday's"], "exp": "星期一定大寫：Monday, Tuesday, Wednesday, Thursday, Friday.", "L": "MY"}
 ]);
 /* Grammar has no oral test: its oral is the Live English oral (au/live/1151-final). */
 var ORAL_EST = false;
