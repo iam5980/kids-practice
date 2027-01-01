@@ -750,7 +750,11 @@ var AppCore = (function () {
      info = {hits, total, appeal}. Matching ignores case, punctuation,
      plurals (-s/-es/-ies), -ed/-ing and number words (three = 3).
      "🙋 I think I'm right" marks the answer for a parent to check
-     (info.appeal = true); it does NOT change the score.               */
+     (info.appeal = true); it does NOT change the score.
+     2027-01-01 speech help: sound-alike words count (grey/great, four/for …);
+     "🔁 Say it again" re-records; after a spoken answer, missed or sound-alike
+     key words are listed to practise (saved in localStorage "ac-say-words");
+     o.onFix → "家長：其實說對了，算對" turns a wrong answer into a right one.  */
   var NUMS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
               "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"];
   function stem(w) {
@@ -764,9 +768,30 @@ var AppCore = (function () {
     if (w.length > 3 && /s$/.test(w) && !/ss$/.test(w)) return w.slice(0, -1);
     return w;
   }
-  function stems(s) { return norm(s).split(" ").filter(Boolean).map(stem); }
+  /* speech often writes a sound-alike word: treat these as the same word */
+  var HOMO = {};
+  [["grey","gray","great","grade"],["four","for","fore"],["eight","ate"],["sea","see"],["sun","son"],
+   ["right","write"],["there","their","they're"],["blue","blew"],["hair","hare"],["pear","pair"],
+   ["flower","flour"],["wear","where"],["nose","knows"],["new","knew"],["one","won"],["hole","whole"],
+   ["meat","meet"],["road","rode"],["tail","tale"],["weather","whether"],["hear","here"],
+   ["week","weak"],["plane","plain"],
+   ["mail","male"],["sail","sale"],["pole","poll"],["bear","bare"],["deer","dear"],["sweet","suite"],
+   ["cereal","serial"],["its","it's"],["your","you're"],["whose","who's"],["break","brake"],
+   ["night","knight"],["rain","reign"],["tea","tee"],["toe","tow"],["steal","steel"],["stairs","stares"]]
+  .forEach(function (g) { g.forEach(function (w) { HOMO[w] = g[0]; }); });
+  function stems(s) { return norm(s).split(" ").filter(Boolean).map(function (w) { return stem(HOMO[w] || w); }); }
+  function exactWords(s) { return norm(s).split(" ").filter(Boolean).map(stem); }
   function hasPhrase(words, phrase) {
     var p = stems(phrase); if (!p.length) return false;
+    for (var i = 0; i + p.length <= words.length; i++) {
+      var ok = true;
+      for (var k = 0; k < p.length; k++) if (words[i + k] !== p[k]) { ok = false; break; }
+      if (ok) return true;
+    }
+    return false;
+  }
+  function hasPhraseIn(words, phrase) {
+    var p = exactWords(phrase); if (!p.length) return false;
     for (var i = 0; i + p.length <= words.length; i++) {
       var ok = true;
       for (var k = 0; k < p.length; k++) if (words[i + k] !== p[k]) { ok = false; break; }
@@ -795,7 +820,7 @@ var AppCore = (function () {
     container.innerHTML = "";
     var pts = keyPoints(spec), total = pts.length;
     var need = spec.need || (total <= 2 ? total : Math.ceil(total * 0.7));
-    var box = el("div", "ac-q"), done = false, rec = null, listening = false;
+    var box = el("div", "ac-q"), done = false, rec = null, listening = false, spoke = false;
     box.appendChild(el("div", "ac-hint", speechSupported()
       ? "🎤 Tap the mic and say your answer, or type it. Then tap ✔ Check."
       : "⌨ Type your answer (tip: the 🎤 key on the iPad keyboard lets you speak it). Then tap ✔ Check."));
@@ -810,11 +835,16 @@ var AppCore = (function () {
     inp.addEventListener("input", function () { c.btn.disabled = done || !inp.value.trim(); });
     inp.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey && inp.value.trim()) { e.preventDefault(); check(); } });
 
-    mic.addEventListener("click", function () {          // start inside the tap (iOS)
+    var again = btn("🔁 Say it again", "ac-ghost", function () { listen(true); });
+    again.hidden = true; row.insertBefore(again, c.btn);
+    mic.addEventListener("click", function () { listen(false); });   // start inside the tap (iOS)
+    function listen(reset) {
       if (done) return;
       if (listening && rec) { rec.stop(); return; }
       var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       stopSpeech();
+      if (reset) { inp.value = ""; c.btn.disabled = true; }
+      spoke = true;
       rec = new SR(); rec.lang = "en-US"; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
       var base = inp.value.trim() ? inp.value.trim() + " " : "";
       rec.onresult = function (e) {
@@ -827,10 +857,14 @@ var AppCore = (function () {
           ? "Microphone or speech not allowed. Open in Safari/Chrome, allow the mic — or type your answer."
           : e.error === "no-speech" ? "I didn't hear anything. Tap 🎤 and try again." : "Speech didn't work — please type your answer.";
       };
-      rec.onend = function () { listening = false; mic.innerHTML = "🎤 Speak"; card(false); if (inp.value.trim()) status.textContent = "✓ Check the words, fix any mistakes, then tap ✔ Check."; };
-      try { rec.start(); listening = true; mic.innerHTML = "⏹ Stop"; card(true); status.textContent = "● Listening…"; }
+      rec.onend = function () {
+        listening = false; mic.innerHTML = "🎤 Speak more"; card(false);
+        if (inp.value.trim()) { again.hidden = false; status.textContent = "✓ Are these your words? If not, tap 🔁 Say it again and speak a bit slower and clearer. Then tap ✔ Check."; }
+        else mic.innerHTML = "🎤 Speak";
+      };
+      try { rec.start(); listening = true; mic.innerHTML = "⏹ Stop"; again.hidden = true; card(true); status.textContent = "● Listening… (wait a moment, then speak clearly)"; }
       catch (err) { status.textContent = "Speech didn't start — please type your answer."; }
-    });
+    }
     function card(on) { box.classList.toggle("ac-recording", on); }
 
     function check() {
@@ -850,6 +884,28 @@ var AppCore = (function () {
         (spec.exp ? "<div class='ac-kw'>" + esc(spec.exp) + "</div>" : ""));
       m.appendChild(btn("🔊 Hear it", "ac-ghost", function () { speak(spec.a); }));
       box.appendChild(m);
+      if (spoke) {               // words the iPad may have heard wrong → practise saying them
+        var said = exactWords(inp.value), rescued = [], missed = [];
+        pts.forEach(function (p, i) {
+          if (!hits[i]) missed.push(p.label);
+          else if (!p.any.some(function (a) { return hasPhraseIn(said, a); })) rescued.push(p.label);
+        });
+        var practise = rescued.concat(missed);
+        if (practise.length) {
+          var pr = el("div", "ac-model", "<b>🗣 Words to practise saying</b><div class='ac-kw'>" +
+            (rescued.length ? "The iPad heard a sound-alike word, so it still counts: <b>" + esc(rescued.join(", ")) + "</b>. " : "") +
+            (missed.length ? "If you said <b>" + esc(missed.join(", ")) + "</b> but it didn't show up, say it more clearly. " : "") +
+            "Tap a word to hear it, then say it 3 times. 可到「跟讀小教練」多練這些字。</div>");
+          var wr = el("div", "ac-row");
+          practise.forEach(function (w) { wr.appendChild(btn("🔊 " + esc(w), "ac-ghost", function () { speak(w, { rate: 0.8 }); })); });
+          pr.appendChild(wr); box.appendChild(pr);
+          try {
+            var K = "ac-say-words", L = JSON.parse(localStorage.getItem(K) || "[]");
+            practise.forEach(function (w) { L = L.filter(function (x) { return x !== w; }); L.unshift(w); });
+            localStorage.setItem(K, JSON.stringify(L.slice(0, 60)));
+          } catch (e) {}
+        }
+      }
       var info = { hits: n, total: total, appeal: false };
       if (!ok) {
         var ap = btn("🙋 I think I'm right", "ac-ghost", function () {
@@ -858,6 +914,14 @@ var AppCore = (function () {
           if (o.onAppeal) o.onAppeal(inp.value, info);
         });
         box.appendChild(ap);
+        if (o.onFix) {
+          var fx = btn("👨‍👩‍👧 家長：其實說對了，算對", "ac-ghost", function () {
+            fx.remove(); ap.remove(); f.className = "ac-fb ok";
+            f.insertAdjacentHTML("afterbegin", "<div><b>✓ Parent corrected: counted as right.</b></div>");
+            o.onFix(inp.value, info);
+          });
+          box.appendChild(fx);
+        }
       }
       if (o.onResult) o.onResult(ok, inp.value, info);
     }
@@ -1794,6 +1858,10 @@ function cmpMark(text, other, cls) {
     return '<span class="' + cls + '">' + esc(t) + "</span>";
   }).join("");
 }
+function parentFix(it) {            // a parent heard it right; speech-to-text got it wrong
+  var e = it._log; if (!e || e.ok) return;
+  e.ok = true; e.appeal = false; e.given = e.given + "  (家長更正：算對)";
+}
 function compareBox(given, model) {
   var b = el("div", "fl-cmp");
   var h = "<b>🔍 Compare</b>" +
@@ -1875,7 +1943,7 @@ function render(box, it, done) {
     var w3 = el("div"); slot.appendChild(w3);
     var appeal = false;
     AppCore.openAnswer(w3, { a: it.a, points: it.points, need: it.need },
-      { onResult: function (ok, g) { slot.appendChild(compareBox(g, it.a)); done(ok, g, it.a, appeal); }, onAppeal: function () { appeal = true; } });
+      { onResult: function (ok, g) { slot.appendChild(compareBox(g, it.a)); done(ok, g, it.a, appeal); }, onAppeal: function () { appeal = true; }, onFix: function () { parentFix(it); } });
   } else if (it.kind === "oral") {
     slot.innerHTML = AppCore.WEBVIEW_NOTICE;
     var w4 = el("div"); slot.appendChild(w4);
@@ -1912,7 +1980,7 @@ function render(box, it, done) {
         if (it.review) slot.insertAdjacentHTML("beforeend", it.review);
         if (it.after) { slot.appendChild(el("div", "sp-say", "👩‍🏫 <b>Examiner:</b> " + esc(it.after))); AppCore.speak(it.after); }
         done(ok, g, it.a, ap5);
-      }, onAppeal: function () { ap5 = true; } });
+      }, onAppeal: function () { ap5 = true; }, onFix: function () { parentFix(it); } });
   } else if (it.kind === "self") {
     var row = el("div", "ac-row");
     var keyBox = el("div");
@@ -1963,6 +2031,7 @@ function run(o) {
         G.record(ok);
         log.push({ q: (PN[it.part] || "") + (it.st ? " (" + it.st + "): " : " (Test " + it.t + "): ") + String(it.kind === "wb" ? it.text : it.q).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim(),
           given: given, correct: correct, ok: ok, item: it, appeal: appeal });
+        it._log = log[log.length - 1];
       }
       nav.innerHTML = "";
       nav.appendChild(btn(i < list.length - 1 ? "Next ▶" : "🏁 See my score", "ac-primary", function () { i++; show(); window.scrollTo({ top: Math.max(0, qa.offsetTop - 120), behavior: "smooth" }); }));
