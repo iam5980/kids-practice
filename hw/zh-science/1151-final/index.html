@@ -176,6 +176,11 @@ img{max-width:100%}
 /* 圖表判讀：手繪 SVG 與資料表（固定淺色，深色模式也看得清楚）*/
 .fig{width:100%;display:flex;justify-content:center;margin:2px 0}
 .fig svg{display:block;border:1px solid #c9d6d8;border-radius:10px}
+.opt .pic{display:flex;flex-direction:column;gap:4px;width:100%;min-width:0;align-items:center}
+.opt .pic svg{display:block;border:1px solid #c9d6d8;border-radius:10px}
+.opt .pic .cap{font-size:15px;text-align:center}
+.opt:has(.pic){flex-direction:column;align-items:stretch;padding:8px;gap:4px}
+.opt:has(.pic) .mark{text-align:center;margin:0}
 .dtab{border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden;font-size:15px}
 .dtab th,.dtab td{border:1px solid #c9d6d8;padding:6px 12px;text-align:center;color:#152a2b}
 .dtab th{background:#dceef0;font-weight:700}
@@ -858,42 +863,92 @@ const CAUSE=[
 const GK=['3-1','3-2','3-3','4-1','4-2','4-3'];
 const GN=['3-1 動物如何運動','3-2 動物如何呼吸','3-3 動物與我們的生活','4-1 指北針與地磁','4-2 電磁鐵是什麼','4-3 電磁作用與生活'];
 const QB=QB1.concat(QB2,QB3);
+const {QF,OF,SVG_ARM,SVG_LUNG,SVG_EARTH}=(()=>{
+/* ===== 題目配圖（2027-01-02 加入，全部自繪；作答前燈泡一律畫成不亮，不洩漏答案）===== */
+const FK='#2b3a3c',FW='#c0392b';
+const fT=(s,x,y,z=15,c=FK,a='middle')=>`<text x="${x}" y="${y}" font-size="${z}" text-anchor="${a}" font-weight="700" fill="${c}">${s}</text>`;
+const fL=(p,c=FW,w=3,x='')=>`<polyline points="${p}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" ${x}/>`;
+const fR=(x,y,w,h,f,r=3,x2='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" stroke="${FK}" stroke-width="2" ${x2}/>`;
+const fC=(x,y,r,f,w=2)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${FK}" stroke-width="${w}"/>`;
+/* p={w,h,s}：一張小圖；fS 轉成 svg；fP 把幾張小圖排在一起 */
+const fS=(p,mw)=>`<svg viewBox="0 0 ${p.w} ${p.h}" width="100%" style="max-width:${mw||p.w}px;background:#fff;border-radius:10px" font-family="sans-serif" role="img" aria-label="題目附圖">${p.s}</svg>`;
+const fP=(ps,names,col=2,cw=160)=>{const top=names?26:6,rows=[];for(let i=0;i<ps.length;i+=col)rows.push(ps.slice(i,i+col));
+  let y=0,s='';rows.forEach((r,ri)=>{const H=Math.max(...r.map(p=>p.h*cw/p.w));
+    r.forEach((p,ci)=>{const x=ci*(cw+10)+5,h=p.h*cw/p.w;if(names)s+=fT(names[ri*col+ci],x+cw/2,y+19,16);s+=`<svg x="${x}" y="${y+top+(H-h)/2}" width="${cw}" height="${h}" viewBox="0 0 ${p.w} ${p.h}">${p.s}</svg>`});
+    y+=H+top+6;if(ri<rows.length-1)s+=`<line x1="5" x2="${col*(cw+10)-5}" y1="${y}" y2="${y}" stroke="#d5dfe0"/>`});
+  const w=col*(cw+10);for(let c=1;c<col;c++)s+=`<line x1="${c*(cw+10)}" x2="${c*(cw+10)}" y1="6" y2="${y-4}" stroke="#d5dfe0"/>`;
+  return {w,h:y,s}};
+/* 電池：(x,y) 中心；rev=正極在左；ns=不標正負號 */
+const fBat=(x,y,o={})=>{const d=o.rev?-1:1,X=(a,w)=>d>0?x+a:x-a-w;
+  return `<rect x="${X(18,6)}" y="${y-5}" width="6" height="10" fill="${FK}"/>`+fR(x-20,y-11,38*1+2,22,'#ffd36e')+`<rect x="${X(4,15)}" y="${y-10}" width="15" height="20" fill="#f0a04b"/>`+
+  (o.ns?'':fT('＋',x+d*11,y+5,13)+fT('－',x-d*9,y+5,13))+(o.t?fT(o.t,x,y+28,13,FW):'')};
+/* 燈泡裝在燈泡座上；(x,y) 是燈泡座中心，電線接在燈泡座兩邊 */
+const fBulb=(x,y,o={})=>fC(x,y-28,14,o.x?'#e3e6e6':'#fdfdf6')+fL(`${x-5},${y-16} ${x-5},${y-27} ${x-2},${y-32} ${x},${y-27} ${x+2},${y-32} ${x+5},${y-27} ${x+5},${y-16}`,'#8a6d3b',1.6)+fR(x-7,y-15,14,10,'#b8bfc2',2)+fR(x-16,y-5,32,10,'#8fa3a8',3)+
+  (o.x?fL(`${x-15},${y-43} ${x+15},${y-13}`,FW,4)+fL(`${x+15},${y-43} ${x-15},${y-13}`,FW,4):'')+(o.t?fT(o.t,x-25,y-24,15):'');
+/* 小馬達：兩邊的金屬片在 x±19；ax=轉軸頂端；fan=加扇葉 */
+const fMot=(x,y,o={})=>fR(x-4,y-48,8,14,'#cfd6d8',1)+(o.fan?`<g stroke="${FK}" stroke-width="2"><ellipse cx="${x-18}" cy="${y-50}" rx="17" ry="7" fill="#9fd0dc"/><ellipse cx="${x+18}" cy="${y-50}" rx="17" ry="7" fill="#9fd0dc"/></g>`+fC(x,y-50,4,'#fff'):'')+fR(x-17,y-35,34,40,'#aebcc0',6)+fT('M',x,y-9,16)+fR(x-26,y-5,10,8,'#e0b64a',1)+fR(x+16,y-5,10,8,'#e0b64a',1);
+/* 指北針：ang=箭頭方向（0=北，順時針）；q=不畫指針；nl=不標北南 */
+const fCmp=(x,y,r,ang=0,o={})=>fC(x,y,r,'#fdfdf8',3)+(o.nl?'':fT('北',x,y-r+13,11)+fT('南',x,y+r-5,11))+(o.q?fT('?',x+(o.qx||0),y+10,28,'#8e44ad'):`<g transform="rotate(${ang} ${x} ${y})"><path d="M${x},${y-r*.62} L${x+7},${y-r*.3} L${x+3},${y-r*.3} L${x+3},${y} L${x-3},${y} L${x-3},${y-r*.3} L${x-7},${y-r*.3}Z" fill="#d64541"/><path d="M${x-3},${y} L${x+3},${y} L${x+3},${y+r*.58} L${x},${y+r*.5} L${x-3},${y+r*.58}Z" fill="#56707a"/></g>`+fC(x,y,3,'#fff',1.5));
+const fMag=(x,y,w,a='N',b='S',g)=>fR(x,y,w/2,26,g?'#8b979c':'#e57373',1)+fR(x+w/2,y,w/2,26,g?'#8b979c':'#6aa9d8',1)+fT(a,x+w/4,y+19,16,'#fff')+fT(b,x+w*.75,y+19,16,'#fff');
+/* 手臂：bent 彎曲；a、b 是內側、外側肌肉的粗細（題目配圖畫一樣粗，不洩漏答案）*/
+const fArm=(bent,o={})=>{o=Object.assign({a:11,b:11,A:'內側肌肉',B:'外側肌肉',z:15},o);const sk='#f6d9c2',P=`26,112 142,112 ${bent?'152,40':'250,112'}`,yl='#d9a93a';
+  return {w:280,h:172,s:(bent?`<circle cx="153" cy="24" r="17" fill="${sk}"/>`:`<circle cx="262" cy="112" r="17" fill="${sk}"/>`)+fL(P,sk,54)+fL(P,'#9aa7ab',15)+fL(P,'#fff',12)+fC(142,112,8,'#fff')+
+   fL('34,106 46,97',yl,4)+fL(bent?'118,95 138,92 148,84':'118,95 138,98 158,106',yl,4)+fL('34,118 46,128',yl,4)+fL(bent?'118,129 140,126 148,116':'118,129 138,126 150,118',yl,4)+
+   `<ellipse cx="82" cy="97" rx="40" ry="${o.a}" fill="#e07a6a" stroke="#a94438" stroke-width="2"/><ellipse cx="82" cy="128" rx="40" ry="${o.b}" fill="#e07a6a" stroke="#a94438" stroke-width="2"/>`+
+   fL('82,92 82,66','#456',1.5)+fT(o.A,82,60,o.z)+fL('82,132 82,150','#456',1.5)+fT(o.B,82,166,o.z)+(o.j?fL('146,116 196,142','#2a7f8e',2)+fT('關節',218,150,15,'#2a7f8e'):'')+(o.t?fL('132,96 186,60','#2a7f8e',2)+fT('肌腱',206,58,15,'#2a7f8e'):'')}};
+const fLung=(a)=>({w:240,h:230,s:`<path d="M60,222 C60,170 84,150 96,140 L96,118 C70,112 64,84 72,58 C82,18 150,14 164,54 L176,80 L164,84 C166,104 158,116 138,116 L138,140 C158,150 184,170 184,222Z" fill="#fbe7da" stroke="#c9a58c" stroke-width="2"/>`+
+  fL('160,76 130,78 120,92 120,160','#8fb3c4',9)+fL('120,158 98,176','#8fb3c4',7)+fL('120,158 146,176','#8fb3c4',7)+
+  `<path d="M112,162 C86,160 74,190 78,216 C92,222 110,216 112,206Z" fill="#f0a0a0" stroke="#b86464" stroke-width="2"/><path d="M130,162 C156,160 170,190 166,216 C152,222 132,216 130,206Z" fill="#f0a0a0" stroke="#b86464" stroke-width="2"/>`+
+  (a||[]).map(([x,y,t])=>fL(`${x},${y} 206,${y}`,'#456',1.5)+fT(t,222,y+6,17,'#b23b67')).join('')});
+const fEarth=(o={})=>({w:300,h:220,s:fC(150,112,78,'#cfe8f6')+`<path d="M104,70 q26,-22 48,-4 q-4,24 -24,22 q-10,20 -24,-18Z M170,120 q30,-10 34,14 q-16,30 -30,20Z" fill="#a8cfa0"/>`+fT('地球北方',150,24,14)+fT('地球南方',150,210,14)+
+  (o.m?fR(138,62,24,50,'#8b979c',1)+fR(138,112,24,50,'#6d7b81',1)+fT('甲',150,93,16,'#fff')+fT('乙',150,143,16,'#fff')+fT('地球像一支',263,104,12)+fT('大磁鐵',263,120,12):'')+(o.c?fCmp(150,112,34,0,{nl:1})+fL('184,112 222,92','#456',1.5)+fT('指北針',262,92,14):'')});
+/* 電磁鐵：n 圈；b 電池數；rev 電池反接；rod 棒子名稱（null=沒有棒子）；end 左端標示 */
+const fEm=(o={})=>{o=Object.assign({n:9,b:1,rod:''},o);const x0=70,x1=190,st=(x1-x0)/(o.n-1),yb=128;let s=o.rod!==null?fR(50,46,160,22,o.c||'#a7b0b4',4):'';
+  s+=fL(`${x0},80 ${x0},${yb} ${o.b>1?78:106},${yb}`,'#c0712f')+fL(`${x1},80 ${x1},${yb} ${o.b>1?182:150},${yb}`,'#c0712f');
+  for(let i=0;i<o.n;i++)s+=`<ellipse cx="${(x0+i*st).toFixed(1)}" cy="57" rx="6" ry="23" fill="none" stroke="#c0712f" stroke-width="3"/>`;
+  s+=o.b>1?fL(`122,${yb} 138,${yb}`,'#c0712f')+fBat(100,yb,{rev:o.rev})+fBat(160,yb,{rev:o.rev}):fBat(128,yb,{rev:o.rev});
+  if(o.end)s+=fT(o.end,36,64,18,'#b23b67');if(o.rod)s+=fT(o.rod,128,102,14);
+  return {w:240,h:152,s:s+(o.s||'')}};
+const fClip=(x,y)=>`<path d="M${x},${y} v-16 a5,5 0 0 1 10,0 v18 a7,7 0 0 1 -14,0 v-14" fill="none" stroke="#7b898e" stroke-width="2.5"/>`;
+/* 通電電線與指北針：ang 指針角度；rev 電池反接；q 指針用問號；under 電線在下方；sw 開關還沒接通 */
+const fWire=(o={})=>{o=Object.assign({ang:0},o);const w1=fL('90,16 90,164',FW,4),c=fCmp(90,90,44,o.ang,{q:o.q,qx:20,nl:1});
+  return {w:220,h:184,s:(o.sw?fL('90,16 112,16')+fL('148,16 184,16 184,70'):fL('90,16 184,16 184,70'))+fL('90,164 184,164 184,112')+(o.under?w1+c:c+w1)+`<g transform="rotate(${o.rev?90:-90} 184 91)">${fBat(184,91)}</g>`+fT('北',52,42,19)+fT('南',52,156,19)+(o.sw?fL('112,16 142,3',FK,3)+fC(112,16,3,FK)+fC(148,16,3,FK)+fT('開關',130,38,13):'')}};
+const QF={},OF={};const qf=(q,p,mw)=>{QF[q]=()=>fS(p(),mw)};
+qf('手臂彎曲時，內側和外側的肌肉會同時收縮。',()=>fArm(1));
+qf('要讓手臂彎曲，肌肉應該怎麼運作？',()=>fArm(1));
+qf('手臂伸直時，外側肌肉收縮、內側肌肉舒張。',()=>fArm(0));
+qf('關節是骨骼和骨骼連接的地方，有些關節可以轉動。',()=>fArm(1,{j:1}));
+qf('肌腱位在肌肉兩端，可以把肌肉的力量傳給骨骼。',()=>fArm(0,{t:1}));
+['人體的呼吸系統主要由鼻、氣管和肺組成。','人體的呼吸系統主要由口、胃和肺組成。','人體中，哪一個器官負責氧氣和二氧化碳的氣體交換？','人吸入的空氣，正確的路線是哪一項？'].forEach(q=>qf(q,()=>fLung(),200));
+qf('指北針的指針本身也是磁鐵，箭頭是 N 極、箭尾是 S 極。',()=>({w:260,h:120,s:fCmp(100,60,50)+fL('106,36 186,36','#456',1.5)+fT('箭頭',210,41,15)+fL('104,82 186,82','#456',1.5)+fT('箭尾',210,87,15)}));
+const PM=()=>({w:280,h:120,s:fCmp(70,60,48)+fMag(160,47,110)+fL('152,60 130,60','#2a7f8e',3)+fL('138,53 130,60 138,67','#2a7f8e',3)+fT('慢慢靠近',200,100,14)});
+qf('磁鐵靠近指北針時，指針可能被吸引也可能被排斥。',PM);qf('磁鐵 N 極靠近指北針時，指針的哪一端會被吸過去？',PM);
+qf('一塊磁鐵沒有標 N、S 極，用哪一個方法可以分辨？',()=>({w:240,h:70,s:fMag(50,22,140,'？','？',1)}));
+qf('把甲磁鐵的 N 極靠近漂在水面上的乙磁鐵右端，右端被推開，乙磁鐵右端是哪一極？',()=>({w:310,h:134,s:`<path d="M12,76 h166 v36 h-166Z" fill="#bfe0ec"/><path d="M10,50 L10,114 L180,114 L180,50" fill="none" stroke="${FK}" stroke-width="3"/>`+fR(40,72,112,8,'#d2a679',2)+fMag(46,46,100,'','？',1)+fT('乙',100,40,15)+fMag(198,46,100)+fT('甲',248,40,15)+fT('水',96,102,14)+fL('36,24 14,24','#2a7f8e',3)+fL('21,18 14,24 21,30','#2a7f8e',3)+fT('被推開',62,29,13,'#2a7f8e')}));
+qf('指北針靜止時，指針箭頭是被什麼吸引而指向北方？',()=>fEarth({c:1}));
+qf('地磁的 N 極靠近地球的北方。',()=>fEarth({m:1}));
+qf('關於地磁，哪一項敘述正確？',()=>fEarth({m:1}));
+qf('通電的電線放在指北針附近，會讓指針偏轉。',()=>fWire({sw:1}),220);
+qf('電線沿南北方向放在指北針上方，只改變電流方向，指針偏轉的方向也會改變。',()=>fP([fWire({q:1}),fWire({q:1,rev:1})],['原來的電流方向','電池反過來接']));
+qf('電流方向不變，把電線從指北針上方移到下方，指針偏轉方向會相反。',()=>fP([fWire({q:1}),fWire({q:1,under:1})],['電線在上方','電線在下方']));
+qf('通電電線讓指針向右偏，只把電池正負極接反，指針會怎樣？',()=>fP([fWire({ang:38}),fWire({q:1,rev:1})],['原來：向右偏','電池接反']));
+const CO=()=>fEm({rod:null,n:10,s:fClip(20,112)+fClip(38,116)+fClip(212,112)});
+qf('通電線圈有磁力，但磁力很弱，吸不起迴紋針。',CO);qf('沒有放鐵棒的通電線圈去吸迴紋針，大約可以吸起幾支？',CO);
+qf('在通電線圈中放入鋁棒，就能做成電磁鐵。',()=>fEm({rod:'鋁棒',c:'#dfe4e6'}));
+const EM2=(a,b,t)=>()=>fP([fEm(a),fEm(b)],t);
+qf('增加電磁鐵線圈的圈數，磁力會變大。',EM2({n:5},{n:12},['圈數少','圈數多']));
+qf('改變電流方向，電磁鐵的磁極位置不會改變。',EM2({end:'甲'},{end:'甲',rev:1},['原來','電流方向相反']));
+qf('改變電池串聯的數量，可以讓電磁鐵的磁極對調。',EM2({end:'甲'},{end:'甲',b:2},['1 個電池','串聯 2 個電池']));
+['想讓電磁鐵的磁力變大，可以怎麼做？','哪一個方法可以讓電磁鐵兩端的磁極對調？','電磁鐵的磁力大小不會受到哪一個因素影響？'].forEach(q=>qf(q,()=>fEm({rod:'鐵棒'})));
+qf('電磁鐵靠近指北針，會吸引指針箭頭的那一端是什麼極？',()=>({w:330,h:152,s:fCmp(50,57,40,90,{nl:1})+`<g transform="translate(84 0)">${fEm({}).s}</g>`+fT('?',112,64,24,'#8e44ad')}));
+qf('通電的電線沿南北方向放在指北針下方，指針往順時針偏轉。如果只改變電流方向，指針會怎樣？',()=>fP([fWire({ang:38,under:1,rev:1}),fWire({q:1,under:1})],['原來：順時針偏','電流方向相反']));
+QF['電磁鐵通電後，有一端會吸引指北針的指針箭頭（N 極），這一端是什麼磁極？']=QF['電磁鐵靠近指北針，會吸引指針箭頭的那一端是什麼極？'];
+/* 圖表判讀：重畫舊圖（地磁的甲、乙改成灰色，避免用顏色誤導磁極）*/
+const SVG_ARM=fS(fP([fArm(1,{a:17,b:8,A:'A 內側',B:'B 外側',z:23}),fArm(0,{a:8,b:16,A:'A 內側',B:'B 外側',z:23})],['手臂彎曲','手臂伸直'])),SVG_LUNG=fS(fLung([[162,76,'甲'],[122,130,'乙'],[160,196,'丙']]),240),SVG_EARTH=fS(fEarth({m:1}));
+return {QF,OF,SVG_ARM,SVG_LUNG,SVG_EARTH};
+})();
 
 /* ===== 圖表判讀（圖依課本示意重畫）===== */
-const SVG_ARM=`<svg viewBox="0 0 320 190" width="100%" style="max-width:320px;background:#fff;border-radius:10px">
-<text x="80" y="18" font-size="13" text-anchor="middle" fill="#152a2b">手臂彎曲</text>
-<text x="240" y="18" font-size="13" text-anchor="middle" fill="#152a2b">手臂伸直</text>
-<line x1="40" y1="150" x2="90" y2="90" stroke="#9aa" stroke-width="10" stroke-linecap="round"/>
-<line x1="90" y1="90" x2="60" y2="40" stroke="#9aa" stroke-width="9" stroke-linecap="round"/>
-<ellipse cx="78" cy="95" rx="10" ry="26" transform="rotate(-35 78 95)" fill="#e9967a"/>
-<ellipse cx="100" cy="112" rx="7" ry="28" transform="rotate(-38 100 112)" fill="#f2c4b4"/>
-<text x="58" y="98" font-size="14" font-weight="700" fill="#b23b67">A</text>
-<text x="118" y="128" font-size="14" font-weight="700" fill="#b23b67">B</text>
-<line x1="200" y1="160" x2="240" y2="100" stroke="#9aa" stroke-width="10" stroke-linecap="round"/>
-<line x1="240" y1="100" x2="280" y2="40" stroke="#9aa" stroke-width="9" stroke-linecap="round"/>
-<ellipse cx="215" cy="128" rx="7" ry="28" transform="rotate(34 215 128)" fill="#f2c4b4"/>
-<ellipse cx="236" cy="138" rx="10" ry="26" transform="rotate(34 236 138)" fill="#e9967a"/>
-<text x="195" y="128" font-size="14" font-weight="700" fill="#b23b67">A</text>
-<text x="252" y="150" font-size="14" font-weight="700" fill="#b23b67">B</text>
-<text x="160" y="182" font-size="11" text-anchor="middle" fill="#456">A：手臂內側肌肉　B：手臂外側肌肉</text></svg>`;
-const SVG_LUNG=`<svg viewBox="0 0 320 210" width="100%" style="max-width:320px;background:#fff;border-radius:10px">
-<ellipse cx="160" cy="40" rx="26" ry="20" fill="#f6d5c3" stroke="#a97" stroke-width="2"/>
-<path d="M156 52 l-6 10 h20 l-6 -10z" fill="#e3b9a3"/>
-<rect x="152" y="62" width="16" height="60" rx="6" fill="#dfe8ef" stroke="#789" stroke-width="2"/>
-<path d="M160 122 L120 140 M160 122 L200 140" stroke="#789" stroke-width="6"/>
-<ellipse cx="110" cy="160" rx="38" ry="42" fill="#f4a3a3" stroke="#c66" stroke-width="2"/>
-<ellipse cx="210" cy="160" rx="38" ry="42" fill="#f4a3a3" stroke="#c66" stroke-width="2"/>
-<line x1="186" y1="44" x2="250" y2="30" stroke="#456"/><text x="254" y="34" font-size="14" font-weight="700" fill="#b23b67">甲</text>
-<line x1="168" y1="92" x2="250" y2="92" stroke="#456"/><text x="254" y="96" font-size="14" font-weight="700" fill="#b23b67">乙</text>
-<line x1="246" y1="170" x2="280" y2="170" stroke="#456"/><text x="284" y="174" font-size="14" font-weight="700" fill="#b23b67">丙</text></svg>`;
-const SVG_EARTH=`<svg viewBox="0 0 320 220" width="100%" style="max-width:320px;background:#fff;border-radius:10px">
-<circle cx="160" cy="115" r="80" fill="#cfe8f6" stroke="#4a7a9a" stroke-width="2"/>
-<text x="160" y="22" font-size="13" text-anchor="middle" fill="#152a2b">地球北方</text>
-<text x="160" y="214" font-size="13" text-anchor="middle" fill="#152a2b">地球南方</text>
-<rect x="148" y="55" width="24" height="60" fill="#e57373"/><rect x="148" y="115" width="24" height="60" fill="#64b5f6"/>
-<text x="160" y="90" font-size="16" font-weight="700" text-anchor="middle" fill="#fff">甲</text>
-<text x="160" y="150" font-size="16" font-weight="700" text-anchor="middle" fill="#fff">乙</text>
-<text x="262" y="115" font-size="11" fill="#456">地球內部</text><text x="262" y="130" font-size="11" fill="#456">像一支磁鐵</text></svg>`;
 const SVG_EM=`<svg viewBox="0 0 320 170" width="100%" style="max-width:320px;background:#fff;border-radius:10px">
 <rect x="70" y="60" width="180" height="26" rx="4" fill="#b0b8c0"/>
 ${Array.from({length:12},(_,i)=>`<ellipse cx="${92+i*13}" cy="73" rx="6" ry="20" fill="none" stroke="#c0712f" stroke-width="3"/>`).join('')}
@@ -1094,16 +1149,19 @@ const emptyMsg=`<p class="hint">這個範圍裡沒有題目，請在上方多選
 
 /* ===== 通用選擇題關卡（練習題、變因判斷、分類、因果配對共用）===== */
 let qz=null;
-const balQ=x=>{if(x.tf)return x;const od=KPDeal.place(x.o.map((t,i)=>({t,i})),o=>o.i===x.a);return Object.assign({},x,{o:od.map(o=>o.t),a:od.findIndex(o=>o.i===x.a)})};
+const balQ=x=>{if(x.tf)return x;const od=KPDeal.place(x.o.map((t,i)=>({t,i})),o=>o.i===x.a);return Object.assign({},x,{o:od.map(o=>o.t),of:x.of&&od.map(o=>x.of[o.i]),a:od.findIndex(o=>o.i===x.a)})};
+/* 選項內容：有圖就放圖；x.hide＝作答後才顯示文字 */
+const optIn=(x,i)=>x.of?`<span class="pic">${x.of[i]}<span class="cap"${x.hide?' hidden':''}>${esc(x.o[i])}</span></span>`:`<span>${esc(x.o[i])}</span>`;
+const capShow=el=>el.querySelectorAll('.cap[hidden]').forEach(c=>c.hidden=false);
 function qzStart(cfg){cfg=Object.assign({},cfg,{items:cfg.items.map(balQ)});qz=Object.assign({i:0,ok:0,bad:[]},cfg);rtStart(cfg.key);qzQ()}
 function qzQ(){
-  const x=qz.items[qz.i],long=x.o.some(s=>s.length>8);
+  const x=qz.items[qz.i],long=!x.of&&x.o.some(s=>s.length>8);
   $(qz.area).innerHTML=`<div class="qcard"><div class="rhud"></div>
    ${x.tag?`<span class="qtag">${esc(x.tag)}</span>`:''}
    ${x.fig?`<div class="fig">${x.fig}</div>`:''}
    ${x.ctx?`<div class="ctx">${esc(x.ctx)}</div>`:''}
    <p class="qbig">${qz.i+1}. ${esc(x.q)}</p>
-   <div class="opts${x.tf?'':(long?' one':'')}">${x.o.map((o,i)=>`<button class="opt${x.tf?' tf':''}" data-k="${i}">${x.tf?'':`<span class="no">${NUM[i]}</span>`}<span>${esc(o)}</span></button>`).join('')}</div>
+   <div class="opts${x.tf?'':(long?' one':'')}">${x.o.map((o,i)=>`<button class="opt${x.tf?' tf':''}" data-k="${i}">${x.tf?'':`<span class="no">${NUM[i]}</span>`}${optIn(x,i)}</button>`).join('')}</div>
    <div class="prog">第 ${qz.i+1} / ${qz.items.length} 題${qz.i?`・已對 ${qz.ok} 題`:''}</div></div>`;
   document.querySelectorAll(qz.area+' .opt').forEach(b=>b.onclick=()=>qzPick(+b.dataset.k));
   rtQ(()=>qzPick(-1));
@@ -1114,6 +1172,7 @@ function qzPick(k){
   document.querySelectorAll(qz.area+' .opt').forEach(b=>{b.disabled=true;const i=+b.dataset.k;
     if(i===x.a)b.classList.add('ok'),b.insertAdjacentHTML('beforeend','<span class="mark">正解</span>');
     else if(i===k)b.classList.add('bad'),b.insertAdjacentHTML('beforeend','<span class="mark">你選的</span>')});
+  capShow($(qz.area));
   rtAns(right);
   if(right){qz.ok++;SFX.ok()}else{qz.bad.push(x);SFX.bad();addWrong(qz.mod,x.q,ansTxt(x),x.s||'',x.g)}
   const fb=document.createElement('div');fb.className='fb '+(right?'ok':'bad');
@@ -1143,8 +1202,8 @@ function quizPool(){
   return p;
 }
 const toQ=x=>x.t==='tf'
-  ? {q:x.q,o:['○ 對','╳ 錯'],a:x.a,e:x.e,s:x.s,g:x.g,tf:true,tag:'是非題・'+x.g}
-  : {q:x.q,o:x.o,a:x.a,e:x.e,s:x.s,g:x.g,tag:'選擇題・'+x.g};
+  ? {fig:QF[x.q]&&QF[x.q](),q:x.q,o:['○ 對','╳ 錯'],a:x.a,e:x.e,s:x.s,g:x.g,tf:true,tag:'是非題・'+x.g}
+  : {fig:QF[x.q]&&QF[x.q](),of:OF[x.q]&&OF[x.q].f(),hide:OF[x.q]&&OF[x.q].hide,q:x.q,o:x.o,a:x.a,e:x.e,s:x.s,g:x.g,tag:'選擇題・'+x.g};
 function quizIntro(){
   const p=quizPool(),tc=(v,l)=>`<button class="chip" data-qt="${v}" aria-pressed="${st.qtype===v}">${l}</button>`;
   $('#quizArea').innerHTML=`<div class="qcard">
@@ -1441,7 +1500,7 @@ function examBuild(){
   shuffle(QB.filter(x=>x.t==='tf')).slice(0,EX_TF).map(toQ).forEach(q=>out.push({q,pt:3,sec:'一、是非題'}));
   shuffle(QB.filter(x=>x.t==='mc')).slice(0,EX_MC).map(toQ).forEach(q=>out.push({q,pt:3,sec:'二、選擇題'}));
   shuffle(LIT.concat(CHART)).slice(0,EX_HI)
-    .map(x=>Object.assign({},x,{tag:(x.fig?'圖表判讀・':'素養題・')+x.g}))
+    .map(x=>Object.assign({},x,{tag:(x.fig||x.of?'圖表判讀・':'素養題・')+x.g}))
     .forEach(q=>out.push({q,pt:5,sec:'三、圖表與素養題'}));
   return out;
 }
@@ -1470,13 +1529,13 @@ function examRender(){
   const body=ek.items.map((it,i)=>{
     const q=it.q,head=it.sec!==last?`<h3 class="esec">${it.sec}（每題 ${it.pt} 分）</h3>`:'';
     last=it.sec;
-    const long=q.o.some(s=>s.length>8);
+    const long=!q.of&&q.o.some(s=>s.length>8);
     return head+`<div class="qcard ecard" id="eq${i}">
      <span class="qtag">${esc(q.tag||'')}<span class="epts">${it.pt} 分</span></span>
      ${q.fig?`<div class="fig">${q.fig}</div>`:''}
      ${q.ctx?`<div class="ctx">${esc(q.ctx)}</div>`:''}
      <p class="qbig">${i+1}. ${esc(q.q)}</p>
-     <div class="opts${q.tf?'':(long?' one':'')}">${q.o.map((o,k)=>`<button class="opt${q.tf?' tf':''}" aria-pressed="false" data-q="${i}" data-k="${k}">${q.tf?'':`<span class="no">${NUM[k]}</span>`}<span>${esc(o)}</span></button>`).join('')}</div>
+     <div class="opts${q.tf?'':(long?' one':'')}">${q.o.map((o,k)=>`<button class="opt${q.tf?' tf':''}" aria-pressed="false" data-q="${i}" data-k="${k}">${q.tf?'':`<span class="no">${NUM[k]}</span>`}${optIn(q,k)}</button>`).join('')}</div>
     </div>`;
   }).join('');
   $('#examArea').innerHTML=`<div class="ehud" id="eHud"></div>${body}
@@ -1495,7 +1554,7 @@ function examReveal(i){
   const card=document.getElementById('eq'+i),fb=document.createElement('div');
   fb.className='fb '+(right?'ok':'bad');
   fb.innerHTML=`<b>${right?`答對，得 ${it.pt} 分`:(k<0?'沒有作答，正確答案是 ':'答錯了，正確答案是 ')+(right?'':esc(ansTxt(q)))}</b>${q.e?'<br>'+esc(q.e):''}${q.s?`<span class="src">出處：${esc(q.s)}</span>`:''}`;
-  card.appendChild(fb);
+  card.appendChild(fb);capShow(card);
 }
 function examPick(i,k){
   if(!ek||ek.done||(i in ek.ans))return;
