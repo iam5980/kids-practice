@@ -195,6 +195,21 @@ img{max-width:100%}
 .epts{font-size:12px;color:var(--rose-deep);border:1px solid var(--rose);border-radius:999px;padding:1px 8px;margin-left:6px}
 .opt[aria-pressed="true"]{border-color:var(--sage-deep);background:var(--sage);font-weight:700}
 .ewarn{color:var(--bad);font-size:15px}
+
+/* 複習重點 */
+.rvbox{background:var(--card);border:1.5px solid var(--line);border-left:6px solid var(--rose-deep);border-radius:12px;padding:10px 12px;margin-top:10px;width:100%;box-sizing:border-box;text-align:left}
+.rvt{font-weight:700;font-size:17px}
+.rvp{margin:6px 0;padding-left:1.3em;line-height:1.75;font-size:16px}
+.rvw{margin:6px 0 0;padding:6px 10px;border-radius:8px;background:var(--badbg);font-size:15px;line-height:1.6}
+.rvd{margin-top:8px;background:var(--card);border:1.5px solid var(--line);border-radius:12px}
+.rvd summary{display:flex;gap:8px;align-items:center;justify-content:space-between;min-height:48px;padding:6px 12px;cursor:pointer;font-weight:700;list-style:none}
+.rvd summary::-webkit-details-marker{display:none}
+.rvd summary::before{content:"▸";color:var(--muted)}
+.rvd[open] summary::before{content:"▾"}
+.rvn{flex:1;min-width:0}.rvn small{color:var(--muted);font-weight:500}
+.rvc{flex:none;font-size:13px;color:var(--rose-deep)}.rvc.all,.rvok{color:var(--ok)}
+.rvb{padding:0 12px 12px}
+.rvl{margin:10px 0 0;padding-left:1.5em;line-height:1.6;font-size:15px}.rvl li{margin-bottom:6px}.rvl small{color:var(--muted)}
 </style>
 </head>
 <body>
@@ -1268,7 +1283,7 @@ function rtEnd(label){
 let wq=load('au4nf-wrong',{});
 const st={groups:new Set(GK),onlyWrong:false,sel:CARDS[0].k,selfTest:false,qtype:'all'};
 function qid(q){return hash(q)}
-function addWrong(m,q,a,s,g){const k=qid(q);const o=wq[k]||{n:0,q,a,s,g,m};o.n++;o.q=q;o.a=a;o.s=s;o.g=g;o.m=m;wq[k]=o;save('au4nf-wrong',wq);renderScope()}
+function addWrong(m,q,a,s,g){const k=qid(q);const o=wq[k]||{n:0,q,a,s,g,m};o.n++;o.r=0;o.q=q;o.a=a;o.s=s;o.g=g;o.m=m;wq[k]=o;save('au4nf-wrong',wq);renderScope()}
 const isWrong=q=>!!wq[qid(q)];
 const inScope=x=>st.groups.has(x.g);
 /* 考錯的題目先放進錯題本：每台裝置只放一次 */
@@ -1342,10 +1357,11 @@ function qzPick(k){
     else if(i===k)b.classList.add('bad'),b.insertAdjacentHTML('beforeend','<span class="mark">你選的</span>')});
   capShow($(qz.area));
   rtAns(right);
-  if(right){qz.ok++;SFX.ok()}else{qz.bad.push(x);SFX.bad();addWrong(qz.mod,x.q,ansTxt(x),x.s||'',x.g)}
+  if(right){qz.ok++;SFX.ok();okWrong(x.q)}else{qz.bad.push(x);SFX.bad();addWrong(qz.mod,x.q,ansTxt(x),x.s||'',x.g)}
   const fb=document.createElement('div');fb.className='fb '+(right?'ok':'bad');
   fb.innerHTML=`<b>${right?'答對了！':(k<0?'時間到：':'正確答案是 ')}${right?'':esc(ansTxt(x))}</b>${x.e?'<br>'+esc(x.e):''}${x.s?`<span class="src">出處：${esc(x.s)}</span>`:''}`;
   const card=document.querySelector(qz.area+' .qcard');card.appendChild(fb);
+  if(!right)card.insertAdjacentHTML('beforeend',rvBox(rvOf(x.q,ansTxt(x),x.g)));
   const nb=document.createElement('button');nb.className='btn primary';nb.textContent=qz.i+1<qz.items.length?'下一題':'看成績';
   card.appendChild(nb);nb.onclick=()=>{qz.i++;qz.i<qz.items.length?qzQ():qzEnd()};nb.focus();
 }
@@ -1815,17 +1831,70 @@ function celebrate(msg){
   setTimeout(()=>{if(document.body.contains(ov))close()},7000);
 }
 
-/* ===== 錯題本 ===== */
+/* ===== 複習重點 RV：錯題依觀念分組，先看重點再練（2027-01-02）=====
+   re：用題目文字（再來是正解）判斷屬於哪個觀念；同一課都不符合時，歸到該課最後一個觀念。 */
+const RV=[
+{id:'trans',g:'3-1',t:"聲音怎麼傳過來",p:["聲音可以靠<b>氣體、液體、固體</b>傳播，三種都可以。","氣體：聽見操場的加油聲。液體：水中的舞者聽見音樂。固體：耳朵貼著桌面、門板，紙杯和棉線做的傳聲筒。","<b>外太空</b>沒有空氣，聲音傳不過去。"],w:"先找聲音「經過什麼」：操場的聲音經過空氣，是氣體，不是固體。",re:/傳播|傳到|傳過|透過|聽見|聽到|聽不到|太空|傳聲筒/},
+{id:'vib',g:'3-1',t:"聲音怎麼產生",p:["物體<b>振動</b>才會發出聲音；<b>停止振動</b>，聲音就停了。","說話時摸喉嚨會麻麻的，是<b>聲帶</b>在振動。","<b>振動越大，聲音越大</b>。用力撥橡皮筋、拉得越長，聲音越大。"],w:"靜止不動的物體，不會自己發出聲音。",re:/./},
+{id:'refl',g:'3-2',t:"光的反射",p:["光碰到<b>平滑、光亮</b>的表面，會<b>改變前進的方向</b>，這叫反射。","反射後的光，還是<b>直線前進</b>，不會彎彎曲曲。","例子：鏡子、後視鏡、彎道反光鏡、腳踏車的反光板、水面的倒影、不鏽鋼杯、鋁箔紙。"],w:"看到「鏡、反光、倒影」就是反射。煙霧只是讓我們看清楚光的路線。",re:/反射|反光|鏡|倒影|鋁箔|湯匙|不鏽鋼/},
+{id:'src',g:'3-2',t:"光源和看得見",p:["<b>光源</b>是自己會發光的物體，例如太陽、點燃的蠟燭。","要<b>有光</b>才看得見：物體自己發光，或是有光照在它上面。"],w:"完全沒有光的地方，靠得再近也看不見。",re:/光源|看得見它|黑暗/},
+{id:'straight',g:'3-2',t:"光是直線行進",p:["光沿著<b>直線</b>前進，不會轉彎。","光被物體<b>擋住</b>，後面就會出現<b>影子</b>。","例子：影子、手影遊戲、從雲縫或樹林透出的光線、雷射光。"],w:"影子和一道一道的光束是「直線行進」；鏡子和倒影才是「反射」。",re:/./},
+{id:'use',g:'3-3',t:"聲音和光的應用",p:["<b>警示、指示</b>：提醒或引導別人。例如救護車和消防車的警笛、腳踏車車鈴、紅綠燈、燈塔。","<b>裝飾、娛樂</b>：好看、好玩。例如煙火、光雕秀、聲光玩具。","沒有鏡子時，可以用<b>鋁箔紙</b>反射光，因為它平滑又光亮。","傳聲筒用到兩個特性：<b>物體振動</b>發出聲音，聲音能透過<b>固體</b>（棉線）傳播。"],w:"看到「都是為了警示」，要一個一個檢查：聲光玩具是娛樂。",re:/./},
+{id:'cond',g:'4-1',t:"電的良導體和開關",p:["<b>良導體</b>讓電流通過，大多是<b>金屬</b>：硬幣、迴紋針、銅線。","<b>不良導體</b>不容易讓電流通過：塑膠、紙、木頭。電線外層是塑膠，可以避免觸電。","開關裡導電的是<b>金屬片</b>。開關只管<b>通路或斷路</b>，不會增加電力。"],w:"開關裡面不是塑膠片在導電；打開開關，燈泡也不會變得更亮。",re:/導體|開關|塑膠|迴紋針|硬幣|金屬|外層|長尾夾/},
+{id:'part',g:'4-1',t:"燈泡和電池的構造",p:["燈泡會發亮的是<b>燈絲</b>（「絲」是兩個「糸」）。","燈泡要接<b>兩個地方</b>：底部的<b>接點</b>和旁邊的<b>螺紋金屬體</b>。","電池<b>凸起</b>的一端是<b>正極（＋）</b>，<b>平</b>的一端是<b>負極（－）</b>。","會發光的物品裡有電池、電線、開關和<b>燈泡</b>，不是小馬達。"],w:"只碰到一個地方，燈泡不會亮。",re:/燈絲(?!斷)|構造|金屬絲|正極(用|是|一般)|凸起|負極(一般)?用|底部|會發光的物品|裡面沒有|燈泡座|電池座|玻璃罩/},
+{id:'path',g:'4-1',t:"通路和斷路",p:["<b>通路</b>：電流從<b>正極</b>出來，經過燈泡，回到<b>負極</b>，燈泡會亮。","<b>斷路</b>：有一個地方沒接好，電流不能通過，燈泡不亮。","燈泡不亮的原因：燈絲斷了、電池沒電、電線沒有接到正極和負極。"],w:"寫說明時要寫完整：「這是斷路，因為電線沒有接到負極，電流不能通過。」和電線的長短、顏色無關。",re:/./},
+{id:'motor',g:'4-2',t:"小馬達",p:["電線要接在小馬達兩側的<b>金屬片</b>上；<b>軸心</b>是會轉動的地方。","電池正、負極<b>反過來接</b>，小馬達就<b>反方向</b>轉。","想轉得更快、風更強：<b>多串聯一個電池</b>。"],w:"多接燈泡，不會讓小馬達轉得更快。",re:/馬達|電風扇/},
+{id:'most',g:'4-2',t:"怎麼接最亮、最暗",p:["<b>最亮</b>：電池<b>串聯</b>，燈泡<b>並聯</b>。","<b>最暗</b>：電池<b>並聯</b>，燈泡<b>串聯</b>。","口訣：電池手牽手（串聯）更有力，燈泡各走各的路（並聯）不變暗。"],w:"電池和燈泡要分開想：電池串聯變亮，燈泡串聯變暗。",re:/最亮|最暗|由最亮|哪個燈泡比較亮|哪一種接法/},
+{id:'bulb',g:'4-2',t:"燈泡的串聯和並聯",p:["<b>燈泡串聯</b>：接成<b>一條路</b>，燈泡變暗；一個壞了，全部都不亮。","<b>燈泡並聯</b>：分成<b>好幾條路</b>，亮度不變；一個壞了，其他照樣亮。"],w:"燈泡並聯，亮度「維持原來」，不會變暗。",re:/燈泡.{0,6}[串並]聯|[串並]聯.{0,8}燈泡|[「]並聯[」]一個相同的燈泡|燈泡壞|燈飾|燒壞/},
+{id:'bat',g:'4-2',t:"電池的串聯和並聯",p:["<b>電池串聯</b>：<b>正極接負極</b>，燈泡變亮。","<b>電池並聯</b>：<b>正極接正極、負極接負極</b>，亮度不變，但用得久；一個沒電，燈泡還是會亮。"],w:"正接負是「串」，正接正是「並」，不要寫反。",re:/./},
+{id:'power',g:'4-3',t:"電從哪裡來、電池怎麼回收",p:["要插插頭的電器（吹風機、冷氣機、冰箱），用的是<b>電力公司</b>送來的電。","電視遙控器、手電筒用的是<b>電池</b>。","廢電池要送到<b>指定的回收地點</b>，不能丟垃圾桶，也不能和金屬類放在一起。","新舊電池不要混用；很久不用時，要把電池拿出來。"],w:"遙控器沒有插頭，用的是電池。",re:/電池|電力公司|遙控器|回收/},
+{id:'safe',g:'4-3',t:"安全用電和通電玩具",p:["手要<b>擦乾</b>再碰插頭；拔插頭時握住<b>插頭</b>，不拉電線。","電線外皮破了，請<b>專業人員</b>更換；延長線不要同時接很多電器。","做玩具時，開關的迴紋針不見了，可以用<b>金屬</b>（例如鋁箔紙）代替。"],w:"橡皮筋、塑膠不能導電，不能拿來代替迴紋針。",re:/./},
+];
+const RVM={};RV.forEach(r=>RVM[r.id]=r);
+const QBY={};QB.forEach(x=>{QBY[qid(x.q)]=x});
+function rvOf(q,a,g){
+  const sp=[[/對調|跑得更快|扇葉|軸心/,'motor'],[/停止振動/,'vib'],[/雲縫|一直線|直直射進/,'straight'],[/會發光的物品|細金屬絲/,'part'],[/沒有接好|沒接好|叫做通路/,'path'],[/傳聲筒/,g==='3-1'?'trans':'use'],[/三個電池並聯/,'bat'],[/三個燈泡串聯接/,'most'],[/馬達/,'motor'],[/電池串聯|並聯的電池|串聯一個電池/,g==='4-2'?'bat':'motor'],[/影子/,'straight']].find(s=>s[0].test(q)&&RVM[s[1]].g[0]===g[0]&&(s[1]==='motor'?g!=='4-1'&&!/燈籠/.test(q):RVM[s[1]].g===g));if(sp)return sp[1];
+  const rs=RV.filter(r=>r.g===g);if(!rs.length)return null;
+  for(const s of [q,q+' '+a])for(const r of rs.slice(0,-1))if(r.re.test(s))return r.id;
+  return rs[rs.length-1].id;
+}
+const rvK=k=>rvOf(wq[k].q,String(wq[k].a||''),wq[k].g);
+const rvPlain=r=>r.t+'。'+r.p.join('').replace(/<[^>]+>/g,'')+'小心，'+r.w.replace(/<[^>]+>/g,'');
+function rvPts(r){return `<ul class="rvp">${r.p.map(s=>`<li>${s}</li>`).join('')}</ul><p class="rvw"><b>⚠️ 容易錯：</b>${r.w}</p>`}
+function rvBox(id){const r=RVM[id];return r?`<div class="rvbox"><div class="rvt">📌 複習重點：${esc(r.t)} ${KidKit.sayBtn(rvPlain(r),'聽重點')}</div>${rvPts(r)}</div>`:''}
+const RVTIP=`<div class="rvbox"><div class="rvt">✏️ 作答前先做三件事 ${KidKit.sayBtn('作答前先做三件事。第一，是非題一個詞一個詞檢查，常常只改一個詞。第二，把不是、不正確圈起來。第三，要寫說明的題目，不能只畫圖。','聽')}</div><ul class="rvp"><li>是非題<b>一個詞一個詞檢查</b>，常常只改一個詞，例如把串聯寫成並聯。</li><li>把「<b>不是、不正確</b>」圈起來。</li><li>要寫說明的題目，<b>不能只畫圖</b>。</li></ul></div>`;
+function okWrong(q){const k=qid(q);if(wq[k]&&!wq[k].r){wq[k].r=1;save('au4nf-wrong',wq)}}
+
+/* ===== 錯題本：依觀念分組 ===== */
+function rvGroups(){
+  const m={};Object.keys(wq).forEach(k=>{const id=rvK(k);if(id)(m[id]=m[id]||[]).push(k)});
+  return RV.filter(r=>m[r.id]).map(r=>({r,ks:m[r.id].sort((a,b)=>(wq[a].r||0)-(wq[b].r||0)||wq[b].n-wq[a].n)}));
+}
+function rvTop(){const a=$('#wrongArea'),n=document.querySelector('nav.tabs');window.scrollTo(0,Math.max(0,a.getBoundingClientRect().top+window.scrollY-n.offsetHeight-10))}
+function rvStart(id){
+  let ks=Object.keys(wq).filter(k=>QBY[k]&&(!id||rvK(k)===id));
+  const left=ks.filter(k=>!wq[k].r);if(left.length)ks=left;
+  ks=shuffle(ks);if(!id)ks=ks.slice(0,15);if(!ks.length)return;
+  qzStart({area:'#wrongArea',key:'review',mod:'錯題複習',msg:'錯題都會了！',items:ks.map(k=>toQ(QBY[k])),again:()=>rvStart(id),back:()=>renderWrong()});rvTop();
+}
 function renderWrong(confirm){
-  const ks=Object.keys(wq).sort((a,b)=>wq[b].n-wq[a].n||(wq[a].g<wq[b].g?-1:1));
-  $('#wrongArea').innerHTML=ks.length?`<p class="hint">答錯的題目都會記在這裡（只存在這台裝置的瀏覽器裡）。上方點「只練錯題」，練習題、分類、配對、圖表、素養就只出這些題。</p>
-   <div class="tbl"><table><tr><th>課次</th><th>題型</th><th>題目</th><th>正確答案</th><th>出處</th><th>錯幾次</th></tr>
-   ${ks.map(k=>{const w=wq[k];return `<tr><td class="n">${esc(w.g||'')}</td><td class="n">${esc(w.m||'')}</td><td class="q">${esc(w.q)}</td><td class="q">${esc(w.a||'')}</td><td class="n" style="font-size:13px;color:var(--muted)">${esc(w.s||'')}</td><td class="n">${w.n}</td></tr>`}).join('')}</table></div>
-   <div class="bar"><button class="btn rose primary" id="goWrong">只練錯題</button><button class="btn" id="clrW">清空錯題本</button></div>
-   ${confirm?`<div class="confirm">確定清空全部錯題紀錄？<button class="btn rose primary" id="clrYes">清空</button><button class="btn" id="clrNo">取消</button></div>`:''}`
-   :`<div class="done-box"><p class="qask">錯題本是空的。</p><p class="hint">在「練習題」「實驗」「分類」「配對」「圖表」「素養」和「模擬考」答錯的題目都會自動記到這裡。</p></div>`;
-  const g=$('#goWrong');if(g)g.onclick=()=>{st.onlyWrong=true;st.qtype='all';renderScope();document.querySelector('[data-tab="quiz"]').click()};
-  const c=$('#clrW');if(c)c.onclick=()=>renderWrong(true);
+  const gs=rvGroups(),all=Object.keys(wq),done=all.filter(k=>wq[k].r).length;
+  if(!all.length){$('#wrongArea').innerHTML=`<div class="done-box"><p class="qask">錯題本是空的。</p><p class="hint">在「練習題」「實驗」「分類」「配對」「圖表」「素養」和「模擬考」答錯的題目都會自動記到這裡，還會附上複習重點。</p></div>`;return}
+  $('#wrongArea').innerHTML=`<p class="qask" style="text-align:left"><b>先看重點，再練那一組的錯題。</b></p>
+   <p class="hint">共 ${all.length} 題，已經會了 ${done} 題。點開一組就能看重點。</p>
+   ${RVTIP}
+   ${gs.map(({r,ks})=>{const d=ks.filter(k=>wq[k].r).length,q=ks.filter(k=>QBY[k]).length;
+     return `<details class="rvd" data-id="${r.id}"><summary><span class="rvn"><small>${r.g}</small> ${esc(r.t)}</span><span class="rvc${d===ks.length?' all':''}">${d===ks.length?'✓ 都會了':`${ks.length-d} 題要練`}</span></summary>
+      <div class="rvb">${rvPts(r)}
+       <div class="bar">${KidKit.sayBtn(rvPlain(r),'聽重點')}${q?`<button class="btn rose primary" data-rv="${r.id}">練這組錯題（${q} 題）</button>`:''}</div>
+       <ol class="rvl">${ks.map(k=>{const w=wq[k];return `<li>${w.r?'<b class="rvok">✓ 會了</b> ':''}<small>${esc(w.m||'')}</small> ${esc(w.q)}${QBY[k]?'':`<br><b>正解：</b>${esc(w.a||'')}`}${w.n>1?` <small>（錯 ${w.n} 次）</small>`:''}</li>`}).join('')}</ol>
+      </div></details>`}).join('')}
+   <div class="bar">${all.some(k=>QBY[k])?'<button class="btn rose primary" id="rvAll">全部錯題混合練</button>':''}<button class="btn" id="clrW">清空錯題本</button></div>
+   ${confirm===true?`<div class="confirm">確定清空全部錯題紀錄？<button class="btn rose primary" id="clrYes">清空</button><button class="btn" id="clrNo">取消</button></div>`:''}
+   <p class="hint">錯題只記在這台裝置的瀏覽器裡，換裝置或清掉瀏覽資料就會不見。</p>`;
+  document.querySelectorAll('#wrongArea [data-rv]').forEach(b=>b.onclick=()=>rvStart(b.dataset.rv));
+  const ra=$('#rvAll');if(ra)ra.onclick=()=>rvStart(null);
+  $('#clrW').onclick=()=>{renderWrong(true);$('#clrYes').scrollIntoView({block:'center'})};
   const y=$('#clrYes');if(y)y.onclick=()=>{wq={};save('au4nf-wrong',wq);renderScope();renderWrong()};
   const n=$('#clrNo');if(n)n.onclick=()=>renderWrong();
 }

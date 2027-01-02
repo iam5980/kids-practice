@@ -213,6 +213,21 @@ td.n{font-variant-numeric:tabular-nums;text-align:center;white-space:nowrap}
 .wtbl td{white-space:normal}
 .confirm{background:var(--badbg);border-radius:10px;padding:10px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .flag{display:inline-block;font-size:12px;background:var(--rose);color:var(--ink);border-radius:6px;padding:0 6px;margin-left:6px;vertical-align:middle}
+
+/* 複習重點 */
+.rvbox{background:var(--card);border:1.5px solid var(--line);border-left:6px solid var(--rose-deep);border-radius:12px;padding:10px 12px;margin-top:10px;width:100%;box-sizing:border-box;text-align:left}
+.rvt{font-weight:700;font-size:17px}
+.rvp{margin:6px 0;padding-left:1.3em;line-height:1.75;font-size:16px}
+.rvw{margin:6px 0 0;padding:6px 10px;border-radius:8px;background:var(--badbg);font-size:15px;line-height:1.6}
+.rvd{margin-top:8px;background:var(--card);border:1.5px solid var(--line);border-radius:12px}
+.rvd summary{display:flex;gap:8px;align-items:center;justify-content:space-between;min-height:48px;padding:6px 12px;cursor:pointer;font-weight:700;list-style:none}
+.rvd summary::-webkit-details-marker{display:none}
+.rvd summary::before{content:"▸";color:var(--muted)}
+.rvd[open] summary::before{content:"▾"}
+.rvn{flex:1;min-width:0}.rvn small{color:var(--muted);font-weight:500}
+.rvc{flex:none;font-size:13px;color:var(--rose-deep)}.rvc.all,.rvok{color:var(--ok)}
+.rvb{padding:0 12px 12px}
+.rvl{margin:10px 0 0;padding-left:1.5em;line-height:1.6;font-size:15px}.rvl li{margin-bottom:6px}.rvl small{color:var(--muted)}
 [hidden]{display:none!important}
 body{margin:0}
 img{max-width:100%}
@@ -685,6 +700,60 @@ P_TF.forEach(x=>TF.push({g:x.g,q:x.q,a:x.a,why:(x.why||'')+'（📄 '+x.s+'）',
 P_SORT.forEach(x=>SORT.push({g:x.g,q:x.q,cats:x.cats,items:x.items,paper:1}));
 P_ORDER.forEach(x=>ORDER.push({g:x.g,q:x.q,items:x.items,paper:1}));
 
+/* ===== 2027-01-02 錯題複習：改寫自複習卷與素養題的新題（k = 複習重點代號）===== */
+const N_MC=[
+{g:1,k:'food',q:"碗粿和越南河粉有什麼共同點？",o:["都是用米做成的","都是閩南族群的料理","都是甜點","都是從國外傳來的"],a:0,why:"兩種都是米食；碗粿是閩南族群的，河粉來自越南。"},
+{g:1,k:'food',q:"下列哪一種食物「不是」從國外傳進臺灣的？",o:["竹筒飯","漢堡","河粉","壽司"],a:0,why:"竹筒飯是臺灣原住民族的傳統料理。漢堡來自西方、河粉來自越南、壽司來自日本。"},
+{g:1,k:'food',q:"哪一道料理和新住民帶來的飲食文化有關？",o:["炒河粉","炒粄條","碗粿","竹筒飯"],a:0,why:"河粉是越南新住民帶來的。粄條長得像河粉，但它是客家的。"},
+{g:1,k:'food',q:"用生魚片和醋飯做成的料理，是哪一國的特色美食？",o:["日本","韓國","泰國","越南"],a:0,why:"生魚片加醋飯就是壽司，是日本的美食。"},
+{g:1,k:'food',q:"家鄉美食比賽中，哪一組的料理「不是」臺灣族群原本的特色美食？",o:["泡菜火鍋","桔醬沾雞肉","竹筒飯","碗粿"],a:0,why:"泡菜是韓國的特色食物。桔醬是客家、竹筒飯是原住民族、碗粿是閩南。"},
+{g:1,k:'mix',q:"下列哪一道是「原本的傳統料理」，不是融合創新？",o:["打拋豬肉","米漢堡","臭豆腐披薩","包紅豆和芋頭的娘惹糕"],a:0,why:"打拋豬是泰國原本就有的料理；另外三道都把兩種文化合在一起。"},
+{g:1,k:'mix',q:"下列哪一件事最「看不出」臺灣有多種不同的文化？",o:["在夜市吃到臺灣的臭豆腐","在新北市參加潑水節","班上有來自馬來西亞的同學","在捷運上聽到不同國家語言的廣播"],a:0,why:"臭豆腐是臺灣原本的小吃，只看到一種文化；其他三項都有不同國家的文化。"},
+{g:2,k:'wear',q:"哪一種傳統服飾用輕薄透氣的布料製作，適合炎熱的氣候？",o:["越南的奧黛","客家的藍衫","排灣族的頭目服飾","伊斯蘭教婦女的頭巾"],a:0,why:"奧黛用輕薄透氣的布料製作，是考慮氣候的服飾。"},
+{g:3,k:'lang',q:"在車站要和不熟的人溝通，使用哪一種語言最適當？",o:["雙方都聽得懂的語言","自己的母語","對方的母語","剛學會的外國語"],a:0,why:"在公共場所溝通，要用大家都聽得懂的語言。"},
+{g:3,k:'lang',q:"「學習其他族群的語言」最主要的好處是什麼？",o:["可以認識不同的文化","可以不用再說母語","可以跟同學炫耀","可以讓大家都說同一種語言"],a:0,why:"學習其他語言可以認識不同文化、多交朋友。在公共場所溝通時，則是用大家都聽得懂的語言。"},
+{g:3,k:'name',q:"一對姐妹的名字不一樣，但名字後面都加上爸爸的名字，也沒有漢人的姓。她們最可能是哪一個族群？",o:["原住民族","客家人","閩南人","韓國人"],a:0,why:"有些原住民族會在名字後面加上父親或母親的名字，也不一定有姓。"},
+{g:4,k:'fest',q:"元宵節吃元宵，象徵什麼意思？",o:["幸福團圓","祈求身體健康","感恩祖先","嚇走年獸"],a:0,why:"元宵圓圓的，象徵幸福團圓。祈求身體健康是端午節插艾草、配戴香包。"},
+{g:4,k:'rite',q:"哪兩個節慶或祭典都有「感念祖先」的意思？",o:["清明節和邵族祖靈祭","端午節和中秋節","元宵節和潑水節","中秋節和耶誕節"],a:0,why:"清明節掃墓祭祖，祖靈祭感謝祖靈庇佑，都在感念祖先。"},
+{g:4,k:'rite',q:"哪一種農作物對臺灣原住民族特別重要，許多祭典都和它有關？",o:["小米","稻米","玉米","小麥"],a:0,why:"小米播種祭、小米收穫後的豐年祭，都和小米有關。"},
+{g:5,k:'water',q:"潑水節是哪裡的傳統新年？",o:["泰國、緬甸等東南亞國家","日本、韓國等東北亞國家","美國、加拿大等西方國家","臺灣的原住民族"],a:0,why:"潑水節來自東南亞，例如泰國和緬甸。"},
+{g:5,k:'water',q:"哪一個節日和漢人的春節一樣，代表「新的一年開始」？",o:["潑水節","父親節","國慶日","教師節"],a:0,why:"潑水節是東南亞國家的傳統新年。"},
+{g:5,k:'local',q:"下列哪一個是「地方特色節慶」？",o:["阿里山櫻花季","兒童節","母親節","國慶日"],a:0,why:"櫻花季結合阿里山的自然景觀。兒童節、母親節、國慶日是全國都有的節日。"},
+{g:5,k:'local',q:"阿里山的櫻花季大約在什麼時候舉辦？",o:["國曆 3 月中旬到 4 月中旬","國曆 9 月底到 10 月中旬","國曆 7 月到 9 月","國曆 12 月"],a:0,why:"櫻花在春天開，所以是 3 月中旬到 4 月中旬。9 月底到 10 月中旬是雲林國際偶戲節。"},
+{g:6,k:'adult',q:"關於成年禮，哪一項敘述正確？",o:["漢人和原住民族都有成年禮","只有漢人有成年禮","漢人傳統在 20 歲舉行成年禮","成年禮在嬰兒出生時舉行"],a:0,why:"漢人傳統在 16 歲舉行，阿美族也有賽跑、歌舞等成年禮訓練。"},
+{g:6,k:'wed',q:"魯凱族婚禮的「勇士禮讚」，由新郎抱起新娘，這表示什麼？",o:["新郎有能力負擔重任","新娘有能力負擔重任","夫妻愛情堅定","感謝父母養育之恩"],a:0,why:"勇士指的是新郎。夫妻愛情堅定是盪秋千，感謝父母是拜別父母。"},
+{g:6,k:'mean',q:"面對人生的重要階段，人們會借助什麼來祈求平安、給予祝福？",o:["物品、儀式和信仰","只有儀式","只有物品","請警察幫忙"],a:0,why:"三種都會用到：例如護身符是物品，鑽七娘媽亭是儀式，到廟裡拜拜是信仰。"},
+{g:6,k:'wed',q:"（短文）布農族的婚禮上，新郎和族人把山豬肉分送給全村的人，和大家一起分享。請問分豬肉的意義是什麼？",o:["象徵分享","證明新郎很有力氣","表示新娘很勇敢","吸引鄰居來看熱鬧"],a:0,why:"短文寫「和大家一起分享」，答案就在短文裡。"},
+{g:6,k:'adult',q:"（短文）「做十六歲」起源於早期在臺南五條港工作的工人。現在臺南市政府每年農曆 7 月 7 日，會在開隆宮舉辦這個活動。請問活動在哪裡舉行？",o:["開隆宮","五條港","學校","市政府"],a:0,why:"五條港是習俗「起源」的地方，活動「舉辦」的地點是開隆宮。看清楚題目問的是哪一個。"},
+];
+const N_TF=[
+{g:1,k:'food',q:"打拋豬肉是臺灣本地族群的傳統料理。",a:false,why:"打拋豬在臺灣很常見，但它是泰國的料理。"},
+{g:1,k:'mix',q:"泰式料理改用臺灣常見的九層塔，是飲食文化的融合。",a:true,why:"泰國的料理加上臺灣的香料，兩種文化合在一起。"},
+{g:1,k:'mix',q:"用九層塔做臺菜，就是不同文化的融合。",a:false,why:"九層塔本來就是臺菜常用的香料，沒有加入別的文化。"},
+{g:1,k:'eat',q:"住在同一個地區的不同族群，飲食文化一定都一樣。",a:false,why:"就算住在同一個地區，不同族群也會有不同的飲食文化。"},
+{g:1,k:'eat',q:"皮蛋很好吃，賣到世界各國一定都會受到歡迎。",a:false,why:"每個地區的口味不同，不一定大家都喜歡。看到「一定」要小心。"},
+{g:1,k:'eat',q:"姐姐說：「皮蛋看起來很噁心，真不知道為什麼有人要發明它。」這是尊重飲食文化的說法。",a:false,why:"可以不喜歡，但不應該批評；要尊重不同的飲食文化。"},
+{g:2,k:'wear',q:"越南婦女的傳統服飾是有美麗長裙襬的奧黛。",a:true,why:"奧黛是越南的傳統服飾。"},
+{g:2,k:'why',q:"客家人在婚禮上穿著有現代創意設計的藍衫禮服，是傳統和現代的融合。",a:true,why:"藍衫是傳統服飾，加上現代設計就是融合與創新。"},
+{g:3,k:'name',q:"漢人小孩的姓，通常只會跟著父親。",a:false,why:"漢人的姓可以跟著父親，也可以跟著母親。看到「只會」要小心。"},
+{g:3,k:'name',q:"漢人的名字常常來自政府的期許或祝福。",a:false,why:"是「家人」的期許或祝福，不是政府。"},
+{g:3,k:'lang',q:"每個人都應該能有自信的使用自己的母語。",a:true,why:"每個族群的語言都應該受到相同的保障。"},
+{g:4,k:'fest',q:"電視上出現很多月餅禮盒的廣告，表示元宵節快到了。",a:false,why:"月餅是中秋節的食物。元宵節吃元宵。"},
+{g:4,k:'fest',q:"清明節是原住民族共同的傳統節慶。",a:false,why:"清明節是漢人的傳統節慶；原住民族有自己的祭典，例如祖靈祭、豐年祭。"},
+{g:4,k:'fest',q:"除夕的習俗是吃湯圓和賞花燈。",a:false,why:"除夕吃年夜飯、貼春聯、發壓歲錢；賞花燈是元宵節。"},
+{g:4,k:'fest',q:"過年過節時，車站常常擠滿人，是因為大家要回家鄉和家人團聚。",a:true,why:"每逢傳統節慶，許多人會回家和親友團聚。"},
+{g:5,k:'water',q:"潑水節在農曆 4 月中旬舉辦。",a:false,why:"是「國曆」4 月中旬，不是農曆。"},
+{g:5,k:'water',q:"臺灣舉辦的潑水節只給東南亞新住民參加，臺灣民眾不可以參加。",a:false,why:"大家都可以參加，也能認識東南亞的文化。"},
+{g:5,k:'local',q:"雲林國際偶戲節在國曆 9 月底到 10 月中旬舉辦，結合了當地的布袋戲文化。",a:true,why:"雲林有很多布袋戲團，偶戲節是結合在地文化的地方節慶。"},
+{g:5,k:'local',q:"隔壁縣市的文化節很受歡迎，只要照著辦一樣的活動，一定也能吸引一樣多的觀光客。",a:false,why:"要結合自己家鄉的特色，才能吸引人。看到「一定」要小心。"},
+{g:6,k:'mean',q:"不管是哪一個族群，結婚通常都有傳承家庭責任的意義。",a:true,why:"結婚代表要一起承擔家庭的責任。"},
+];
+const N_SORT=[
+{g:1,k:'food',q:"這些料理是國外傳來的，還是臺灣族群原本就有的？",cats:["從國外傳來","臺灣族群的料理"],items:[["披薩",0],["越南河粉",0],["壽司",0],["打拋豬肉",0],["碗粿",1],["炒粄條",1],["竹筒飯",1]]},
+{g:4,k:'rite',q:"這些節慶或祭典有「新年」的意思嗎？",cats:["有新年的意思","沒有新年的意思"],items:[["春節",0],["潑水節",0],["邵族祖靈祭",0],["阿美族豐年祭",0],["清明節",1],["端午節",1],["中秋節",1]]},
+];
+N_MC.forEach(x=>MC.push(x));N_TF.forEach(x=>TF.push(x));N_SORT.forEach(x=>SORT.push(x));
+
 
 /* ===== 小工具 ===== */
 const $=s=>document.querySelector(s);
@@ -780,7 +849,7 @@ let WR=load('au4sf-wrong',{});
   WR=o;save('au4sf-wrong',WR);localStorage.setItem('au4sf-mig-u6','1');
 }catch(e){}})();
 const KINDN={mc:'選擇題',tf:'是非題',pair:'配對題',sort:'分類題',order:'排順序',chart:'圖表判讀',write:'寫國字'};
-function addWrong(kind,idx,label){const k=kind+':'+idx;const o=WR[k]||{n:0,kind,t:label};o.n++;o.t=label;o.kind=kind;WR[k]=o;save('au4sf-wrong',WR);renderScope()}
+function addWrong(kind,idx,label){const k=kind+':'+idx;const o=WR[k]||{n:0,kind,t:label};o.n++;o.r=0;o.t=label;o.kind=kind;WR[k]=o;save('au4sf-wrong',WR);renderScope()}
 const isWrong=(kind,idx)=>!!WR[kind+':'+idx];
 const st={groups:new Set(GN.map((_,i)=>i+1)),onlyWrong:false,selfTest:false};
 function pool(arr,kind){
@@ -873,8 +942,8 @@ function mcQ(){
       if(j===ci)b.className='opt ok',b.insertAdjacentHTML('beforeend','<span class="mark">✓ 正確</span>');
       else if(j===k)b.className='opt bad',b.insertAdjacentHTML('beforeend','<span class="mark">✗ 你選的</span>')});
     rtAns(right);
-    if(right){mcs.ok++;SFX.ok()}else{SFX.bad();mcs.bad.push(x);addWrong('mc',x._i,x.q)}
-    $('#mcFb').innerHTML=`<div class="fb ${right?'ok':'bad'}">${right?'✓ 答對了！':k<0?'✗ 時間到':'✗ 答錯了'}　<b>${esc(x.why)}</b></div>
+    if(right){mcs.ok++;SFX.ok();okWrong("mc",x._i)}else{SFX.bad();mcs.bad.push(x);addWrong('mc',x._i,x.q)}
+    $('#mcFb').innerHTML=`<div class="fb ${right?'ok':'bad'}">${right?'✓ 答對了！':k<0?'✗ 時間到':'✗ 答錯了'}　<b>${esc(x.why)}</b></div>${right?'':rvBox('mc',x._i)}
       <div class="center" style="margin-top:10px"><button class="btn primary" id="mcNext">${mcs.i+1>=mcs.q.length?'看成績':'下一題'}</button></div>`;
     $('#mcNext').onclick=()=>{mcs.i++;mcQ()};
   }
@@ -917,8 +986,8 @@ function tfQ(){
     document.querySelectorAll('#tfOpts .opt').forEach(b=>{b.disabled=true;const bv=b.dataset.v==='1';
       if(bv===(!!x.a))b.className='opt tfbig ok';else if(v!==null&&bv===(!!v))b.className='opt tfbig bad'});
     rtAns(right);
-    if(right){tfs.ok++;SFX.ok()}else{SFX.bad();tfs.bad.push(x);addWrong('tf',x._i,x.q)}
-    $('#tfFb').innerHTML=`<div class="fb ${right?'ok':'bad'}">${right?'✓ 答對了！':v===null?'✗ 時間到':'✗ 答錯了'}　正確答案是 <b>${x.a?'○':'✗'}</b>。<b>${esc(x.why)}</b></div>
+    if(right){tfs.ok++;SFX.ok();okWrong("tf",x._i)}else{SFX.bad();tfs.bad.push(x);addWrong('tf',x._i,x.q)}
+    $('#tfFb').innerHTML=`<div class="fb ${right?'ok':'bad'}">${right?'✓ 答對了！':v===null?'✗ 時間到':'✗ 答錯了'}　正確答案是 <b>${x.a?'○':'✗'}</b>。<b>${esc(x.why)}</b></div>${right?'':rvBox('tf',x._i)}
       <div class="center" style="margin-top:10px"><button class="btn primary" id="tfNext">${tfs.i+1>=tfs.q.length?'看成績':'下一題'}</button></div>`;
     $('#tfNext').onclick=()=>{tfs.i++;tfQ()};
   }
@@ -1210,7 +1279,7 @@ function writeQ(){
       <div class="center" style="margin-top:10px"><button class="btn ${sc.good?'primary':''}" id="wOk">我寫對了</button><button class="btn rose ${sc.good?'':'primary'}" id="wBad">寫錯了，記下來</button></div>
       <p class="hint" style="text-align:center">自動評分是參考：只比對字形，細節請自己對照課本。</p>`;
     $('#wGhost').onclick=e=>{const g=$('#writeArea .ghost');g.hidden=!g.hidden;e.currentTarget.setAttribute('aria-pressed',!g.hidden)};
-    $('#wOk').onclick=()=>{rtAns(true);if(!sc.good)SFX.ok();ws.ok++;ws.i++;writeQ()};
+    $('#wOk').onclick=()=>{rtAns(true);if(!sc.good)SFX.ok();okWrong("write",x._i);ws.ok++;ws.i++;writeQ()};
     $('#wBad').onclick=()=>{rtAns(false);SFX.bad();ws.bad.push(x);addWrong('write',x._i,x.w);ws.i++;writeQ()};
   };
   $('#wShow').onclick=()=>reveal(false);
@@ -1571,19 +1640,136 @@ function celebrate(msg){
   setTimeout(()=>{if(document.body.contains(ov))close()},7000);
 }
 
-/* ===== 錯題本 ===== */
+/* ===== 複習重點 RV：每個觀念一張，錯題依觀念分組（2027-01-02）=====
+   re：沒有標 k 的題目，用題目文字判斷屬於哪個觀念；同一課都不符合時，歸到該課最後一個觀念。 */
+const RV=[
+{id:'food',g:1,t:"這道菜是哪裡的？",p:["臺灣的族群：<b>炒粄條、桔醬</b>是客家，<b>碗粿</b>是閩南，<b>竹筒飯</b>是原住民族。","國外傳來：<b>打拋豬</b>是泰國，<b>河粉</b>是越南，<b>壽司</b>是日本，<b>泡菜</b>是韓國，披薩和漢堡是西方。","炒粄條、碗粿、竹筒飯、河粉都是用<b>米</b>做的。"],w:"河粉和粄條長得很像：河粉是越南的，粄條是客家的。",re:/粄條|竹筒飯|碗粿|桔醬|米製|河粉」|打拋豬|主要食材/},
+{id:'mix',g:1,t:"傳統料理，還是融合創新？",p:["一道菜裡有<b>兩種文化</b>，才是融合創新。","<b>米漢堡</b>：西方的漢堡加東方的米飯。<b>臭豆腐披薩</b>：臺灣的臭豆腐加外國的披薩。","東南亞的娘惹糕包臺灣的紅豆、芋頭，泰式料理改用臺灣的九層塔，也是融合。","打拋豬、竹筒飯、壽司是<b>原本的傳統料理</b>，不是融合。"],w:"九層塔本來就是臺菜常用的香料，用它做臺菜不算融合。",re:/融合|創新|創造|米漢堡|披薩|紅豆|河粉包子|椪餅/},
+{id:'eat',g:1,t:"尊重不同的飲食文化",p:["不同地區、不同族群的飲食文化<b>不一樣</b>；住在同一個地區也可能不同。","同一種食材，不同族群有<b>不同的做法</b>。","不管喜不喜歡，都要<b>尊重</b>，不批評。例如有人愛吃皮蛋，有人不敢吃。"],w:"看到「一定」「都一樣」「所有人」，先懷疑一下。",re:/./},
+{id:'why',g:2,t:"服飾特色怎麼來的",p:["服飾特色和<b>居住環境、生活、節慶</b>的需求有關，和語言無關。","現代服飾會加入傳統元素，例如有創意設計的<b>藍衫禮服</b>、加入<b>排灣族圖騰</b>的衣服。","看到和自己不同的穿著，要<b>尊重</b>，不是避開。"],w:"「穿著傳統服飾」不算融合；「傳統加上現代設計」才是融合。",re:/需求|避開|應該怎麼做|融合|融入|加入排灣族|不能」透過|居住環境/},
+{id:'wear',g:2,t:"這是誰的傳統服飾？",p:["<b>藍衫</b>是客家：樸素、耐穿、方便勞動。","<b>百步蛇圖案</b>是排灣族：只有頭目和貴族可以使用；顏色鮮豔、刺繡複雜。","<b>奧黛</b>是越南：有長長的裙襬，布料輕薄透氣，春節時會穿。","<b>覆蓋頭髮和肩頸的頭巾</b>是信仰伊斯蘭教的婦女。"],w:"鮮豔、複雜的是原住民族服飾；樸素的是客家藍衫。",re:/./},
+{id:'name',g:3,t:"漢人和原住民族怎麼取名字",p:["漢人：<b>姓在前、名在後</b>；姓跟著<b>父親或母親</b>；名字常來自<b>家人</b>的期許或祝福。","原住民族：<b>不一定有姓</b>；名字常參考自然界的事物；有些會在後面加上父親或母親的名字。"],w:"「只會跟父親」「每個人都有姓」「一家人一定同姓」都是錯的。",re:/名|姓/},
+{id:'lang',g:3,t:"公共場所的語言和母語",p:["在學校或公共場所溝通，用<b>大家都聽得懂的語言</b>。","學習其他語言，可以<b>認識不同的文化</b>、多交朋友。","車站用很多種語言廣播，是為了讓說不同語言的人都<b>聽得懂</b>。","<b>世界母語日</b>是每年 2 月 21 日，為了推動和保護母語，<b>不是臺灣特有</b>的節日。"],w:"和別人溝通時，選「雙方都會的語言」，不是選「對方的母語」。",re:/./},
+{id:'rite',g:4,t:"原住民族的祭典",p:["<b>小米播種祭</b>：許多原住民族每年的第一個歲時祭儀。","<b>邵族祖靈祭</b>：9 月，是邵族的新年，也是最盛大的祭典，感謝祖靈庇佑。","<b>阿美族豐年祭</b>：7 到 9 月，在小米<b>收穫後</b>感恩，是阿美族的新年，會跳豐年舞。"],w:"豐年祭是收穫「後」感恩，不是收穫前祈求。重要的農作物是小米，不是稻米。",re:/豐年|祖靈|播種祭|原住民族祭典|祭典是/},
+{id:'fest',g:4,t:"漢人的傳統節慶",p:["<b>除夕</b>是農曆一年的<b>最後一天</b>：年夜飯、春聯、壓歲錢。<b>春節</b>農曆 1 月 1 日，才是第一天。","<b>元宵節</b>農曆 1 月 15 日，又叫<b>小過年</b>：吃元宵、賞花燈，象徵幸福團圓。","<b>清明節</b>國曆 4 月 4、5 或 6 日：掃墓、吃潤餅。","<b>端午節</b>農曆 5 月 5 日：粽子、划龍舟、艾草、香包、<b>立蛋</b>。","<b>中秋節</b>農曆 8 月 15 日：賞月、吃月餅。"],w:"月餅是中秋節，元宵是元宵節；立蛋是端午節。",re:/./},
+{id:'water',g:5,t:"潑水節",p:["來自<b>東南亞</b>，例如泰國、緬甸。","在<b>國曆 4 月中旬</b>，是當地的<b>傳統新年</b>。","互相潑水，是為了洗去壞運氣、祈求平安。","臺灣也會舉辦，<b>大家都可以參加</b>。"],w:"不是東北亞，也不是農曆。",re:/潑水節(?!」)|泰國人/},
+{id:'local',g:5,t:"地方特色節慶",p:["<b>雲林國際偶戲節</b>：結合在地的<b>布袋戲文化</b>，在國曆 9 月底到 10 月中旬。","<b>阿里山櫻花季</b>（嘉義縣）：結合<b>自然景觀</b>，在國曆 3 月中旬到 4 月中旬。","要結合<b>自己家鄉的特色</b>，才能吸引人來參加。"],w:"兒童節、母親節、國慶日是全國都有的節日，不是地方特色節慶。",re:/偶戲|布袋戲|櫻花|地方特色|地方節慶|特色節慶|在地/},
+{id:'modern',g:5,t:"現代節日分成哪幾類",p:["國家的節日：<b>開國紀念日</b> 1 月 1 日、<b>國慶日</b> 10 月 10 日。","感謝不同角色：<b>母親節</b> 5 月第二個星期日、<b>父親節</b> 8 月 8 日、<b>教師節</b> 9 月 28 日。","國外傳來：<b>耶誕節</b> 12 月 25 日（西方）、<b>潑水節</b> 4 月中旬（東南亞）。"],w:"用國曆看，<b>除夕、冬至、母親節</b>每年的日期不一定相同；教師節、耶誕節每年都一樣。",re:/./},
+{id:'adult',g:6,t:"成年禮",p:["漢人傳統在 <b>16 歲</b>：鑽七娘媽亭、到廟裡取下護身符。","<b>阿美族</b>：賽跑、傳統歌舞教唱，培養責任感。","漢人和原住民族<b>都有</b>成年禮。"],w:"不是 20 歲；賽跑是阿美族，不是漢人。",re:/成年|鑽七娘媽亭|護身符|賽跑|歌舞/},
+{id:'wed',g:6,t:"婚禮的儀式和意義",p:["漢人：<b>拜別父母</b>是感謝養育之恩；<b>敬茶</b>是介紹新娘給親友；<b>摸橘子或蘋果</b>是吉利平安；也會祭拜祖先。","魯凱族：<b>盪秋千</b>是夫妻愛情堅定；<b>勇士禮讚</b>是新郎抱起新娘，表示新郎有能力負擔重任。"],w:"拜別父母的意思是「感謝」，不是介紹新娘，也不是吉利平安。",re:/婚|新娘|盪|敬茶|拜別|勇士/},
+{id:'baby',g:6,t:"出生的禮俗和人生順序",p:["<b>滿月</b> 1 個月 → <b>收涎</b> 4 個月（收起口水）→ <b>抓週</b> 1 歲。","排人生順序，先看是<b>誰</b>：自己成年 → 自己結婚 → 兒子收涎 → 兒子抓週。"],w:"收涎（4 個月）在抓週（1 歲）的前面。",re:/滿月|收涎|抓週|抓周|張爺爺|孩子長大/},
+{id:'mean',g:6,t:"為什麼要有生命禮俗",p:["人生的重要階段：<b>出生、成年、結婚、死亡</b>。","人們借助<b>信仰、物品、儀式</b>，祈求平安、給予祝福。","結婚有<b>傳承家庭責任</b>的意義。"],w:"「上學」不是生命禮俗的階段。",re:/./},
+];
+const RVM={};RV.forEach(r=>RVM[r.id]=r);
+const RVARR={mc:MC,tf:TF,pair:PAIR,sort:SORT,order:ORDER,chart:CHART,write:WRITE};
+function rvOf(kind,idx){
+  const x=(RVARR[kind]||[])[idx];if(!x)return null;if(x.k)return x.k;
+  const q=(x.q||x.cat||x.w||x.title||'')+' '+(x.hint||''),ans=kind==='mc'?' '+x.o[x.a]:'';
+  /* 先看題目，再看正解 */
+  const sp=[[/傳承家庭/,'mean'],[/竹子和炒飯|娘惹糕/,'mix'],[/勇士禮讚/,'wed'],[/^新生禮俗|^人生階段/,'baby'],[/舉辦潑水節/,'water'],[/^祭典 /,'rite'],[/^禮俗 /,'mean']].find(a=>a[0].test(q));if(sp)return sp[1];
+  const rs=RV.filter(r=>r.g===x.g);
+  for(const s of [q,q+ans])for(const r of rs.slice(0,-1))if(r.re.test(s))return r.id;
+  return rs[rs.length-1].id;
+}
+const rvPlain=r=>r.t+'。'+r.p.join('').replace(/<[^>]+>/g,'').replace(/→/g,'，再來是')+'小心，'+r.w.replace(/<[^>]+>/g,'');
+function rvPts(r){return `<ul class="rvp">${r.p.map(s=>`<li>${s}</li>`).join('')}</ul><p class="rvw"><b>⚠️ 容易錯：</b>${r.w}</p>`}
+function rvBox(kind,idx){const r=RVM[rvOf(kind,idx)];return r?`<div class="rvbox"><div class="rvt">📌 複習重點：${esc(r.t)} ${sayBtn(rvPlain(r),'聽重點')}</div>${rvPts(r)}</div>`:''}
+const RVTIP=`<div class="rvbox"><div class="rvt">✏️ 作答前先做三件事 ${sayBtn('作答前先做三件事。第一，看清楚要打勾，還是畫圈打叉。第二，把不是、錯誤、不正確圈起來。第三，看到一定、只會、都、特有，先懷疑一下。','聽')}</div><ul class="rvp"><li>看清楚要<b>打✓</b>，還是<b>畫○打✗</b>。</li><li>把「<b>不是、錯誤、不正確</b>」圈起來。</li><li>看到「<b>一定、只會、都、特有</b>」，先懷疑一下。</li></ul></div>`;
+
+/* 第一次打開時，把複習卷寫錯的題目放進錯題本（每台裝置只做一次）*/
+if(!load('au4sf-seed-0102',false)){
+  const S={mc:["漢人的傳統節慶中，哪一個節慶會在正中午立蛋","下列哪一項「不是」文化融合與創新的展現","在學校分組討論時，組員說不同的母語","仁宇搭高鐵時","下列哪一項不是臺灣飲食文化的特色","漢人婚禮中的拜別父母儀式","什麼生命禮俗有傳承家庭責任的意義","不同族群發展出不同的服飾特色","關於阿美族的豐年祭","阿美族的豐年祭在什麼時候舉辦"],
+   tf:["元宵節被稱作小過年","漢人的姓氏一定和父親相同","文文想吃碗粿","世界母語日是臺灣特有的節日","在外面看到穿著和我們不同服飾的人","每個地區的飲食文化都一樣","漢人在婚禮時會祭拜祖先","潑水節來自東北亞","除夕是農曆年的第一天","魯凱族傳統婚禮中，會由新娘抱起新郎"],
+   sort:["關於邵族祖靈祭的敘述","以國曆表示時","這些現代節日屬於哪一類"],order:["張爺爺回憶中的生命禮俗"]};
+  const put=(kind,i,t)=>{const k=kind+':'+i;if(!WR[k])WR[k]={n:1,kind,t}};
+  Object.keys(S).forEach(kind=>S[kind].forEach(t=>{const i=RVARR[kind].findIndex(x=>x.q.indexOf(t)===0);if(i>=0)put(kind,i,RVARR[kind][i].q)}));
+  MC.forEach((x,i)=>{if(x.k)put('mc',i,x.q)});TF.forEach((x,i)=>{if(x.k)put('tf',i,x.q)});SORT.forEach((x,i)=>{if(x.k)put('sort',i,x.q)});
+  save('au4sf-wrong',WR);save('au4sf-seed-0102',true);
+}
+
+/* 答對就標記「會了」；分類、排順序、配對、圖表沒有全對時，在成績下面附上重點 */
+function okWrong(kind,idx){const k=kind+':'+idx;if(WR[k]&&!WR[k].r){WR[k].r=1;save('au4sf-wrong',WR)}}
+(function(){
+  const w=(f,kind,area,get)=>function(){const a=get();f.apply(this,arguments);if(a[1])okWrong(kind,a[0]);else $(area).insertAdjacentHTML('beforeend',rvBox(kind,a[0]))};
+  sortDone=w(sortDone,'sort','#sortArea',()=>[ss.idx,ss.ok===ss.items.length]);
+  orderDone=w(orderDone,'order','#orderArea',()=>[os.idx,os.miss===0]);
+  pairDone=w(pairDone,'pair','#pMsg',()=>[ps.idx,ps.tries===ps.n]);
+  chartDone=w(chartDone,'chart','#chartArea',()=>[cs.idx,cs.ok===cs.q.length]);
+})();
+
+/* ===== 錯題本：依觀念分組，先看重點再練 ===== */
+let rvs=null;
+function rvTop(){const a=$('#wrongArea'),n=document.querySelector('nav.tabs');window.scrollTo(0,Math.max(0,a.getBoundingClientRect().top+window.scrollY-n.offsetHeight-10))}
+const rvQuiz=k=>WR[k].kind==='mc'||WR[k].kind==='tf';
+function rvGroups(){
+  const m={};Object.keys(WR).forEach(k=>{const i=+k.split(':')[1],id=rvOf(WR[k].kind,i);if(id)(m[id]=m[id]||[]).push(k)});
+  return RV.filter(r=>m[r.id]).map(r=>({r,ks:m[r.id].sort((a,b)=>(WR[a].r||0)-(WR[b].r||0)||WR[b].n-WR[a].n)}));
+}
+function rvGo(kind,idx){
+  document.querySelector(`[data-tab="${kind}"]`).click();
+  if(kind==='sort')sortStart(idx);else if(kind==='order')orderStart(idx);else if(kind==='pair')pairStart(idx);else if(kind==='chart')chartStart(idx);
+  window.scrollTo(0,0);
+}
 function renderWrong(confirm){
-  const ks=Object.keys(WR).sort((a,b)=>WR[b].n-WR[a].n);
-  $('#wrongArea').innerHTML=ks.length?`<p class="hint">答錯的題目都會記在這裡（只存在這台裝置的瀏覽器裡，換裝置或清掉瀏覽資料就會不見）。上方點「只練錯題」，各關就只出這些題。</p>
-   <div class="tblwrap"><table class="tbl wtbl"><tr><th>關卡</th><th>題目</th><th>錯幾次</th></tr>
-   ${ks.map(k=>`<tr><td>${KINDN[WR[k].kind]||WR[k].kind}</td><td>${esc(WR[k].t||'')}</td><td class="n">${WR[k].n}</td></tr>`).join('')}</table></div>
-   <div class="bar"><button class="btn rose primary" id="goWrong">只練錯題</button><button class="btn" id="clrW">清空錯題本</button></div>
-   ${confirm?`<div class="confirm">確定清空全部錯題紀錄？<button class="btn rose primary" id="clrYes">清空</button><button class="btn" id="clrNo">取消</button></div>`:''}`
-   :`<div class="done-box"><p class="qask">錯題本是空的。</p><p class="hint">在「選擇」「是非」「配對」「分類」「排順序」「圖表」「寫國字」答錯的題目都會自動記到這裡。模擬考不會記，請看交卷後的檢討。</p></div>`;
-  const g=$('#goWrong');if(g)g.onclick=()=>{st.onlyWrong=true;renderScope();document.querySelector('[data-tab="mc"]').click()};
-  const c=$('#clrW');if(c)c.onclick=()=>renderWrong(true);
+  rvs=null;
+  const gs=rvGroups(),all=Object.keys(WR),done=all.filter(k=>WR[k].r).length;
+  if(!all.length){$('#wrongArea').innerHTML=`<div class="done-box"><p class="qask">錯題本是空的。</p><p class="hint">在「選擇」「是非」「配對」「分類」「排順序」「圖表」「寫國字」答錯的題目都會自動記到這裡，還會附上複習重點。模擬考不會記，請看交卷後的檢討。</p></div>`;return}
+  $('#wrongArea').innerHTML=`<p class="qask left" style="margin:0"><b>先看重點，再練那一組的錯題。</b></p>
+   <p class="hint">共 ${all.length} 題，已經會了 ${done} 題。點開一組就能看重點。</p>
+   ${RVTIP}
+   ${gs.map(({r,ks},i)=>{const d=ks.filter(k=>WR[k].r).length,q=ks.filter(rvQuiz).length;
+     return `<details class="rvd" data-id="${r.id}"><summary><span class="rvn"><small>${GN[r.g-1].slice(0,3)}</small> ${esc(r.t)}</span><span class="rvc${d===ks.length?' all':''}">${d===ks.length?'✓ 都會了':`${ks.length-d} 題要練`}</span></summary>
+      <div class="rvb">${rvPts(r)}
+       <div class="bar">${sayBtn(rvPlain(r),'聽重點')}${q?`<button class="btn rose primary" data-rv="${r.id}">練這組錯題（${q} 題）</button>`:''}</div>
+       <ol class="rvl">${ks.map(k=>{const w=WR[k];return `<li>${w.r?'<b class="rvok">✓ 會了</b> ':''}<small>${KINDN[w.kind]||w.kind}</small> ${esc(w.t||'')}${w.n>1?` <small>（錯 ${w.n} 次）</small>`:''}${['sort','order','pair','chart'].includes(w.kind)?` <button class="chip" data-go="${k}">去練這題</button>`:''}</li>`}).join('')}</ol>
+      </div></details>`}).join('')}
+   <div class="bar"><button class="btn rose primary" id="rvAll">全部錯題混合練</button><button class="btn" id="clrW">清空錯題本</button></div>
+   ${confirm===true?`<div class="confirm">確定清空全部錯題紀錄？<button class="btn rose primary" id="clrYes">清空</button><button class="btn" id="clrNo">取消</button></div>`:''}
+   <p class="hint">錯題只記在這台裝置的瀏覽器裡，換裝置或清掉瀏覽資料就會不見。</p>`;
+  document.querySelectorAll('#wrongArea [data-rv]').forEach(b=>b.onclick=()=>rvStart(b.dataset.rv));
+  document.querySelectorAll('#wrongArea [data-go]').forEach(b=>b.onclick=()=>{const [kd,i]=b.dataset.go.split(':');rvGo(kd,+i)});
+  $('#rvAll').onclick=()=>rvStart(null);
+  $('#clrW').onclick=()=>{renderWrong(true);$('#clrYes').scrollIntoView({block:'center'})};
   const y=$('#clrYes');if(y)y.onclick=()=>{WR={};save('au4sf-wrong',WR);renderScope();renderWrong()};
   const n=$('#clrNo');if(n)n.onclick=()=>renderWrong();
+}
+function rvStart(id,only){
+  let ks=only||Object.keys(WR).filter(k=>rvQuiz(k)&&(!id||rvOf(WR[k].kind,+k.split(':')[1])===id));
+  if(!only){const left=ks.filter(k=>!WR[k].r);if(left.length)ks=left}
+  ks=shuffle(ks);if(!id)ks=ks.slice(0,15);
+  rtStart('review');rvs={id,ks,i:0,ok:0,bad:[]};rvQ();rvTop();
+}
+function rvQ(){
+  if(rvs.i>=rvs.ks.length)return rvDone();
+  const k=rvs.ks[rvs.i],[kind,is]=k.split(':'),idx=+is,x=RVARR[kind][idx],r=RVM[rvOf(kind,idx)],tf=kind==='tf';
+  const od=tf?[{t:'○',c:!!x.a},{t:'✗',c:!x.a}]:KPDeal.place(x.o.map((t,i)=>({t,c:i===x.a})),o=>o.c);
+  $('#wrongArea').innerHTML=`<div class="qcard"><div class="rhud"></div>
+    <span class="prog">第 ${rvs.i+1} / ${rvs.ks.length} 題　<span class="lesson">${esc(r.t)}</span></span>
+    <p class="qask left">${esc(x.q)}</p>
+    <div class="opts" id="rvOpts"${tf?' style="grid-template-columns:1fr 1fr"':''}>${od.map((o,j)=>tf?`<button class="opt tfbig" data-j="${j}">${o.t}</button>`:`<button class="opt" data-j="${j}"><span class="o0">${OL[j]}</span><span class="o1">${esc(o.t)}</span></button>`).join('')}</div>
+    <div id="rvFb"></div></div>`;
+  rtQ(()=>pick(-1));let locked=false;
+  function pick(j){
+    if(locked)return;locked=true;const right=j>=0&&od[j].c;
+    document.querySelectorAll('#rvOpts .opt').forEach((b,i)=>{b.disabled=true;const t=tf?' tfbig':'';
+      if(od[i].c){b.className='opt ok'+t;if(!tf)b.insertAdjacentHTML('beforeend','<span class="mark">✓ 正確</span>')}
+      else if(i===j){b.className='opt bad'+t;if(!tf)b.insertAdjacentHTML('beforeend','<span class="mark">✗ 你選的</span>')}});
+    rtAns(right);
+    if(right){rvs.ok++;SFX.ok();if(WR[k]){WR[k].r=1;save('au4sf-wrong',WR)}}else{SFX.bad();rvs.bad.push(k);addWrong(kind,idx,x.q)}
+    $('#rvFb').innerHTML=`<div class="fb ${right?'ok':'bad'}">${right?'✓ 答對了！':j<0?'✗ 時間到':'✗ 答錯了'}　${tf?`正確答案是 <b>${x.a?'○':'✗'}</b>。`:''}<b>${esc(x.why)}</b></div>${right?'':rvBox(kind,idx)}
+      <div class="center" style="margin-top:10px"><button class="btn primary" id="rvNext">${rvs.i+1>=rvs.ks.length?'看成績':'下一題'}</button></div>`;
+    $('#rvNext').onclick=()=>{rvs.i++;rvQ();rvTop()};
+  }
+  document.querySelectorAll('#rvOpts .opt').forEach(b=>b.onclick=()=>pick(+b.dataset.j));
+}
+function rvDone(){
+  const s=rvs,ids=[...new Set(s.bad.map(k=>rvOf(WR[k].kind,+k.split(':')[1])))];
+  if(s.ks.length&&s.ok===s.ks.length)celebrate('錯題都會了！');
+  $('#wrongArea').innerHTML=`<div class="done-box"><div class="score">${s.ok} / ${s.ks.length}</div>${rtEnd()}
+    <p class="qask">${s.bad.length?'這些重點再看一次：':'全部答對，太厲害了！'}</p>
+    <div style="text-align:left;width:100%">${ids.map(i=>`<div class="rvbox"><div class="rvt">📌 ${esc(RVM[i].t)}</div>${rvPts(RVM[i])}</div>`).join('')}</div>
+    <div class="center">${s.bad.length?'<button class="btn rose primary" id="rvRe">只重做錯的</button>':''}<button class="btn" id="rvBack">回錯題本</button></div></div>`;
+  $('#rvBack').onclick=()=>renderWrong();const b=$('#rvRe');if(b)b.onclick=()=>rvStart(s.id,s.bad);
 }
 
 renderScope();renderCards();
