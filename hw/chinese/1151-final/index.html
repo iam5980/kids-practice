@@ -83,6 +83,11 @@ select{font:inherit;padding:6px 8px;border-radius:8px;border:1.5px solid var(--l
 .hdr{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
 .hdr>div{min-width:0}
 .hdr #sfxBtn{flex:none;margin-top:6px}
+#icBox{scroll-margin-bottom:84px}
+.idc-cover{width:100%;display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 12px;border:3px dashed var(--line,#9aa);border-radius:16px;background:transparent;color:inherit;font:inherit;font-size:17px;cursor:pointer}
+.idc-cover:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+.idc-w{font-size:34px;letter-spacing:.12em}
+.idcq{min-width:4.5em}
 .modes{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .hud{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:8px}
 .hud div{text-align:center;font-size:12px;color:var(--muted)}
@@ -1150,13 +1155,70 @@ function errDone(){
 const IDM_MEAN={"雕蟲小技": "比喻微不足道的技能", "青梅竹馬": "指從小就相識的同伴", "指鹿為馬": "比喻人刻意混淆是非，顛倒黑白", "竭澤而漁": "比喻盡其所有，不留餘地", "衣錦還鄉": "形容人功成名就後榮歸故鄉", "銅牆鐵壁": "用銅、鐵造成的牆壁。比喻防禦工程非常堅固嚴密，難以摧毀", "齜牙咧嘴": "形容因痛苦或驚恐而面部扭曲變形", "名不副實": "形容空有虛名，不合實際", "頭昏腦脹": "頭部昏暈，心思不清", "筋疲力盡": "筋肉疲憊，氣力耗盡。形容非常的疲累", "吉人天相": "形容吉善的人自有上天的幫助", "按圖索驥": "驥，千里馬。比喻按照所掌握的線索辦事", "一廂情願": "完全出自單方面的主觀意願，不管對方意願如何", "改弦易轍": "比喻改變制度、做法或態度", "循規蹈矩": "遵守禮法，不踰越法度", "臨淵羨魚": "比喻雖有欲望，卻沒有實際行動", "咫尺天涯": "比喻相距雖近，卻有如相隔天涯一般，無緣相見", "河東獅吼": "比喻妻子凶悍發威", "跳梁小丑": "慣於興風作浪，卻成不了事的人", "甘拜下風": "表示自認不如，由衷佩服", "坐井觀天": "坐在井底仰望天空。比喻人眼界狹小，見識不廣", "飛黃騰達": "比喻仕途得意，很快到達高位", "尸位素餐": "指空居職位享受俸祿而不盡職守", "引經據典": "引用經書典籍等作為說話、作文的依據", "金蘭之交": "情意相投的朋友", "怨天尤人": "比喻面對不如意時，只會責怪客觀環境，而不能自我檢討", "康莊大道": "比喻光明的前途", "暢所欲言": "痛痛快快、毫無顧忌的把想說的話全部講出來", "軒然大波": "高高湧起的巨大波浪。比喻重大的糾紛或風潮", "滄海桑田": "比喻世事無常，變化很快", "連綿不絕": "連續不斷", "殷鑒不遠": "比喻前人的教訓近在眼前，不可不慎", "克勤克儉": "既能勤勞又能節儉", "恬不知恥": "有過錯卻安然不以為恥辱", "為民喉舌": "充當人民的喉嚨、舌頭。比喻代替人民說話，表達意見。多用於致贈民意代表的題辭", "街談巷議": "大街小巷中的談說議論", "狹路相逢": "比喻仇人相遇", "欲擒故縱": "為了要使對方就範，故意先放鬆一步", "裹足不前": "形容有所顧忌，而停止腳步，不敢向前", "嬌生慣養": "在備受寵愛縱容中成長", "無可比擬": "沒有可與相比的", "結草銜環": "比喻至死不忘感恩圖報", "巧取豪奪": "形容不擇手段的取得權利、財物", "碩果僅存": "比喻經過世事汰換而極少數留存的可貴人物或成果", "心如刀割": "內心痛苦像被刀割一樣", "為人作嫁": "為別人做出嫁時穿的衣裳。比喻徒然為他人辛苦，自己卻得不到好處", "竊竊私語": "指私下低聲談論", "穿鑿附會": "生拉硬扯，牽強解釋", "監守自盜": "竊取公務或業務上自己所負責保管的財物", "瓜熟蒂落": "比喻懷胎足月生產。也比喻時機成熟，事情自然成功", "粗茶淡飯": "指簡單清淡的飲食", "明察秋毫": "比喻人能洞察一切，看到極細微的地方", "功虧一簣": "比喻事情只差最後一步，卻因未能堅持到底而前功盡棄"};
 const IDM=[{"g": [1], "ws": "雕蟲小技 青梅竹馬 指鹿為馬 竭澤而漁 銅牆鐵壁 衣錦還鄉", "q": [["他這種只管現在快活，不管未來，缺乏永續發展的做法，無異是（　）。", "竭澤而漁"], ["他在外奮鬥多年，如今終於（　），讓家鄉父老都為他高興。", "衣錦還鄉"], ["這件事情的真相，就在有心人士（　）的誤導下更加混亂。", "指鹿為馬"], ["他謙虛的表示這些技能只是（　），不好意思拿出來炫耀。", "雕蟲小技"], ["我倆是（　），從小一起長大，感情自然非常好。", "青梅竹馬"], ["這座城池宛如（　）般的堅固，不必擔心敵人的入侵。", "銅牆鐵壁"]]}, {"g": [2], "ws": "齜牙咧嘴 筋疲力盡 頭昏腦脹 名不副實 吉人天相", "q": [["我已經被這幾題數學題搞得（　），你就別再對我嘮叨了。", "頭昏腦脹"], ["他這一跤跌得可不輕，你看他疼得（　）就知道。", "齜牙咧嘴"], ["他是個表裡不一，（　）的人，大家可別被他的外表騙了。", "名不副實"], ["他們一家大小出個門，大包小包帶了一大堆，弄得個個（　），玩興大減。", "筋疲力盡"], ["我相信她 （　），一定可以順利度過這次的難關。", "吉人天相"]]}, {"g": [3], "ws": "咫尺天涯 甘拜下風 河東獅吼 坐井觀天 跳梁小丑 引經據典", "q": [["我們雖然住在同一棟大樓，但各自工作忙碌，有如（　），很少見面。", "咫尺天涯"], ["別看他在外面呼風喚雨，好像很威風，其實一聽到（　），馬上臉色發青。", "河東獅吼"], ["他在上司面前極盡討好的舉措，不過是（　）的行徑罷了，可沒人搭理他。", "跳梁小丑"], ["你果然技高一籌，我（　），輸得心服口服。", "甘拜下風"], ["透過網路看世界，讓我們不再（　），自以為是。", "坐井觀天"], ["寫文章時適當的（　），固然可以增加說服力；但過猶不及，可能就適得其反了。", "引經據典"]]}, {"g": [4], "ws": "康莊大道 暢所欲言 恬不知恥 軒然大波 滄海桑田 連綿不絕", "q": [["老闆希望大家能（　），針對問題充分溝通，才是這次臨時召開會議的目的。", "暢所欲言"], ["他做出那些醜事後，竟然（　）的到處宣揚。", "恬不知恥"], ["沒想到他這個微不足道的舉動，竟然會引發政界的（　）。", "軒然大波"], ["革命先烈的犧牲，為我國的民主政治開闢了一條（　）。", "康莊大道"], ["離鄉數十年，再回來已經是（　），人事全非，令人感慨萬千。", "滄海桑田"], ["看著遠方（　）的山脈，不禁讓我對家鄉的美景感到自豪。", "連綿不絕"]]}, {"g": [5], "ws": "裹足不前 為民喉舌 嬌生慣養 狹路相逢 欲擒故縱 街談巷議", "q": [["這件事情鬧得很大，沒有多久時間，便成了（　）的話題。", "街談巷議"], ["王老闆生意失敗後，生活過得十分清苦，連平日（　）的女兒也必須出門找工作了。", "嬌生慣養"], ["客人在聽到老闆的報價後，一聲不響的走開，想要施展（　）的計謀，看看老闆會不會喊住他。", "欲擒故縱"], ["這家餐廳近日爆發食安問題，以致於許多熟客也（　），生意一落千丈。", "裹足不前"], ["林大哥從小就富有正義感，他希望未來能從政，（　），爭取權益。", "為民喉舌"], ["他們兩個人一向不合，這回（　），分到同一組，希望不要鬧出什麼事才好。", "狹路相逢"]]}, {"g": [6], "ws": "碩果僅存 穿鑿附會 心如刀割 巧取豪奪 瓜熟蒂落 為人作嫁", "q": [["在沒弄清楚真相之前，大家切勿（　），瞎編故故事。", "穿鑿附會"], ["看到女兒虛弱的躺在病床上與死神搏鬥，做母親的總是（　）。", "心如刀割"], ["張老先生如今是這門傳統技藝（　）的老師傅，稱之「國寶」也不為過。", "碩果僅存"], ["忙了半天，原來我是（　），真是讓人傷心。", "為人作嫁"], ["面對詐騙集團各種（　）的手段，大家不得不提高警覺。", "巧取豪奪"], ["只要平時努力準備好了，一旦時機來到，自然（　），獲得成功。", "瓜熟蒂落"]]}];
 let is=null;
+/* ===== 看意思，想成語（先把成語蓋住，自己說出來再翻開核對）===== */
+let idmMode='c',ic=null,idcCover=true;
+const IDC_MORE=['花團錦簇', '名副其實', '按兵不動'];/* 課本語詞表裡的成語 */
+const idmChips=()=>`<div class="modes" style="margin-bottom:12px"><button class="chip" data-im="c" aria-pressed="${idmMode==='c'}">🙈 看意思，想成語</button><button class="chip" data-im="s" aria-pressed="${idmMode==='s'}">看句子，選成語</button></div>`;
+const idmBind=()=>document.querySelectorAll('#idmArea [data-im]').forEach(b=>b.onclick=()=>{idmMode=b.dataset.im;idmIntro()});
+function idcAll(){
+  const seen={};
+  return MD.filter(L=>st.groups.has(L.lesson)).flatMap(L=>L.idioms.concat(L.vocab.filter(d=>IDC_MORE.includes(d.w))).filter(d=>!seen[d.w]&&(seen[d.w]=1)).map(d=>{
+    if(!IDM_MEAN[d.w])IDM_MEAN[d.w]=d.m.replace(/。$/,'');
+    let ex='';IDM.some(s=>s.q.some(([t,a])=>a===d.w&&(ex=t)));
+    return {a:d.w,m:IDM_MEAN[d.w],near:d.near||[],anti:d.anti||[],ex,g:L.lesson}}));
+}
+const idcPool=()=>{const it=idcAll();return st.onlyWrong?it.filter(x=>wrongI[x.a]):it};
+function idcIntro(){
+  const all=idcAll(),it=idcPool();
+  $('#idmArea').innerHTML=`${idmChips()}<div class="qcard"><p class="qask">先看<b>意思</b>，成語會<b>蓋住</b>。自己說出成語，再翻開核對。</p>
+    ${it.length?`<div class="bar">${sizeSel('icN')}<button class="btn primary" id="icGo">開始（${it.length} 個成語）</button></div>`:`<p class="hint">${st.onlyWrong?'目前沒有要再練的成語。':'請先在上面選課次。'}</p>`}</div>
+    ${all.length?`<div class="bar" style="margin:14px 0 4px;justify-content:center"><button class="btn" id="icCover" aria-pressed="${idcCover}">${idcCover?'👀 打開全部成語':'🙈 蓋住全部成語'}</button></div><p class="hint center">整理表：蓋住時，點「？」可以只翻開那一個。</p>`:''}
+    ${[...new Set(all.map(x=>x.g))].map(g=>`<div class="groupHead">${GN[g-1]}　${TITLE[g-1]}</div><div class="tbl"><table>${all.filter(x=>x.g===g).map(x=>`<tr><td class="hint" style="white-space:normal;font-size:17px">${x.m}</td><td style="white-space:nowrap;width:7.5em;text-align:center">${idcCover?`<button type="button" class="btn idcq" data-w="${x.a}" aria-label="翻開成語">？</button>`:idcWord(x.a)}</td></tr>`).join('')}</table></div>`).join('')}`;
+  idmBind();
+  const g=$('#icGo');if(g)g.onclick=()=>idcStart(shuffle(idcPool()).slice(0,+$('#icN').value));
+  const c=$('#icCover');if(c)c.onclick=()=>{const y=window.scrollY;idcCover=!idcCover;idcIntro();window.scrollTo(0,y)};
+  document.querySelectorAll('#idmArea .idcq').forEach(b=>b.onclick=()=>{b.parentNode.innerHTML=idcWord(b.dataset.w)});
+}
+const idcWord=w=>`<span class="kai" style="font-size:22px">${w}</span><br>${sayBtn(w,'念')}`;
+function idcStart(q){rtStart('idmc');ic={q,i:0,ok:0,bad:[]};idcQ()}
+function idcQ(){
+  if(ic.i>=ic.q.length)return idcDone();
+  const x=ic.q[ic.i];let n=0;
+  $('#idmArea').innerHTML=`<div class="qcard"><div class="rhud"></div><span class="prog">第 ${ic.i+1} / ${ic.q.length} 題・說對 ${ic.ok}</span>
+    <p class="hint" style="margin:0">這是哪一個成語？</p>
+    <p style="font-size:23px;line-height:1.7;margin:0;font-weight:700">${x.m}</p>${sayBtn(x.m,'念意思')}
+    <div id="icBox" style="width:100%"><button type="button" class="idc-cover" id="icOpen"><span class="idc-w kai" id="icW">？？？？</span><span>🙈 先說出成語，再點這裡翻開</span></button>
+    <div class="center" style="margin-top:10px"><button class="btn" id="icHint">💡 提示一個字</button></div></div></div>`;
+  $('#icHint').onclick=e=>{n++;$('#icW').textContent=x.a.slice(0,n)+'？'.repeat(x.a.length-n);if(n>=2){e.target.disabled=true;e.target.textContent='提示用完了'}};
+  $('#icOpen').onclick=()=>{
+    $('#icBox').innerHTML=`<div class="fb ok" style="text-align:center"><b class="kai" style="font-size:34px;letter-spacing:.08em">${x.a}</b><br>${sayBtn(x.a,'念成語')}${x.ex?`<p style="text-align:left;margin:10px 0 0">例句：${esc(x.ex).replace('（　）',`<b class="kai">${x.a}</b>`)}${sayBtn(x.ex.replace('（　）',x.a),'念例句')}</p>`:''}${x.near.length||x.anti.length?`<p class="hint" style="text-align:left;margin:8px 0 0">${x.near.length?'意思相近：'+x.near.join('、'):''}${x.near.length&&x.anti.length?'　':''}${x.anti.length?'意思相反：'+x.anti.join('、'):''}</p>`:''}</div>
+      <p class="qask" style="margin:12px 0 8px">你剛才說對了嗎？</p><div class="bar" style="justify-content:center"><button class="btn rose" id="icNo">✗ 還不會</button><button class="btn primary" id="icYes">✓ 說對了</button></div>`;
+    const go=right=>{if(rt)rt.qT=0;/* 自己核對，不算快答分 */rtAns(right);
+      if(right){ic.ok++;SFX.ok()}else{SFX.bad();ic.bad.push(x);wrongI[x.a]=(wrongI[x.a]||0)+1;save('hw6cf-wrongi',wrongI);renderScope()}
+      ic.i++;idcQ()};
+    $('#icYes').onclick=()=>go(true);$('#icNo').onclick=()=>go(false);$('#icYes').focus({preventScroll:true});idcSee();
+  };
+  rtQ(null);idcSee();
+}
+/* 自動捲到看得到蓋牌或答案的位置 */
+function idcSee(){const b=$('#icBox');if(b)b.scrollIntoView({block:'nearest'})}
+function idcDone(){
+  if(ic.q.length&&ic.ok===ic.q.length)celebrate('成語全對！');
+  $('#idmArea').innerHTML=`<div class="done-box"><div class="score">${ic.ok} / ${ic.q.length}</div>${rtEnd()}
+   <p class="qask">${ic.bad.length?'還不會的成語（已放進錯題本）：':'全部說對！'}</p>
+   ${ic.bad.length?`<div class="tbl"><table>${ic.bad.map(x=>`<tr><td class="kai" style="font-size:20px;white-space:nowrap">${x.a}</td><td class="hint" style="white-space:normal">${x.m}</td></tr>`).join('')}</table></div>`:''}
+   <div class="center">${ic.bad.length?'<button class="btn rose primary" id="icRe">只練還不會的</button>':''}<button class="btn" id="icAgain">回到整理表</button></div></div>`;
+  $('#icAgain').onclick=idmIntro;
+  const b=$('#icRe');if(b)b.onclick=()=>idcStart(shuffle(ic.bad));
+}
 function idmPool(){let it=IDM.filter(s=>s.g.some(g=>st.groups.has(g))).flatMap(s=>s.q.map(([t,a])=>({s,t,a})));if(st.onlyWrong)it=it.filter(x=>wrongI[x.a]);return it}
 function idmIntro(){
+  if(idmMode==='c')return idcIntro();
   const sets=IDM.filter(s=>s.g.some(g=>st.groups.has(g))),it=idmPool();
-  $('#idmArea').innerHTML=`<div class="qcard"><p class="qask">考卷的<b>成語填空</b>：看句子選出最適合的成語。先看下面的意思整理，再挑戰。</p>
+  $('#idmArea').innerHTML=`${idmChips()}<div class="qcard"><p class="qask">考卷的<b>成語填空</b>：看句子選出最適合的成語。先看下面的意思整理，再挑戰。</p>
     ${it.length?`${timeChips()}<div class="bar">${sizeSel('iN')}<button class="btn primary" id="iGo">開始挑戰</button></div>`:`<p class="hint">${st.onlyWrong?'目前沒有選錯的成語。':'這個範圍裡沒有成語題目。'}</p>`}</div>
     ${sets.map(s=>`<div class="groupHead">${s.g.map(g=>GN[g-1]+'　'+TITLE[g-1]).join('、')}</div><div class="tbl"><table>${s.ws.split(' ').map(w=>`<tr><td class="kai" style="font-size:20px;white-space:nowrap">${w}<br>${sayBtn(w,'念')}</td><td class="hint" style="white-space:normal">${IDM_MEAN[w]||''}</td></tr>`).join('')}</table></div>`).join('')}`;
-  const g=$('#iGo');if(g)g.onclick=()=>{rtStart('idm');is={q:shuffle(idmPool()).slice(0,+$('#iN').value),i:0,ok:0,bad:[]};idmQ()};
+  idmBind();const g=$('#iGo');if(g)g.onclick=()=>{rtStart('idm');is={q:shuffle(idmPool()).slice(0,+$('#iN').value),i:0,ok:0,bad:[]};idmQ()};
 }
 function idmQ(){
   if(is.i>=is.q.length)return idmDone();
